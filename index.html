@@ -2627,7 +2627,8 @@
     // Figury, których można żądać waletem: tylko zwykłe karty (bez działania, także w żadnym kolorze).
     function demandableRanks(rules) {
       const t = makaoTableFor(rules);
-      return RANKS.filter(rank => !t[rank] && !SUITS.some(suit => t[`${rank}-${suit}`]));
+      const plain = id => !id || id === 'none';
+      return RANKS.filter(rank => plain(t[rank]) && SUITS.every(suit => plain(t[`${rank}-${suit}`])));
     }
 
     // Zgodność wsteczna: „król bitny” = karta z dużą karą w tabeli.
@@ -5966,6 +5967,7 @@
       useEffect(() => {
         const curr = roomRef.current;
         if (!curr || !(curr.isOnline || curr.makaoRules?.blitz) || curr.status !== 'playing' || curr.gameType !== 'makao' || !curr.makao) return;
+        if (passPhoneNextPlayer) return; // zasłona „przekaż telefon”: czas stoi
         const limit = Number(curr.makaoRules?.turnTime) || 0;
         if (limit <= 0) return;
         const turnPlayer = curr.players[curr.makao.currentTurnIdx];
@@ -7510,7 +7512,11 @@
                 <h2 className="text-2xl font-black">{passPhoneNextPlayer.name}</h2>
                 <p className="text-xs text-[#CBE0DA]">Kliknij poniżej, gdy będziesz gotowy zobaczyć swoje karty.</p>
               </div>
-              <button onClick={() => setPassPhoneNextPlayer(null)} className="tactile-btn btn-gold px-8 py-3.5 text-base">
+              <button onClick={() => {
+                  setPassPhoneNextPlayer(null);
+                  // Czas na ruch liczy się dopiero od odsłonięcia kart.
+                  if (roomRef.current?.makao) commitRoomState(prev => (prev.makao ? { ...prev, makao: { ...prev.makao, turnStartedAt: Date.now() } } : prev));
+                }} className="tactile-btn btn-gold px-8 py-3.5 text-base">
                 Odsłoń moje karty 🃏
               </button>
             </div>

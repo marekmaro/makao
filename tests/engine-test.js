@@ -206,6 +206,8 @@ t('house rules: a figure can get any effect; it overrides colour exceptions', ()
   const H = { ...R, customEffects: { '7': 'reverse', K: 'none', '9': 'extraTurn', '10': 'swapNext', '6': 'allDraw1', '8': 'skip' } };
   assert.strictEqual(E.makaoEffectId(c('K', 'hearts'), H), 'none', 'custom K removes the war king exception');
   assert(!E.demandableRanks(H).includes('7'), 'a figure with an effect cannot be demanded');
+  assert(E.demandableRanks({ ...R, customEffects: { Q: 'none', '4': 'none' } }).includes('Q'), 'a figure set to an ordinary card can be demanded');
+  assert(E.demandableRanks({ ...R, customEffects: { '4': 'none' } }).includes('4'));
   const pl = P(3);
   // zmiana kierunku: po 7 gra przechodzi do poprzedniego gracza
   let st = base(pl, c('7', 'clubs'), { p0: [c('7', 'hearts', 'a'), c('5', 'clubs')], p1: [c('5', 'spades')], p2: [c('5', 'hearts')] });

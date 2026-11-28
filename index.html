@@ -1025,6 +1025,21 @@
     .seats-4 .seat-avatar, .seats-5 .seat-avatar, .seats-6 .seat-avatar {
       height: 38px;
     }
+    .team-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      margin-right: 4px;
+      border-radius: 99px;
+      font-size: 9px;
+      font-weight: 900;
+      color: #FFFFFF;
+      vertical-align: 1px;
+    }
+    .team-dot.t0 { background: #0F7A5A; }
+    .team-dot.t1 { background: #E84A3A; }
     .seat-status {
       font-size: 10px;
       font-weight: 700;
@@ -2116,7 +2131,7 @@
       }
       return {
         game, mice: 0, countsAsGame: true, duelMatch: false, duelWin: false,
-        result: info.winnerId === playerId ? 'win' : info.winnerId ? 'loss' : 'draw'
+        result: (info.winnerIds || (info.winnerId ? [info.winnerId] : [])).includes(playerId) ? 'win' : info.winnerId ? 'loss' : 'draw'
       };
     }
 
@@ -2430,7 +2445,14 @@
       multiPlay: true,          // kilka kart tej samej figury w jednym ruchu
       deckMode: 'auto',         // talie: 1 na 2–3 graczy, potem +1 na każde 3 osoby
       initialHandSize: 5,
-      turnTime: 30              // sekundy na ruch w grze online (0 = bez limitu)
+      turnTime: 30,             // sekundy na ruch w grze online (0 = bez limitu)
+      customEffects: {},        // Zasady domowe: figura -> efekt (nadpisuje tabelę)
+      placesMode: false,        // gra toczy się dalej o 2., 3. miejsce…
+      pointsMode: false,        // turniej: karty w ręce to punkty karne, gra do pointsTarget
+      pointsTarget: 100,
+      teams: false,             // 2 na 2 (przy 4 graczach): partnerzy siedzą naprzeciw
+      chaos: false,             // co kilka tur losowe zdarzenie
+      blitz: false              // limit czasu także w grze z botem
     };
     const MAKAO_RULES_STORAGE_KEY = 'paw_deck_makao_rules_v2';
 
@@ -2442,13 +2464,18 @@
     }
 
     // Gotowe warianty Makao: nazwa, opis i zmiany względem klasyki.
+    const MAKAO_MODE_OFF = { placesMode: false, pointsMode: false, teams: false };
     const MAKAO_VARIANTS = [
-      { id: 'classic', name: 'Klasyczne', desc: 'Polskie Makao: ciągi kart, dama na wszystko, króle bitne, dwójki i trójki się przebijają, czwórka blokuje, joker jako dowolna karta.', patch: { queenAll: true, fiveAll: false, queenSpadesShield: false, useJokers: true, multiPlay: true, catchMakao: true, turnTime: 30 } },
+      { id: 'classic', name: 'Klasyczne', desc: 'Polskie Makao: ciągi kart, dama na wszystko, króle bitne, dwójki i trójki się przebijają, czwórka blokuje, joker jako dowolna karta.', patch: { queenAll: true, fiveAll: false, queenSpadesShield: false, useJokers: true, multiPlay: true, catchMakao: true, turnTime: 30, chaos: false, blitz: false, ...MAKAO_MODE_OFF } },
+      { id: 'places', name: 'O miejsca', desc: 'Gdy ktoś pozbędzie się kart, reszta gra dalej o 2., 3. i kolejne miejsca, aż zostanie jeden gracz.', patch: { ...MAKAO_MODE_OFF, placesMode: true } },
+      { id: 'points', name: 'Turniej na punkty', desc: 'Po każdej rundzie karty w ręce to punkty karne (figury 10, as 11, joker 20). Gra do 100 — wygrywa najmniej punktów.', patch: { ...MAKAO_MODE_OFF, pointsMode: true } },
+      { id: 'teams', name: 'Drużynowe 2 na 2', desc: 'Przy 4 graczach: partnerzy siedzą naprzeciw siebie. Gdy jeden z nich pozbędzie się kart, wygrywa cała drużyna.', patch: { ...MAKAO_MODE_OFF, teams: true } },
+      { id: 'chaos', name: 'Chaos', desc: 'Co 5 tur losowe zdarzenie: zmiana kierunku, wszyscy biorą kartę albo każdy podaje kartę dalej. Łączy się z innymi wariantami.', patch: { chaos: true } },
+      { id: 'blitz', name: 'Błyskawiczne', desc: '10 sekund na ruch — także w grze z botem. Kto nie zdąży, automatycznie dobiera kartę.', patch: { blitz: true, turnTime: 10 } },
       { id: 'five', name: 'Piątka na wszystko', desc: 'Zamiast damy działa piątka: na każdą kartę można położyć piątkę i na piątkę każdą kartę.', patch: { queenAll: false, fiveAll: true } },
       { id: 'shield', name: 'Tarcza damy pik', desc: 'Dama pik kasuje całą karę dobierania, także przy rozbudowanych łańcuchach dwójek i trójek.', patch: { queenSpadesShield: true } },
       { id: 'singles', name: 'Po jednej karcie', desc: 'Bez ciągów: w jednym ruchu zawsze tylko jedna karta. Dobra na pierwszą partię.', patch: { multiPlay: false } },
       { id: 'nojokers', name: 'Bez jokerów', desc: 'Talia bez jokerów, czyli 52 karty na talię. Mniej zaskoczeń, więcej planowania.', patch: { useJokers: false } },
-      { id: 'fast', name: 'Szybka gra', desc: 'Online 15 sekund na ruch zamiast 30. Gracze wolniejsi dobierają automatycznie.', patch: { turnTime: 15 } },
       { id: 'nomakao', name: 'Bez okrzyku MAKAO', desc: 'Nie ma STOP MAKAO ani kary za zapomnienie. Liczy się tylko pozbycie się kart.', patch: { catchMakao: false } }
     ];
     function variantMatches(rules, v) {
@@ -2526,21 +2553,95 @@
       return card.wild ? `${base}` : base;
     }
 
-    function isWarKing(card, rules) {
-      return Boolean(rules.warKings) && card.rank === 'K' && (card.suit === 'hearts' || card.suit === 'spades');
+    // ---- Tabela efektów kart ----
+    // Każda figura (albo konkretna karta, np. K♥) ma jeden efekt z tej listy. Klasyczne Makao to zwykły
+    // zestaw wpisów; przełączniki zasad, warianty i „Zasady domowe” tylko zmieniają te wpisy.
+    const MAKAO_EFFECTS = {
+      none: { label: 'Zwykła karta', short: null, help: 'Bez dodatkowego działania.' },
+      draw2: { label: 'Następny bierze 2', short: '+2', help: 'Następny gracz dobiera 2 karty, chyba że się obroni.', draw: 2, target: 'next' },
+      draw3: { label: 'Następny bierze 3', short: '+3', help: 'Następny gracz dobiera 3 karty, chyba że się obroni.', draw: 3, target: 'next' },
+      draw4: { label: 'Następny bierze 4', short: '+4', help: 'Następny gracz dobiera 4 karty (duża kara).', draw: 4, target: 'next' },
+      draw5: { label: 'Następny bierze 5', short: '+5', help: 'Następny gracz dobiera 5 kart (duża kara).', draw: 5, target: 'next' },
+      draw5prev: { label: 'Poprzedni bierze 5', short: '+5 ↩', help: 'Poprzedni gracz dobiera 5 kart (duża kara).', draw: 5, target: 'prev' },
+      skip: { label: 'Następny czeka kolejkę', short: 'STOP', help: 'Następny gracz traci kolejkę, chyba że położy kartę z tym samym działaniem.', skip: true },
+      reverse: { label: 'Zmiana kierunku', short: '⇄', help: 'Gra toczy się w drugą stronę.', reverse: true },
+      demandRank: { label: 'Żąda figury', short: 'ŻĄDA', help: 'Wybierasz figurę, którą wszyscy muszą zagrać przez całą kolejkę.', demandRank: true },
+      demandSuit: { label: 'Zmienia kolor', short: 'KOLOR', help: 'Wybierasz kolor, do którego musi dołożyć następny gracz.', demandSuit: true },
+      wild: { label: 'Na wszystko', short: 'NA WSZ.', help: 'Kładzie się na każdą kartę i na nią każdą kartę.', wild: true },
+      shield: { label: 'Tarcza', short: 'TARCZA', help: 'Kasuje całą karę dobierania.', shield: true },
+      wildShield: { label: 'Na wszystko i tarcza', short: 'TARCZA', help: 'Na wszystko, a przy karze kasuje ją w całości.', wild: true, shield: true },
+      allDraw1: { label: 'Wszyscy biorą po 1', short: 'WSZYSCY', help: 'Każdy z pozostałych graczy dobiera 1 kartę.', allDraw: 1 },
+      swapNext: { label: 'Zamiana rąk z następnym', short: 'ZAMIANA', help: 'Po zagraniu zamieniasz się kartami z następnym graczem.', swap: true },
+      extraTurn: { label: 'Grasz jeszcze raz', short: '+RUCH', help: 'Po tej karcie masz jeszcze jeden ruch.', extraTurn: true }
+    };
+    // Efekty, które można wybrać w edytorze „Zasady domowe” (kolejność na liście).
+    const MAKAO_EFFECT_CHOICES = ['none', 'draw2', 'draw3', 'draw4', 'draw5', 'draw5prev', 'skip', 'reverse', 'demandRank', 'demandSuit', 'wild', 'shield', 'allDraw1', 'swapNext', 'extraTurn'];
+
+    function makaoEffectTable(rules) {
+      const t = { '2': 'draw2', '3': 'draw3', J: 'demandRank', A: 'demandSuit' };
+      if (rules.skipFour !== false) t['4'] = 'skip';
+      if (rules.fiveAll) t['5'] = 'wild';
+      else if (rules.queenAll) t.Q = 'wild';
+      if (rules.warKings) {
+        t['K-hearts'] = 'draw5';
+        t['K-spades'] = 'draw5prev';
+      }
+      if (rules.queenSpadesShield) t['Q-spades'] = t.Q === 'wild' ? 'wildShield' : 'shield';
+      // Zasady domowe nadpisują całą figurę (także jej wyjątki kolorowe, np. K♥ i K♠).
+      const custom = rules.customEffects || {};
+      Object.entries(custom).forEach(([rank, id]) => {
+        if (!MAKAO_EFFECTS[id] || !RANKS.includes(rank)) return;
+        t[rank] = id;
+        SUITS.forEach(suit => { delete t[`${rank}-${suit}`]; });
+      });
+      return t;
     }
 
-    // Kara dobierania, jaką niesie karta (dwójka 2, trójka 3, króle bitne 5).
+    const _makaoTableCache = new WeakMap();
+    function makaoTableFor(rules) {
+      let t = _makaoTableCache.get(rules);
+      if (!t) {
+        t = makaoEffectTable(rules);
+        _makaoTableCache.set(rules, t);
+      }
+      return t;
+    }
+
+    function makaoEffectId(card, rules) {
+      if (!card) return 'none';
+      if (card.rank === 'JOKER' && !card.wild) return 'joker';
+      const t = makaoTableFor(rules);
+      return t[`${card.rank}-${card.suit}`] || t[card.rank] || 'none';
+    }
+
+    function makaoEffect(card, rules) {
+      const id = makaoEffectId(card, rules);
+      return id === 'joker' ? { id, label: 'Joker' } : { id, ...MAKAO_EFFECTS[id] };
+    }
+
+    // Kara „mała” (2–3 karty) przebija każdą karę, „duża” (4+) tylko inną dużą.
+    function makaoTier(drawN) {
+      return drawN <= 3 ? 1 : 2;
+    }
+
+    // Figury, których można żądać waletem: tylko zwykłe karty (bez działania, także w żadnym kolorze).
+    function demandableRanks(rules) {
+      const t = makaoTableFor(rules);
+      return RANKS.filter(rank => !t[rank] && !SUITS.some(suit => t[`${rank}-${suit}`]));
+    }
+
+    // Zgodność wsteczna: „król bitny” = karta z dużą karą w tabeli.
+    function isWarKing(card, rules) {
+      return card.rank === 'K' && (makaoEffect(card, rules).draw || 0) >= 5;
+    }
+
     function attackValue(card, rules) {
-      if (card.rank === '2') return 2;
-      if (card.rank === '3') return 3;
-      if (isWarKing(card, rules)) return 5;
-      return 0;
+      return makaoEffect(card, rules).draw || 0;
     }
 
     // Karta funkcyjna: jej zagranie ma skutek. Nieznany joker też jest funkcyjny (dopóki nie ma wartości).
     function isFunctional(card, rules) {
-      return ['2', '3', '4', 'J', 'A', 'Q', 'JOKER'].includes(card.rank) || isWarKing(card, rules);
+      return makaoEffectId(card, rules) !== 'none';
     }
 
     function isMakaoAttack(card, rules) {
@@ -2553,15 +2654,8 @@
 
     // Etykieta funkcji karty (plakietka na karcie w ręce).
     function makaoActionTag(card, rules) {
-      if (card.rank === 'JOKER') return '★';
-      if (card.rank === '2') return '+2';
-      if (card.rank === '3') return '+3';
-      if (card.rank === '4' && rules.skipFour) return 'STOP';
-      if (card.rank === 'J') return 'ŻĄDA';
-      if (card.rank === 'A') return 'KOLOR';
-      if (isWarKing(card, rules)) return card.suit === 'spades' ? '+5 ↩' : '+5';
-      if (card.rank === 'Q' && rules.queenSpadesShield && card.suit === 'spades') return 'TARCZA';
-      return null;
+      if (card.rank === 'JOKER' && !card.wild) return '★';
+      return makaoEffect(card, rules).short || null;
     }
 
     // Dwie karty mogą stać obok siebie w ciągu: ta sama figura, albo sąsiednia figura w tym samym kolorze.
@@ -2607,33 +2701,32 @@
       // Po dobraniu ratującej karty ciąg musi się od niej zacząć.
       if (state.drawnCardId && card.id !== state.drawnCardId) return false;
       const top = state.discardPile[state.discardPile.length - 1];
+      const eff = makaoEffect(card, rules);
+      const topEff = makaoEffect(top, rules);
 
-      // 1) Trwa kara dobierania: można tylko się bronić.
+      // 1) Trwa kara dobierania: można tylko się bronić (tarczą albo kartą z karą).
       if (state.pendingDraw > 0) {
-        if (rules.queenSpadesShield && card.rank === 'Q' && card.suit === 'spades') return true;
-        if (!rules.stackDraw || !isMakaoAttack(card, rules)) return false;
-        if (isWarKing(top, rules)) return isWarKing(card, rules) || card.rank === '2' || card.rank === '3';
-        if (top.rank === '2' || top.rank === '3') return card.rank === '2' || card.rank === '3';
-        return false;
+        if (eff.shield) return true;
+        if (!rules.stackDraw || !eff.draw) return false;
+        const tierNow = state.attackTier || (topEff.draw ? makaoTier(topEff.draw) : 2);
+        return makaoTier(eff.draw) <= tierNow;
       }
 
-      // 2) Trwa postój po czwórce: tylko kolejna czwórka.
-      if (state.pendingSkip > 0) return Boolean(rules.skipFour) && card.rank === '4';
+      // 2) Trwa postój: tylko karta, która też każe czekać.
+      if (state.pendingSkip > 0) return Boolean(eff.skip);
 
-      // 3) Żądanie waleta: tylko żądana figura albo kolejny walet (dama nie działa na żądanie).
+      // 3) Żądanie figury: tylko żądana figura albo kolejna karta z żądaniem figury (dama nie działa).
       if (state.demandedRank && state.demandRankTurns > 0) {
-        return card.rank === state.demandedRank || card.rank === 'J';
+        return card.rank === state.demandedRank || Boolean(eff.demandRank);
       }
 
-      // 4) Żądanie koloru z asa: tylko żądany kolor albo as (dama, jeśli obowiązuje dama na wszystko).
+      // 4) Żądanie koloru: tylko żądany kolor, karta zmieniająca kolor albo karta „na wszystko”.
       if (state.demandedSuit && state.demandSuitTurns > 0) {
-        if (card.rank === 'A') return true;
-        if (wildRank(rules) === card.rank) return true;
+        if (eff.demandSuit || eff.wild) return true;
         return card.suit === state.demandedSuit;
       }
 
-      const wild = wildRank(rules);
-      if (wild && (card.rank === wild || top.rank === wild)) return true;
+      if (eff.wild || topEff.wild) return true;
       return card.suit === top.suit || card.rank === top.rank;
     }
 
@@ -2682,6 +2775,11 @@
         demandedRank: null,
         demandRankTurns: 0,
         drawnCardId: null,
+        attackTier: 0,
+        finished: [],
+        chaosCounter: 0,
+        stuckPasses: 0,
+        moveCount: 0,
         skipTurns,
         saidMakao,
         effectiveDecks,
@@ -2702,7 +2800,8 @@
             deck = shuffleArray(discardPile.slice(0, -1));
             discardPile = [top];
           } else {
-            deck = createStandardDeck({ includeJokers: rules.useJokers, numDecks: 1 });
+            // Wszystkie karty są w rękach: nie ma czego dobrać — kończymy (bez dokładania nowej talii).
+            break;
           }
         }
         if (deck.length > 0) drawn.push(deck.pop());
@@ -2717,12 +2816,25 @@
       let nextIdx = (state.currentTurnIdx + step + n * 10) % n;
       const nextSkipTurns = { ...state.skipTurns };
 
-      // Gracze odsiadujący kolejki po czwórkach są pomijani.
+      // Pomijamy graczy, którzy odsiadują kolejki po czwórkach, oraz tych, którzy już skończyli (tryb o miejsca).
+      const finished = new Set(state.finished || []);
       let guard = 0;
-      while (nextSkipTurns[players[nextIdx].id] > 0 && guard < n * 4) {
-        nextSkipTurns[players[nextIdx].id] -= 1;
-        nextIdx = (nextIdx + state.direction + n * 10) % n;
+      while (guard < n * 200 && (finished.has(players[nextIdx].id) || nextSkipTurns[players[nextIdx].id] > 0)) {
+        const id = players[nextIdx].id;
+        if (finished.has(id)) {
+          nextIdx = (nextIdx + Math.sign(step || 1) + n * 10) % n;
+        } else {
+          nextSkipTurns[id] -= 1;
+          nextIdx = (nextIdx + state.direction + n * 10) % n;
+        }
         guard++;
+      }
+      // Zabezpieczenie: nigdy nie oddajemy tury graczowi, który już skończył.
+      if (finished.has(players[nextIdx].id)) {
+        for (let k = 1; k <= n; k++) {
+          const idx = (nextIdx + k * (state.direction || 1) + n * 10) % n;
+          if (!finished.has(players[idx].id)) { nextIdx = idx; break; }
+        }
       }
 
       // Żądania wygasają po swoich turach.
@@ -2775,9 +2887,57 @@
       return cards;
     }
 
-    // Zagranie ciągu kart. items: id albo { id, rank, suit } dla jokera. Zwraca { state, won, actor } albo null.
-    function applyMakaoPlay(players, ms, rules, actorId, items, demandChoice = null) {
-      const n = players.length;
+    // Aktywni gracze (bez tych, którzy już skończyli w trybie o miejsca).
+    function makaoActivePlayers(players, ms) {
+      const finished = new Set(ms.finished || []);
+      return players.filter(p => !finished.has(p.id));
+    }
+
+    // Tryb „Chaos”: co kilka tur zdarza się coś nieprzewidzianego.
+    const MAKAO_CHAOS_EVERY = 5;
+    function makaoChaosTick(players, ms, rules) {
+      if (!rules.chaos) return ms;
+      const counter = (ms.chaosCounter || 0) + 1;
+      if (counter < MAKAO_CHAOS_EVERY) return { ...ms, chaosCounter: counter };
+      const active = makaoActivePlayers(players, ms);
+      const events = ['reverse', 'allDraw1', 'passLeft'];
+      const ev = events[Math.floor(Math.random() * events.length)];
+      let next = { ...ms, chaosCounter: 0 };
+      if (ev === 'reverse') {
+        next.direction = -ms.direction;
+        next.lastEvent = `${ms.lastEvent} 🌀 Chaos: zmiana kierunku!`;
+      } else if (ev === 'allDraw1') {
+        let st = next;
+        const hands = { ...st.hands };
+        active.forEach(p => {
+          const r = drawFromMakaoDeck(st, 1, rules);
+          st = { ...st, deck: r.deck, discardPile: r.discardPile };
+          hands[p.id] = [...(hands[p.id] || []), ...r.drawn];
+        });
+        next = { ...st, hands, lastEvent: `${ms.lastEvent} 🌀 Chaos: wszyscy biorą po karcie!` };
+      } else {
+        // Każdy, kto ma co najmniej 2 karty, podaje losową kartę następnemu graczowi.
+        const hands = {};
+        active.forEach(p => { hands[p.id] = [...(ms.hands[p.id] || [])]; });
+        const gifts = active.map((p, i) => {
+          const h = hands[p.id];
+          if (h.length < 2) return null;
+          const k = Math.floor(Math.random() * h.length);
+          const card = h.splice(k, 1)[0];
+          const to = active[(i + (ms.direction > 0 ? 1 : active.length - 1)) % active.length].id;
+          return { to, card };
+        });
+        gifts.forEach(g => { if (g) hands[g.to].push(g.card); });
+        const saidMakao = { ...ms.saidMakao };
+        active.forEach(p => { if (hands[p.id].length === 1) saidMakao[p.id] = true; });
+        next = { ...next, hands: { ...ms.hands, ...hands }, saidMakao, lastEvent: `${ms.lastEvent} 🌀 Chaos: każdy podaje kartę dalej!` };
+      }
+      return next;
+    }
+
+    // Zagranie ciągu kart. items: id albo { id, rank, suit } dla jokera.
+    // Zwraca { state, won, actor, places? } albo null, gdy ruch jest niedozwolony.
+    function applyMakaoPlayInner(players, ms, rules, actorId, items, demandChoice = null) {
       const actorIdx = players.findIndex(p => p.id === actorId);
       if (actorIdx === -1 || actorIdx !== ms.currentTurnIdx) return null;
       const hand = ms.hands[actorId] || [];
@@ -2785,52 +2945,65 @@
       if (!cards || !chainValid(cards, rules)) return null;
       if (!canPlayMakaoCard(cards[0], ms, rules)) return null;
 
+      const active = makaoActivePlayers(players, ms);
+      const n = active.length;
       const actor = players[actorIdx];
       const played = new Set(cards.map(c => c.id));
-      const newHand = hand.filter(c => !played.has(c.id));
+      let newHand = hand.filter(c => !played.has(c.id));
+      const effs = cards.map(c => makaoEffect(c, rules));
 
       let pendingDraw = ms.pendingDraw;
       let pendingSkip = ms.pendingSkip;
+      let attackTier = ms.attackTier || 0;
+      let direction = ms.direction;
       let customStep = null;
       const notes = [];
 
-      // Tarcza damy pik kasuje karę, której dotyczy obrona.
-      if (pendingDraw > 0 && rules.queenSpadesShield && cards.some(c => c.rank === 'Q' && c.suit === 'spades')) {
+      // Tarcza kasuje karę, której dotyczy obrona.
+      if (pendingDraw > 0 && effs.some(e => e.shield)) {
         pendingDraw = 0;
+        attackTier = 0;
         notes.push('tarcza — kara anulowana');
       }
-      // Kary sumują się: każda dwójka i trójka dokłada swoją wartość, każdy król bitny — pięć.
-      const attack = cards.reduce((sum, c) => sum + attackValue(c, rules), 0);
+      // Kary sumują się; o „wielkości” kary decyduje ostatnia karta z karą.
+      const attack = effs.reduce((sum, e) => sum + (e.draw || 0), 0);
       if (attack > 0) {
         pendingDraw += attack;
+        const lastAttack = [...effs].reverse().find(e => e.draw);
+        attackTier = makaoTier(lastAttack.draw);
         notes.push(`kara +${pendingDraw}`);
       }
-      // Król pik odsyła karę do poprzedniego gracza (w grze dwuosobowej to ten sam gracz).
-      if (cards.some(c => isWarKing(c, rules) && c.suit === 'spades')) {
-        customStep = -ms.direction;
+      // Zmiana kierunku (każda karta odwraca, dwie się znoszą).
+      const reverses = effs.filter(e => e.reverse).length;
+      if (reverses % 2 === 1) {
+        direction = -direction;
+        notes.push('zmiana kierunku');
       }
-      // Czwórki: każda blokuje kolejkę, a bloki się sumują.
-      const fours = cards.filter(c => c.rank === '4').length;
-      if (fours > 0 && rules.skipFour) {
-        pendingSkip += fours;
+      // Kara dla poprzedniego gracza (np. król pik).
+      if (effs.some(e => e.draw && e.target === 'prev')) {
+        customStep = -direction;
+      }
+      // Postoje: każda karta blokuje kolejkę, bloki się sumują.
+      const skips = effs.filter(e => e.skip).length;
+      if (skips > 0) {
+        pendingSkip += skips;
         notes.push(pendingSkip === 1 ? 'następny czeka kolejkę' : `następny czeka ${pendingSkip} kolejki`);
       }
 
-      // Żądania: as zmienia kolor na następną turę, walet – figurę na całą kolejkę.
+      // Żądania: kolor na następną turę, figura na całą kolejkę.
       let demandedSuit = ms.demandedSuit;
       let demandSuitTurns = ms.demandSuitTurns || 0;
       let demandedRank = ms.demandedRank;
       let demandRankTurns = ms.demandRankTurns || 0;
-      const aces = cards.filter(c => c.rank === 'A');
-      if (aces.length > 0) {
-        const last = aces[aces.length - 1];
+      const suitIdx = effs.map((e, i) => (e.demandSuit ? i : -1)).filter(i => i >= 0);
+      if (suitIdx.length > 0) {
+        const last = cards[suitIdx[suitIdx.length - 1]];
         demandedSuit = SUITS.includes(demandChoice) ? demandChoice : last.suit;
         demandSuitTurns = MAKAO_SUIT_DEMAND_TURNS;
         notes.push(`żąda koloru: ${SUIT_META[demandedSuit].symbol} ${SUIT_META[demandedSuit].label}`);
       }
-      const jacks = cards.filter(c => c.rank === 'J');
-      if (jacks.length > 0) {
-        if (MAKAO_DEMAND_RANKS.includes(demandChoice)) {
+      if (effs.some(e => e.demandRank)) {
+        if (demandableRanks(rules).includes(demandChoice)) {
           demandedRank = demandChoice;
           demandRankTurns = n + 1;
           notes.push(`żąda: ${demandChoice}`);
@@ -2845,57 +3018,115 @@
         ...ms.saidMakao,
         [actorId]: newHand.length === 1 && (Boolean(actor.isBot) || Boolean(ms.saidMakao[actorId]))
       };
-      const text = `${actor.name}: ${cards.map(makaoCardLabel).join(' ')}${notes.length ? ` — ${notes.join(', ')}` : ''}`;
+      let text = `${actor.name}: ${cards.map(makaoCardLabel).join(' ')}${notes.length ? ` — ${notes.join(', ')}` : ''}`;
 
-      const base = {
+      let base = {
         ...ms,
         discardPile: [...ms.discardPile, ...cards],
         hands: { ...ms.hands, [actorId]: newHand },
         pendingDraw,
         pendingSkip,
+        attackTier: pendingDraw > 0 ? attackTier : 0,
+        direction,
         demandedSuit,
         demandSuitTurns,
         demandedRank,
         demandRankTurns,
         drawnCardId: null,
+        stuckPasses: 0,
         saidMakao,
         lastEvent: text
       };
 
+      // Koniec kart w ręce.
       if (newHand.length === 0) {
+        if (rules.placesMode) {
+          const finished = [...(ms.finished || []), actorId];
+          const stillIn = players.filter(p => !finished.includes(p.id));
+          if (stillIn.length > 1) {
+            const place = finished.length;
+            const st = { ...base, finished, lastEvent: `🏅 ${actor.name} kończy na ${place}. miejscu! Gra toczy się dalej.` };
+            return { state: makaoChaosTick(players, advanceMakaoTurn(players, st, customStep), rules), won: false, placed: place, actor };
+          }
+          const places = [...finished, ...stillIn.map(p => p.id)];
+          return { state: { ...base, finished, lastEvent: `🏁 Koniec gry — ${actor.name} zajmuje ${finished.length}. miejsce.` }, won: true, actor, places };
+        }
         return { state: { ...base, lastEvent: `🏆 ${actor.name} wygrywa partię!` }, won: true, actor };
       }
-      return { state: advanceMakaoTurn(players, base, customStep), won: false, actor };
+
+      // Wszyscy pozostali dobierają (np. „Wszyscy biorą po 1”).
+      const allDraw = effs.reduce((sum, e) => sum + (e.allDraw || 0), 0);
+      if (allDraw > 0) {
+        let st = base;
+        const hands = { ...st.hands };
+        active.filter(p => p.id !== actorId).forEach(p => {
+          const r = drawFromMakaoDeck(st, allDraw, rules);
+          st = { ...st, deck: r.deck, discardPile: r.discardPile };
+          hands[p.id] = [...(hands[p.id] || []), ...r.drawn];
+        });
+        base = { ...st, hands, lastEvent: `${base.lastEvent}, wszyscy biorą po ${allDraw}` };
+      }
+
+      // Zamiana rąk z następnym aktywnym graczem.
+      if (effs.some(e => e.swap) && n > 1) {
+        const pos = active.findIndex(p => p.id === actorId);
+        const other = active[(pos + (direction > 0 ? 1 : n - 1)) % n];
+        const mine = base.hands[actorId];
+        const theirs = base.hands[other.id];
+        base = {
+          ...base,
+          hands: { ...base.hands, [actorId]: theirs, [other.id]: mine },
+          saidMakao: { ...base.saidMakao, [actorId]: theirs.length === 1, [other.id]: mine.length === 1 },
+          lastEvent: `${base.lastEvent}, zamiana rąk z: ${other.name}`
+        };
+      }
+
+      // Dodatkowy ruch: tura zostaje (o ile nie ma kary ani postoju do rozliczenia przez innych).
+      if (effs.some(e => e.extraTurn) && base.pendingDraw === 0 && base.pendingSkip === 0) {
+        return { state: { ...base, lastEvent: `${base.lastEvent}, gra jeszcze raz`, turnStartedAt: Date.now() }, won: false, actor };
+      }
+
+      return { state: makaoChaosTick(players, advanceMakaoTurn(players, base, customStep), rules), won: false, actor };
     }
 
     // Przycisk talii: dobranie karty, wzięcie kary, odsiedzenie kolejki albo pas po dobraniu.
-    function applyMakaoDraw(players, ms, rules, actorId) {
+    function applyMakaoDrawInner(players, ms, rules, actorId) {
       const actorIdx = players.findIndex(p => p.id === actorId);
       if (actorIdx === -1 || actorIdx !== ms.currentTurnIdx) return null;
       const actor = players[actorIdx];
 
       if (ms.drawnCardId) {
-        return advanceMakaoTurn(players, { ...ms, lastEvent: `${actor.name} dobiera kartę i pasuje.` });
+        return makaoChaosTick(players, advanceMakaoTurn(players, { ...ms, lastEvent: `${actor.name} dobiera kartę i pasuje.` }), rules);
       }
 
       if (ms.pendingSkip > 0) {
         const waits = ms.pendingSkip;
-        return advanceMakaoTurn(players, {
+        return makaoChaosTick(players, advanceMakaoTurn(players, {
           ...ms,
           pendingSkip: 0,
           skipTurns: { ...ms.skipTurns, [actorId]: Math.max(0, waits - 1) },
           lastEvent: `${actor.name} czeka ${waits === 1 ? 'kolejkę' : `${waits} kolejki`}.`
-        });
+        }), rules);
       }
 
       const penalty = ms.pendingDraw > 0;
       const { deck, discardPile, drawn } = drawFromMakaoDeck(ms, penalty ? ms.pendingDraw : 1, rules);
+      // Nie ma już żadnych kart do dobrania: liczymy pasy. Gdy spasuje cała kolejka — koniec rundy.
+      if (!penalty && drawn.length === 0) {
+        const stuck = (ms.stuckPasses || 0) + 1;
+        if (stuck >= makaoActivePlayers(players, ms).length) {
+          return { ...ms, stuckPasses: stuck, deadlock: true, lastEvent: 'Brak kart do dobrania i nikt nie może zagrać — koniec rundy.' };
+        }
+        return advanceMakaoTurn(players, { ...ms, stuckPasses: stuck, lastEvent: `${actor.name} pasuje — nie ma już kart do dobrania.` });
+      }
       const base = {
         ...ms,
         deck,
         discardPile,
         hands: { ...ms.hands, [actorId]: [...(ms.hands[actorId] || []), ...drawn] },
         pendingDraw: 0,
+        attackTier: 0,
+        stuckPasses: 0,
         saidMakao: { ...ms.saidMakao, [actorId]: false },
         lastEvent: penalty
           ? `${actor.name} bierze karę: ${drawn.length} ${plCards(drawn.length)}.`
@@ -2906,7 +3137,31 @@
       if (!penalty && drawn.length === 1 && canPlayMakaoCard(drawn[0], base, rules)) {
         return { ...base, drawnCardId: drawn[0].id };
       }
-      return advanceMakaoTurn(players, base);
+      return makaoChaosTick(players, advanceMakaoTurn(players, base), rules);
+    }
+
+    // Bezpiecznik: przy skrajnych zasadach domowych runda może się nie kończyć — po limicie ruchów
+    // kończymy ją, a wygrywa gracz z najmniejszą liczbą kart.
+    const MAKAO_MOVE_LIMIT = 600;
+    function makaoCapMoves(prev, next) {
+      const moveCount = (prev.moveCount || 0) + 1;
+      const st = { ...next, moveCount };
+      if (moveCount >= MAKAO_MOVE_LIMIT && !st.deadlock) {
+        return { ...st, deadlock: true, lastEvent: `Limit ${MAKAO_MOVE_LIMIT} ruchów — koniec rundy.` };
+      }
+      return st;
+    }
+
+    function applyMakaoPlay(players, ms, rules, actorId, items, demandChoice = null) {
+      const res = applyMakaoPlayInner(players, ms, rules, actorId, items, demandChoice);
+      if (!res || res.won) return res;
+      return { ...res, state: makaoCapMoves(ms, res.state) };
+    }
+
+    function applyMakaoDraw(players, ms, rules, actorId) {
+      const next = applyMakaoDrawInner(players, ms, rules, actorId);
+      if (!next) return next;
+      return makaoCapMoves(ms, next);
     }
 
     function applyMakaoSayMakao(players, ms, actorId) {
@@ -2922,7 +3177,8 @@
     // Gracze z jedną kartą, którzy nie krzyknęli „MAKAO!” — rywal może powiedzieć „STOP MAKAO”.
     function makaoCatchTargets(players, ms, rules, catcherId) {
       if (!rules.catchMakao) return [];
-      return players.filter(p => p.id !== catcherId && (ms.hands[p.id] || []).length === 1 && !ms.saidMakao[p.id]);
+      const finished = new Set(ms.finished || []);
+      return players.filter(p => p.id !== catcherId && !finished.has(p.id) && (ms.hands[p.id] || []).length === 1 && !ms.saidMakao[p.id]);
     }
 
     function applyMakaoCatch(players, ms, rules, targetId, catcherName = '') {
@@ -2937,6 +3193,22 @@
         hands: { ...ms.hands, [targetId]: [...ms.hands[targetId], ...drawn] },
         lastEvent: `✋ STOP MAKAO! ${target.name} bierze 5 kart${catcherName ? ` (${catcherName})` : ''}`
       };
+    }
+
+    // Punkty karne za karty w ręce (turniej): 2–10 według oczek, figury 10, as 11, joker 20.
+    function makaoHandPoints(hand) {
+      return (hand || []).reduce((sum, c) => {
+        if (c.rank === 'JOKER') return sum + 20;
+        if (c.rank === 'A') return sum + 11;
+        if (['J', 'Q', 'K'].includes(c.rank)) return sum + 10;
+        return sum + (parseInt(c.rank, 10) || 0);
+      }, 0);
+    }
+
+    // Drużyny (2 na 2 przy 4 graczach): miejsca 0 i 2 kontra 1 i 3.
+    function makaoTeamIndex(players, playerId) {
+      const idx = players.findIndex(p => p.id === playerId);
+      return idx < 0 ? -1 : idx % 2;
     }
 
     // Najdłuższy ciąg, jaki da się zagrać z tej ręki (zachłannie) — służy do pokazania przycisku MAKAO.
@@ -3021,13 +3293,14 @@
       const items = chain.map(c => (c.wild || c.rank === 'JOKER' ? { id: c.id, rank: c.rank, suit: c.suit } : c.id));
       const rest = hand.filter(c => !chain.some(x => x.id === c.id));
       let demand = null;
-      if (chain.some(c => c.rank === 'A')) {
+      if (chain.some(c => makaoEffect(c, rules).demandSuit)) {
         const counts = {};
         rest.forEach(c => { if (c.rank !== 'JOKER') counts[c.suit] = (counts[c.suit] || 0) + 1; });
         demand = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0] || chain[chain.length - 1].suit;
-      } else if (chain.some(c => c.rank === 'J')) {
+      } else if (chain.some(c => makaoEffect(c, rules).demandRank)) {
         const counts = {};
-        rest.forEach(c => { if (MAKAO_DEMAND_RANKS.includes(c.rank)) counts[c.rank] = (counts[c.rank] || 0) + 1; });
+        const allowed = demandableRanks(rules);
+        rest.forEach(c => { if (allowed.includes(c.rank)) counts[c.rank] = (counts[c.rank] || 0) + 1; });
         demand = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0] || null;
       }
       return { type: 'play', items, cardIds: chain.map(c => c.id), demand };
@@ -4965,7 +5238,7 @@
 
       // Live Clock for Makao Turn Timer
       useEffect(() => {
-        if (screen !== 'game' || room?.gameType !== 'makao' || room?.status !== 'playing' || !room?.isOnline) return;
+        if (screen !== 'game' || room?.gameType !== 'makao' || room?.status !== 'playing' || !(room?.isOnline || room?.makaoRules?.blitz)) return;
         setNowTick(Date.now());
         const iv = setInterval(() => setNowTick(Date.now()), 1000);
         return () => clearInterval(iv);
@@ -5345,7 +5618,7 @@
         const nextRound = freshMatch ? 1 : (room.round || 1) + 1;
         SoundFX.play();
         commitRoomState(prev => {
-          const players = freshMatch ? prev.players.map(p => ({ ...p, score: 0 })) : prev.players;
+          const players = freshMatch ? prev.players.map(p => ({ ...p, score: 0, penalty: 0 })) : prev.players;
           return {
             ...prev,
             players,
@@ -5454,6 +5727,67 @@
         if (nextPl && !nextPl.isBot && nextPl.id !== actorId) setPassPhoneNextPlayer(nextPl);
       };
 
+      // Koniec rundy Makao (wygrana albo zakleszczenie): drużyny, miejsca, punkty karne.
+      const commitMakaoWin = (actorId, finalState, places = null, reasonOverride = null) => {
+        SoundFX.win();
+        const winnerPlayer = (roomRef.current?.players || []).find(p => p.id === actorId) || { name: 'Gracz' };
+        commitRoomState(prev => {
+            const rules = prev.makaoRules || {};
+            const players = prev.players;
+            let winnerIds = [actorId];
+            let winnerName = winnerPlayer.name;
+            let reason = reasonOverride || 'Pierwszy pozbył się wszystkich kart!';
+            let matchOver;
+            let nextPlayers = players;
+
+            // Drużynowe 2 na 2: wygrywa drużyna gracza, który pozbył się kart.
+            if (rules.teams && players.length === 4) {
+              const team = makaoTeamIndex(players, actorId);
+              const mates = players.filter((p, i) => i % 2 === team);
+              winnerIds = mates.map(p => p.id);
+              winnerName = `Drużyna: ${mates.map(p => p.name).join(' i ')}`;
+              reason = `${winnerPlayer.name} pozbył się kart — wygrywa cała drużyna!`;
+            }
+            // O miejsca: pełna kolejność.
+            if (rules.placesMode && places) {
+              reason = `Kolejność: ${places.map((id, i) => `${i + 1}. ${players.find(p => p.id === id)?.name || '?'}`).join(', ')}`;
+            }
+            // Turniej na punkty: karty w ręce to punkty karne.
+            if (rules.pointsMode) {
+              const target = Number(rules.pointsTarget) || 100;
+              nextPlayers = players.map(p => winnerIds.includes(p.id) ? p : { ...p, penalty: (p.penalty || 0) + makaoHandPoints(finalState.hands[p.id]) });
+              const over = nextPlayers.some(p => (p.penalty || 0) >= target);
+              const table = nextPlayers.map(p => `${p.name} ${p.penalty || 0}`).join(', ');
+              if (over) {
+                const best = [...nextPlayers].sort((x, y) => (x.penalty || 0) - (y.penalty || 0))[0];
+                matchOver = true;
+                winnerIds = [best.id];
+                winnerName = `${best.name} wygrywa turniej!`;
+                reason = `Punkty karne: ${table} (gra do ${target}).`;
+              } else {
+                matchOver = false;
+                reason = `${winnerPlayer.name} wygrywa rundę. Punkty karne: ${table}.`;
+              }
+            }
+
+            return {
+              ...prev,
+              status: 'finished',
+              players: nextPlayers.map(p => winnerIds.includes(p.id) ? { ...p, score: (p.score || 0) + 1 } : p),
+              winnerInfo: { winnerId: winnerIds[0], winnerIds, winnerName, reason, ...(matchOver !== undefined ? { matchOver } : {}) },
+              makao: finalState
+            };
+          });
+      };
+
+      // Runda bez zwycięzcy (brak kart do dobrania albo limit ruchów): wygrywa najmniej kart w ręce.
+      const finishMakaoDeadlock = (curr, next) => {
+        const active = curr.players.filter(p => !(next.finished || []).includes(p.id));
+        const byCards = [...active].sort((x, y) => (next.hands[x.id] || []).length - (next.hands[y.id] || []).length);
+        const places = curr.makaoRules?.placesMode ? [...(next.finished || []), ...byCards.map(p => p.id)] : null;
+        commitMakaoWin(byCards[0].id, next, places, `${next.lastEvent} Wygrywa najmniej kart w ręce.`);
+      };
+
       const executeMakaoPlayCard = (actorId, items, demandChoice = null) => {
         const curr = roomRef.current;
         if (!curr || curr.status !== 'playing' || !curr.makao) return;
@@ -5467,14 +5801,11 @@
         }
 
         if (res.won) {
-          SoundFX.win();
-          commitRoomState(prev => ({
-            ...prev,
-            status: 'finished',
-            players: prev.players.map(p => p.id === actorId ? { ...p, score: (p.score || 0) + 1 } : p),
-            winnerInfo: { winnerId: actorId, winnerName: res.actor.name, reason: 'Pierwszy pozbył się wszystkich kart!' },
-            makao: res.state
-          }));
+          commitMakaoWin(actorId, res.state, res.places);
+          return;
+        }
+        if (res.state.deadlock) {
+          finishMakaoDeadlock(curr, res.state);
           return;
         }
 
@@ -5487,6 +5818,10 @@
         if (!curr || curr.status !== 'playing' || !curr.makao) return;
         const next = applyMakaoDraw(curr.players, curr.makao, curr.makaoRules, actorId);
         if (!next) return;
+        if (next.deadlock) {
+          finishMakaoDeadlock(curr, next);
+          return;
+        }
         if (actorId === activePlayerId) SoundFX.draw();
         afterMakaoCommit(commitRoomState(prev => ({ ...prev, makao: next })), actorId);
       };
@@ -5505,9 +5840,11 @@
         setMakaoPick([]);
         setJokerPick(null);
         // Walet i as pytają o żądanie, ale tylko wtedy, gdy zostają inne karty w ręce.
-        const demandCard = [...cards].reverse().find(c => c.rank === 'A' || c.rank === 'J');
+        const rulesNow = curr.makaoRules;
+        const demandCard = [...cards].reverse().find(c => makaoEffect(c, rulesNow).demandSuit || makaoEffect(c, rulesNow).demandRank);
         if (demandCard && hand.length > cards.length) {
-          setDemandModalCard({ rank: demandCard.rank, items });
+          // 'A' = okno wyboru koloru, 'J' = okno wyboru figury (niezależnie od tego, która karta ma to działanie).
+          setDemandModalCard({ rank: makaoEffect(demandCard, rulesNow).demandSuit ? 'A' : 'J', items });
           return;
         }
         executeMakaoPlayCard(activePlayerId, items, null);
@@ -5628,7 +5965,7 @@
       // Limit czasu na ruch (tylko online): po czasie gracz automatycznie dobiera / pasuje.
       useEffect(() => {
         const curr = roomRef.current;
-        if (!curr || !curr.isOnline || curr.status !== 'playing' || curr.gameType !== 'makao' || !curr.makao) return;
+        if (!curr || !(curr.isOnline || curr.makaoRules?.blitz) || curr.status !== 'playing' || curr.gameType !== 'makao' || !curr.makao) return;
         const limit = Number(curr.makaoRules?.turnTime) || 0;
         if (limit <= 0) return;
         const turnPlayer = curr.players[curr.makao.currentTurnIdx];
@@ -6336,6 +6673,12 @@
                         {!room.makaoRules.queenAll && <span className="px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#92400E]">Dama zwykła</span>}
                         {!room.makaoRules.catchMakao && <span className="px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#92400E]">Bez okrzyku</span>}
                         {!room.makaoRules.multiPlay && <span className="px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#92400E]">Po jednej karcie</span>}
+                        {room.makaoRules.placesMode && <span className="px-2.5 py-1 rounded-full bg-[#E0F2FE] text-[#075985]">O miejsca</span>}
+                        {room.makaoRules.pointsMode && <span className="px-2.5 py-1 rounded-full bg-[#E0F2FE] text-[#075985]">Turniej do {room.makaoRules.pointsTarget || 100} pkt</span>}
+                        {room.makaoRules.teams && <span className="px-2.5 py-1 rounded-full bg-[#E0F2FE] text-[#075985]">2 na 2{room.players.length !== 4 ? ' (potrzeba 4 graczy)' : ''}</span>}
+                        {room.makaoRules.chaos && <span className="px-2.5 py-1 rounded-full bg-[#F3E8FF] text-[#6B21A8]">Chaos</span>}
+                        {room.makaoRules.blitz && <span className="px-2.5 py-1 rounded-full bg-[#FEE2E2] text-[#991B1B]">Błyskawiczne</span>}
+                        {Object.keys(room.makaoRules.customEffects || {}).length > 0 && <span className="px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#92400E]">Zasady domowe</span>}
                         {room.makaoRules.queenSpadesShield && <span className="px-2.5 py-1 rounded-full bg-[#FEE2E2] text-[#991B1B]">Tarcza damy ♠</span>}
                         {room.makaoRules.useJokers && <span className="px-2.5 py-1 rounded-full bg-[#FEE2E2] text-[#991B1B]">Jokery</span>}
                       </>
@@ -6454,7 +6797,12 @@
                         )}
                         {isTurn && <span className="seat-pulse" aria-hidden="true" />}
                       </div>
-                      <div className="seat-name">{isMe ? 'Ty' : p.name}</div>
+                      <div className="seat-name">
+                        {room.gameType === 'makao' && room.makaoRules?.teams && room.players.length === 4 && (
+                          <span className={`team-dot t${idx % 2}`} title={`Drużyna ${idx % 2 === 0 ? 'A' : 'B'}`}>{idx % 2 === 0 ? 'A' : 'B'}</span>
+                        )}
+                        {isMe ? 'Ty' : p.name}
+                      </div>
                       <div className={`seat-cards tone-${tone}`} aria-label={`${cardsCount} ${plCards(cardsCount)} w ręce`}>
                         <span className="seat-stack" aria-hidden="true">
                           {Array.from({ length: Math.min(cardsCount, 3) }).map((_, i) => (
@@ -6463,11 +6811,13 @@
                         </span>
                         <span key={cardsCount} className="seat-count">{cardsCount}</span>
                       </div>
-                      {(isOneCardAlert || isTurn) && (
-                        <div className="seat-status">
-                          {isOneCardAlert ? (saidIt ? 'MAKAO!' : 'ostatnia!') : 'ruch'}
-                        </div>
-                      )}
+                      {(() => {
+                        const place = room.gameType === 'makao' ? (room.makao?.finished || []).indexOf(p.id) : -1;
+                        if (place >= 0) return <div className="seat-status">🏅 {place + 1}. miejsce</div>;
+                        if (isOneCardAlert || isTurn) return <div className="seat-status">{isOneCardAlert ? (saidIt ? 'MAKAO!' : 'ostatnia!') : 'ruch'}</div>;
+                        if (room.gameType === 'makao' && room.makaoRules?.pointsMode) return <div className="seat-status">{p.penalty || 0} pkt karnych</div>;
+                        return null;
+                      })()}
                     </div>
                   );
                 })}
@@ -6485,7 +6835,7 @@
                 const isMyTurn = turnPlayer?.id === activePlayerId && room.status === 'playing';
                 const hasPlayable = isMyTurn && myHand.some(c => canPlayMakaoCard(c, ms, rules));
                 const drewCard = isMyTurn && Boolean(ms.drawnCardId);
-                const timerOn = room.isOnline && Number(rules.turnTime) > 0 && room.status === 'playing';
+                const timerOn = (room.isOnline || rules.blitz) && Number(rules.turnTime) > 0 && room.status === 'playing';
                 const timeLeft = Math.max(0, Number(rules.turnTime) - Math.floor((nowTick - (ms.turnStartedAt || nowTick)) / 1000));
                 const picking = isMyTurn && makaoPick.length > 0;
                 const pickCards = picking ? (resolveMakaoItems(myHand, pickToItems(makaoPick)) || []) : [];
@@ -7117,7 +7467,7 @@
                 ) : (
                   <div className="space-y-2.5">
                     <div className="grid grid-cols-3 gap-2">
-                      {MAKAO_DEMAND_RANKS.map(r => (
+                      {demandableRanks(room?.makaoRules || makaoRules).map(r => (
                         <button
                           key={r}
                           onClick={() => {
@@ -7191,7 +7541,7 @@
                         <PlayerAvatar avatarId={p.avatarId} frameId={p.frameId} size={24} />
                         <span>{p.name}</span>
                       </span>
-                      <span className="font-black text-[#0F3D36]">{p.score || 0} pkt</span>
+                      <span className="font-black text-[#0F3D36]">{room.gameType === 'makao' && room.makaoRules?.pointsMode ? `${p.penalty || 0} karnych` : `${p.score || 0} pkt`}</span>
                     </div>
                   ))}
                 </div>
@@ -7662,10 +8012,59 @@
                               className="mt-1 w-full px-2.5 py-2 rounded-xl bg-[#F6F3EC] border border-[#E2DDD2] text-sm font-extrabold text-[#141A18]"
                             >
                               <option value={0}>Bez limitu</option>
+                              <option value={10}>10 sekund</option>
+                              <option value={15}>15 sekund</option>
                               <option value={30}>30 sekund</option>
                               <option value={60}>60 sekund</option>
                             </select>
                           </label>
+                        </div>
+                      </div>
+
+                      {/* Zasady domowe: działanie każdej figury do wyboru z prostej listy */}
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="section-label">Zasady domowe — co robi karta</span>
+                          {canEdit && Object.keys(rules.customEffects || {}).length > 0 && (
+                            <button onClick={() => setRule('customEffects', {})} className="text-[11px] font-extrabold text-[#0B463C] underline underline-offset-2">
+                              Wyczyść własne
+                            </button>
+                          )}
+                        </div>
+                        <p className="text-[11px] font-semibold text-[#586560] leading-snug">
+                          Wybierz z listy, co robi każda figura. Zmiana działa na wszystkie kolory tej figury.
+                          „Zwykła karta” nic nie robi. Własne zasady mają pierwszeństwo przed opisem wyżej.
+                        </p>
+                        <div className="rounded-2xl border border-[#E2DDD2] divide-y divide-[#E2DDD2] bg-white">
+                          {RANKS.map(rank => {
+                            const table = makaoTableFor(rules);
+                            const custom = (rules.customEffects || {})[rank];
+                            const current = table[rank] || 'none';
+                            const exceptions = SUITS.filter(su => table[`${rank}-${su}`]);
+                            return (
+                              <div key={rank} className="flex items-start gap-3 px-3 py-2">
+                                <span className="rule-chip mt-0.5">{rank}</span>
+                                <span className="flex-1 min-w-0">
+                                  <select
+                                    value={current}
+                                    disabled={!canEdit}
+                                    aria-label={`Działanie figury ${rank}`}
+                                    onChange={e => setRule('customEffects', { ...(rules.customEffects || {}), [rank]: e.target.value })}
+                                    className="w-full px-2 py-1.5 rounded-lg bg-[#F6F3EC] border border-[#E2DDD2] text-xs font-extrabold text-[#141A18]"
+                                  >
+                                    {MAKAO_EFFECT_CHOICES.map(id => <option key={id} value={id}>{MAKAO_EFFECTS[id].label}</option>)}
+                                  </select>
+                                  {exceptions.length > 0 && (
+                                    <span className="block text-[10px] font-bold text-[#8A6D1F] mt-0.5">
+                                      Wyjątek: {exceptions.map(su => `${rank}${SUIT_META[su].symbol} — ${MAKAO_EFFECTS[table[`${rank}-${su}`]].label}`).join(', ')}
+                                    </span>
+                                  )}
+                                  <span className="block text-[10px] font-semibold text-[#586560] mt-0.5">{MAKAO_EFFECTS[current].help}</span>
+                                </span>
+                                {custom && <span className="text-[9px] font-black uppercase text-[#B45309] mt-1">własne</span>}
+                              </div>
+                            );
+                          })}
                         </div>
                       </div>
                     </>

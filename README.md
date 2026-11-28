@@ -41,7 +41,7 @@ wszystkie pliki z tego repozytorium.
 
 ### Aktualizacja gry
 
-Po każdej zmianie plików podbij numer w `sw.js` (`const VERSION = 'paw-deck-v5.10.0'`). Telefony pobiorą
+Po każdej zmianie plików podbij numer w `sw.js` (`const VERSION = 'paw-deck-v6.0.0'`). Telefony pobiorą
 nową wersję przy następnym otwarciu aplikacji z internetem.
 
 ## Gra online i czat (Firebase)
@@ -167,6 +167,25 @@ Konto Google musi być włączone w Authentication → Sign-in method → Google
 W ściądze zasad (przycisk „Zasady i warianty”) są gotowe warianty: Klasyczne, Piątka na wszystko, Tarcza damy pik,
 Po jednej karcie, Bez jokerów, Szybka gra (15 s na ruch online) i Bez okrzyku MAKAO. Każdy wariant ustawia zestaw reguł,
 a ręczne przełączniki można dalej zmieniać.
+
+## Zasady domowe (co robi karta)
+
+W „Zasady i warianty” → **Zasady domowe** każdej figurze (2…A) wybierasz działanie z listy:
+zwykła karta, następny bierze 2/3/4/5, poprzedni bierze 5, następny czeka kolejkę, zmiana kierunku,
+żądanie figury, zmiana koloru, na wszystko, tarcza, wszyscy biorą po 1, zamiana rąk z następnym, grasz jeszcze raz.
+Zmiana dotyczy wszystkich kolorów danej figury. Zasady obowiązują gości przy stole online (ustawia je gospodarz).
+
+Kary: „małe” (2–3 karty) można przebić każdą kartą z karą, „duże” (4+) tylko inną dużą.
+Gdy w talii i na stosie skończą się karty, gracze pasują; jeśli spasuje cała kolejka, rundę wygrywa
+najmniej kart w ręce. Bezpiecznik: po 600 ruchach w rundzie też wygrywa najmniej kart.
+
+## Tryby Makao
+
+- **O miejsca** — po pierwszym zwycięzcy reszta gra dalej o kolejne miejsca.
+- **Turniej na punkty** — karty w ręce to punkty karne (2–10 według oczek, figury 10, as 11, joker 20), gra do 100.
+- **Drużynowe 2 na 2** — przy 4 graczach partnerzy siedzą naprzeciw; wygrywa cała drużyna.
+- **Chaos** — co 5 tur: zmiana kierunku, wszyscy biorą kartę albo każdy podaje kartę dalej.
+- **Błyskawiczne** — 10 s na ruch, także w grze z botem.
 
 ## Znane ograniczenia
 

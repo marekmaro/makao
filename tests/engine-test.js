@@ -7,7 +7,7 @@ const a = html.indexOf("    const SUITS = ['hearts'");
 const b = html.indexOf('    // --- KOCIA EKIPA VS PSY (SABOTEUR) LOGIC');
 const names = ['SUITS', 'RANKS', 'SUIT_META', 'DEFAULT_MAKAO_RULES', 'createStandardDeck', 'canPlayMakaoCard', 'initMakaoState', 'applyMakaoPlay', 'applyMakaoDraw',
   'applyMakaoSayMakao', 'applyMakaoCatch', 'makaoCatchTargets', 'chooseMakaoBotMove', 'advanceMakaoTurn', 'makaoDeckCount', 'plCards', 'makaoLinked', 'chainValid',
-  'jokerIdentities', 'resolveMakaoItems', 'makaoLongestChain', 'wildRank', 'MAKAO_VARIANTS', 'isFunctional', 'attackValue', 'MAKAO_ORDER'];
+  'jokerIdentities', 'resolveMakaoItems', 'makaoLongestChain', 'wildRank', 'MAKAO_VARIANTS', 'makaoEffectId', 'makaoTableFor', 'demandableRanks', 'makaoHandPoints', 'makaoTeamIndex', 'makaoChaosTick', 'MAKAO_EFFECT_CHOICES', 'isFunctional', 'attackValue', 'MAKAO_ORDER'];
 const E = new Function('localStorage', html.slice(a, b) + `\nreturn { ${names.join(', ')} };`)({ getItem: () => null, setItem() {} });
 const R = { ...E.DEFAULT_MAKAO_RULES };
 const P = n => Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'P' + i, isBot: i !== 0 }));
@@ -191,6 +191,115 @@ t('variants: piątka na wszystko works like the queen rule; every preset is a va
   }
 });
 
+
+t('effect table: classic entries and rule toggles map to card effects', () => {
+  const id = (rank, suit, rules = R) => E.makaoEffectId(c(rank, suit), rules);
+  assert.deepStrictEqual([id('2', 'clubs'), id('3', 'hearts'), id('4', 'spades'), id('J', 'clubs'), id('A', 'hearts'), id('Q', 'clubs'), id('K', 'hearts'), id('K', 'spades'), id('K', 'clubs'), id('7', 'hearts')],
+    ['draw2', 'draw3', 'skip', 'demandRank', 'demandSuit', 'wild', 'draw5', 'draw5prev', 'none', 'none']);
+  assert.strictEqual(id('4', 'spades', { ...R, skipFour: false }), 'none');
+  assert.strictEqual(id('K', 'hearts', { ...R, warKings: false }), 'none');
+  assert.strictEqual(id('Q', 'spades', { ...R, queenSpadesShield: true }), 'wildShield');
+  assert.deepStrictEqual(E.demandableRanks(R), ['5', '6', '7', '8', '9', '10']);
+});
+
+t('house rules: a figure can get any effect; it overrides colour exceptions', () => {
+  const H = { ...R, customEffects: { '7': 'reverse', K: 'none', '9': 'extraTurn', '10': 'swapNext', '6': 'allDraw1', '8': 'skip' } };
+  assert.strictEqual(E.makaoEffectId(c('K', 'hearts'), H), 'none', 'custom K removes the war king exception');
+  assert(!E.demandableRanks(H).includes('7'), 'a figure with an effect cannot be demanded');
+  const pl = P(3);
+  // zmiana kierunku: po 7 gra przechodzi do poprzedniego gracza
+  let st = base(pl, c('7', 'clubs'), { p0: [c('7', 'hearts', 'a'), c('5', 'clubs')], p1: [c('5', 'spades')], p2: [c('5', 'hearts')] });
+  let r = E.applyMakaoPlay(pl, st, H, 'p0', ['a']);
+  assert.strictEqual(r.state.direction, -1); assert.strictEqual(r.state.currentTurnIdx, 2);
+  // dodatkowy ruch
+  st = base(pl, c('9', 'clubs'), { p0: [c('9', 'hearts', 'a'), c('5', 'clubs')], p1: [c('5', 'spades')], p2: [c('5', 'hearts')] });
+  r = E.applyMakaoPlay(pl, st, H, 'p0', ['a']); assert.strictEqual(r.state.currentTurnIdx, 0, 'extra turn keeps the turn');
+  // zamiana rąk z następnym
+  st = base(pl, c('10', 'clubs'), { p0: [c('10', 'hearts', 'a'), c('5', 'clubs', 'mine')], p1: [c('5', 'spades', 't1'), c('6', 'spades', 't2')], p2: [c('5', 'hearts')] });
+  r = E.applyMakaoPlay(pl, st, H, 'p0', ['a']);
+  assert.deepStrictEqual(r.state.hands.p0.map(x => x.id), ['t1', 't2']); assert.deepStrictEqual(r.state.hands.p1.map(x => x.id), ['mine']);
+  // wszyscy biorą po 1
+  st = base(pl, c('6', 'clubs'), { p0: [c('6', 'hearts', 'a'), c('5', 'clubs')], p1: [c('5', 'spades')], p2: [c('5', 'hearts')] });
+  r = E.applyMakaoPlay(pl, st, H, 'p0', ['a']); assert.strictEqual(r.state.hands.p1.length, 2); assert.strictEqual(r.state.hands.p2.length, 2); assert.strictEqual(r.state.hands.p0.length, 1);
+  // własny postój na ósemce: blokuje i broni się tylko ósemką
+  st = base(pl, c('8', 'clubs'), { p0: [c('8', 'hearts', 'a'), c('5', 'clubs')], p1: [c('4', 'spades', 'f'), c('8', 'spades', 'e')], p2: [c('5', 'hearts')] });
+  r = E.applyMakaoPlay(pl, st, H, 'p0', ['a']);
+  assert(E.canPlayMakaoCard(c('4', 'spades', 'f'), r.state, H), 'a four still means wait, so it answers a wait from an eight');
+  assert(!E.canPlayMakaoCard(c('9', 'spades'), r.state, H), 'a card without the wait effect cannot');
+  assert(E.canPlayMakaoCard(c('8', 'spades', 'e'), r.state, H));
+});
+
+t('penalty sizes: small penalties (2–3) answer anything, big ones (4+) only big ones', () => {
+  const H = { ...R, customEffects: { '6': 'draw4' } };
+  const small = base(pl2, c('2', 'hearts'), {}, { pendingDraw: 2, attackTier: 1 });
+  assert(!E.canPlayMakaoCard(c('6', 'hearts'), small, H), 'a +4 cannot answer a +2');
+  const big = base(pl2, c('6', 'hearts'), {}, { pendingDraw: 4, attackTier: 2 });
+  assert(E.canPlayMakaoCard(c('6', 'clubs'), big, H) && E.canPlayMakaoCard(c('3', 'clubs'), big, H), 'big penalty answered by big or small');
+});
+
+t('places mode: the game continues until one player is left', () => {
+  const pl = P(3); const PR = { ...R, placesMode: true };
+  let st = base(pl, c('7', 'hearts'), { p0: [c('7', 'clubs', 'a')], p1: [c('7', 'spades', 'b'), c('5', 'clubs')], p2: [c('9', 'hearts'), c('9', 'clubs')] }, { finished: [] });
+  let r = E.applyMakaoPlay(pl, st, PR, 'p0', ['a']);
+  assert(!r.won && r.placed === 1); assert.deepStrictEqual(r.state.finished, ['p0']); assert.strictEqual(r.state.currentTurnIdx, 1);
+  st = { ...r.state, hands: { ...r.state.hands, p1: [c('7', 'diamonds', 'b2')] } };
+  r = E.applyMakaoPlay(pl, st, PR, 'p1', ['b2']);
+  assert(r.won); assert.deepStrictEqual(r.places, ['p0', 'p1', 'p2']);
+  // finished players are skipped when turns move on
+  const skip = E.advanceMakaoTurn(pl, { ...base(pl, c('7', 'hearts'), {}), finished: ['p1'], currentTurnIdx: 0 });
+  assert.strictEqual(skip.currentTurnIdx, 2);
+});
+
+t('points, teams and chaos helpers', () => {
+  assert.strictEqual(E.makaoHandPoints([c('2', 'hearts'), c('10', 'clubs'), c('K', 'spades'), c('A', 'hearts'), { id: 'j', rank: 'JOKER', suit: 'joker' }]), 2 + 10 + 10 + 11 + 20);
+  const pl = P(4);
+  assert.deepStrictEqual(pl.map(p => E.makaoTeamIndex(pl, p.id)), [0, 1, 0, 1]);
+  const C = { ...R, chaos: true };
+  const st = { ...E.initMakaoState(pl, C), chaosCounter: 4 };
+  const total = s0 => s0.deck.length + s0.discardPile.length + Object.values(s0.hands).reduce((a2, h) => a2 + h.length, 0);
+  for (let i = 0; i < 200; i++) {
+    const after = E.makaoChaosTick(pl, st, C);
+    assert.strictEqual(after.chaosCounter, 0, 'event fires every fifth turn');
+    assert.strictEqual(total(after), total(st), 'chaos never creates or loses cards');
+    assert(/Chaos/.test(after.lastEvent));
+  }
+  assert.strictEqual(E.makaoChaosTick(pl, { ...st, chaosCounter: 1 }, C).chaosCounter, 2);
+});
+
+t('simulation: 1500 games with random house rules, places mode and chaos stay consistent', () => {
+  let stalls = 0; let maxSteps = 0;
+  for (let g = 0; g < 1500; g++) {
+    const np = 2 + (g % 5);
+    const custom = {};
+    ['5', '6', '7', '8', '9', '10'].forEach(rank => { if (Math.random() < 0.35) custom[rank] = E.MAKAO_EFFECT_CHOICES[Math.floor(Math.random() * E.MAKAO_EFFECT_CHOICES.length)]; });
+    const rules = { ...R, customEffects: custom, placesMode: g % 3 === 0, chaos: g % 2 === 0, useJokers: g % 4 !== 0 };
+    const pl = P(np);
+    let st = E.initMakaoState(pl, rules);
+    const expected = E.makaoDeckCount(rules, np) * (rules.useJokers ? 54 : 52);
+    let steps = 0; let won = false;
+    while (!won) {
+      if (++steps > 6000) { stalls++; break; }
+      const cur = pl[st.currentTurnIdx];
+      assert(!(st.finished || []).includes(cur.id), 'a finished player got a turn');
+      const mv = E.chooseMakaoBotMove(pl, st, rules, cur.id);
+      if (mv.type === 'play') {
+        const r = E.applyMakaoPlay(pl, st, rules, cur.id, mv.items, mv.demand);
+        assert(r, `illegal bot move with house rules ${JSON.stringify(custom)}`);
+        st = r.state; won = r.won || Boolean(r.state.deadlock);
+      } else {
+        st = E.applyMakaoDraw(pl, st, rules, cur.id);
+        if (st.deadlock) won = true;
+      }
+      const ids = [...st.deck, ...st.discardPile, ...Object.values(st.hands).flat()].map(x => x.id);
+      assert.strictEqual(new Set(ids).size, ids.length, 'duplicate card');
+      assert.strictEqual(ids.length, expected, 'card count changed');
+    }
+    maxSteps = Math.max(maxSteps, steps);
+  }
+  console.log(`     stalls ${stalls}/1500, longest ${maxSteps} moves`);
+  assert.strictEqual(stalls, 0, 'every round must end (limit of moves)');
+});
+
 t('illegal moves are refused', () => {
   const st = base(pl2, c('7', 'hearts'), { p0: [c('9', 'hearts', 'a')], p1: [c('5', 'clubs', 'z')] });
   assert.strictEqual(E.applyMakaoPlay(pl2, st, R, 'p1', ['z']), null, 'not your turn');
@@ -223,12 +332,13 @@ t('simulation: 3000 full games for 2–10 players never stall, lose or duplicate
         assert(r, `bot made an illegal move ${JSON.stringify(mv.items)}`);
         if (mv.items.length > 1) multi++;
         if (mv.items.some(x => typeof x === 'object')) jokerPlays++;
-        st = r.state; won = r.won;
-        if (won) wins[cur.id] = (wins[cur.id] || 0) + 1;
+        st = r.state; won = r.won || Boolean(r.state.deadlock);
+        if (r.won) wins[cur.id] = (wins[cur.id] || 0) + 1;
       } else {
         const nx = E.applyMakaoDraw(pl, st, rules, cur.id);
         assert(nx, 'draw must be legal');
         st = nx;
+        if (st.deadlock) won = true;
       }
       const ids = [...st.deck, ...st.discardPile, ...Object.values(st.hands).flat()].map(x => x.id);
       assert.strictEqual(new Set(ids).size, ids.length, 'duplicate card id');

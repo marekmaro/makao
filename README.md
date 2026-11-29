@@ -41,7 +41,7 @@ wszystkie pliki z tego repozytorium.
 
 ### Aktualizacja gry
 
-Po każdej zmianie plików podbij numer w `sw.js` (`const VERSION = 'paw-deck-v6.1.0'`). Telefony pobiorą
+Po każdej zmianie plików podbij numer w `sw.js` (`const VERSION = 'paw-deck-v6.2.0'`). Telefony pobiorą
 nową wersję przy następnym otwarciu aplikacji z internetem.
 
 ## Gra online i czat (Firebase)
@@ -195,6 +195,14 @@ W profilu (sekcja „Wygląd”) można wrócić do **Jasnego salonu** (biel i z
 Karty noszą delikatne ślady: zadrapania pazurem, odcisk zębów przy krawędzi albo blady odcisk łapki.
 Ślad zależy od konkretnej karty w talii, więc przez całą partię ta sama karta wygląda tak samo,
 a mniej więcej co piąta karta jest czysta. Ślady wyłącza przełącznik „Ślady łapek na kartach” w profilu.
+
+## Podgląd stosu i podpowiedź (Makao)
+
+- **Stos:** dotknij stosu na stole, żeby zobaczyć wyrzucone karty od najnowszej oraz licznik, ile kart każdej figury już wyszło
+  (np. „3/4” asów). Po przetasowaniu stosu z powrotem do talii licznik zaczyna od nowa.
+- **💡 Podpowiedź:** w Twojej turze przycisk zaznacza w ręce najlepszy zestaw kart — najdłuższy ciąg, jaki da się teraz zagrać,
+  z jokerami ustawionymi na najlepszą wartość. Wystarczy potwierdzić „Zagraj”, zmienić wybór albo anulować.
+  Gdy nic nie pasuje, podpowiedź mówi, czy dobrać, spasować czy przyjąć karę.
 
 ## Znane ograniczenia
 

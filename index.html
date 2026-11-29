@@ -3,18 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#F4F6F3" />
+  <meta name="theme-color" content="#111315" />
+  <script>
+    // Motyw i ślady na kartach ustawiamy przed pierwszym malowaniem, żeby nie mignęło jasne tło.
+    (function () {
+      var d = document.documentElement, night = true, wear = true;
+      try { night = localStorage.getItem('paw_deck_theme') !== 'light'; wear = localStorage.getItem('paw_deck_wear') !== '0'; } catch (e) {}
+      if (night) d.classList.add('theme-night');
+      if (!wear) d.classList.add('no-card-wear');
+    })();
+  </script>
   <meta name="description" content="Asy &amp; Wąsy — Makao, Kocia Ekipa vs Psy i Remik. Graj z botem, na jednym telefonie albo online ze znajomymi." />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Asy &amp; Wąsy" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="color-scheme" content="light" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="color-scheme" content="dark light" />
   <title>Asy &amp; Wąsy — gry karciane</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Domyślny kolor ramek bierzemy ze zmiennej, żeby motyw nocny nie miał jasnych kresek.
+    if (window.tailwind) tailwind.config = { theme: { extend: { borderColor: { DEFAULT: 'var(--line-default, #E5E7EB)' } } } };
+  </script>
   <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/@babel/standalone@8.1.2/babel.min.js"></script>
@@ -154,6 +167,7 @@
     /* Elementy wewnątrz stołu pisane pod ciemny filc — przekładamy je na jasne tło */
     .emerald-table .text-\[\#F7F5F0\] { color: var(--ink-main); }
     .emerald-table .text-\[\#FDE68A\] { color: #8A5A00; }
+    .emerald-table .text-\[\#CBE0DA\] { color: var(--ink-muted); }
     .emerald-table .bg-black\/25 { background-color: rgba(27, 31, 29, 0.08); }
     .emerald-table .bg-white\/15 { background-color: rgba(255, 255, 255, 0.7); }
     .emerald-table .bg-white\/10 { background-color: rgba(255, 255, 255, 0.6); }
@@ -1052,10 +1066,13 @@
     .seat-bubble {
       position: absolute;
       top: -30px;
-      left: 50%;
-      transform: translateX(-50%);
+      /* Wyśrodkowanie bez transform — animacja dymka nadpisuje transform. */
+      left: 0;
+      right: 0;
+      margin-inline: auto;
+      width: max-content;
       z-index: 30;
-      max-width: 150px;
+      max-width: min(150px, calc(100% + 16px));
       padding: 3px 8px;
       border-radius: 10px;
       color: #FFFFFF;
@@ -1182,6 +1199,48 @@
       font-weight: 700;
       letter-spacing: 0.02em;
     }
+
+    .theme-pick {
+      text-align: left;
+      padding: 8px 10px 9px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-soft);
+      background: #FFFFFF;
+      color: var(--ink-main);
+    }
+    .theme-pick.on { border-color: var(--emerald-felt); box-shadow: 0 0 0 3px rgba(15, 122, 90, 0.14); }
+    .theme-pick-swatch { display: flex; gap: 3px; margin-bottom: 6px; }
+    .theme-pick-swatch i { width: 16px; height: 16px; border-radius: 5px; border: 1px solid rgba(0, 0, 0, 0.12); }
+    .theme-pick-night .theme-pick-swatch i:nth-child(1) { background: #111315; }
+    .theme-pick-night .theme-pick-swatch i:nth-child(2) { background: #24282D; }
+    .theme-pick-night .theme-pick-swatch i:nth-child(3) { background: #FF6B4A; }
+    .theme-pick-light .theme-pick-swatch i:nth-child(1) { background: #F4F6F3; }
+    .theme-pick-light .theme-pick-swatch i:nth-child(2) { background: #FFFFFF; }
+    .theme-pick-light .theme-pick-swatch i:nth-child(3) { background: #0F7A5A; }
+    html.theme-night .theme-pick { background: #181B1F; }
+    html.theme-night .theme-pick.on { box-shadow: 0 0 0 3px rgba(255, 107, 74, 0.18); }
+
+    .back-medal { color: #0B463C; }
+    html.theme-night .back-medal { color: #16181B; }
+    .icon-btn-accent { background: #0B463C; border-color: #062923; box-shadow: 0 2px 0 #062923; }
+    .menu-row-danger { background: #FFF1EE; border-color: #F3C6BE; }
+    .menu-row-danger .menu-row-icon { border-color: #F3C6BE; }
+
+    /* Delikatne ślady pazurów, zębów i łapek */
+    .card-wear {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      mix-blend-mode: multiply;
+    }
+    .card-wear.wear-claw { opacity: 0.2; }
+    .card-wear.wear-bite { opacity: 0.2; }
+    .card-wear.wear-paw { opacity: 0.08; }
+    .playing-card.card-small .card-wear { opacity: 0.1; }
+    html.no-card-wear .card-wear { display: none; }
 
     /* ---------- dopracowanie kart i ręki ---------- */
     .playing-card {
@@ -1695,6 +1754,273 @@
     .switch.on::after {
       transform: translateX(18px);
     }
+
+
+    /* =====================================================================
+       MOTYW „NOCNY STÓŁ” — grafit i koral. Włączony domyślnie (klasa theme-night na <html>),
+       jasny wygląd zostaje do wyboru w profilu.
+       ===================================================================== */
+    html.theme-night {
+      color-scheme: dark;
+      --paper-bg: #111315;
+      --paper-card: #181B1F;
+      --paper-tint: #1F2328;
+      --ink-main: #EDEFF1;
+      --ink-muted: #9BA3AB;
+      --emerald-felt: #FF6B4A;
+      --emerald-deep: #E5543A;
+      --coral-accent: #FF6B4A;
+      --gold-accent: #FFC861;
+      --border-soft: #2C3035;
+      --surface-line: #262A2F;
+      --night-raise: #1F2328;
+      --night-line: #33383E;
+      --line-default: #2F343A;
+      --night-ink-on-accent: #16181B;
+      --shadow-soft: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+    html.theme-night body {
+      background: radial-gradient(120% 50% at 50% 0%, #23272C 0%, #111315 62%) fixed, #111315;
+    }
+    html.theme-night ::selection { background: rgba(255, 107, 74, 0.35); }
+    html.theme-night input,
+    html.theme-night textarea,
+    html.theme-night select {
+      color: var(--ink-main);
+      background-color: #16191C;
+      border-color: var(--night-line);
+    }
+    html.theme-night input::placeholder,
+    html.theme-night textarea::placeholder { color: #6B737B; }
+    html.theme-night .custom-scroll::-webkit-scrollbar-thumb { background: #3A3F45; }
+
+    /* --- logo i ekran startowy --- */
+    html.theme-night .brand-mark { box-shadow: 0 0 0 1px #2C3035, 0 8px 18px -8px rgba(255, 107, 74, 0.55); }
+    html.theme-night .brand-mark rect[width="64"],
+    html.theme-night .boot-paw rect[width="64"] { fill: #1A1D21; }
+    html.theme-night .brand-mark [stroke="#D99B26"],
+    html.theme-night .boot-paw [stroke="#D99B26"] { stroke: #FF6B4A; }
+    html.theme-night .brand-mark [fill="#0B463C"]:not([width="64"]),
+    html.theme-night .boot-paw [fill="#0B463C"] { fill: #16181B; }
+    html.theme-night .boot-splash { background: radial-gradient(120% 60% at 50% 0%, #262A30 0%, #111315 62%); }
+    html.theme-night .boot-paw { box-shadow: 0 0 0 1px #2C3035, 0 18px 36px -14px rgba(255, 107, 74, 0.6); }
+    html.theme-night .boot-suit.s2 { color: #FF6B4A; }
+    html.theme-night .boot-suit.s3 { color: #FFC861; }
+    html.theme-night .boot-suit.s1,
+    html.theme-night .boot-suit.s4 { color: #EDEFF1; }
+    html.theme-night .boot-bar { background: #24282D; }
+    html.theme-night .boot-bar span { background: linear-gradient(90deg, #FF6B4A, #FFC861); }
+    html.theme-night .amp { color: #FF6B4A; }
+
+    /* --- powierzchnie --- */
+    html.theme-night .bento-card,
+    html.theme-night .play-alt,
+    html.theme-night .bottom-action-dock {
+      background: var(--paper-card);
+      border-color: var(--surface-line);
+    }
+    html.theme-night .bento-card-selected {
+      background: var(--night-raise);
+      border-color: #FF6B4A;
+      box-shadow: 0 0 0 4px rgba(255, 107, 74, 0.14);
+    }
+    html.theme-night .atelier-hero {
+      background: linear-gradient(135deg, #1F2328 0%, #181B1F 100%);
+      border-color: var(--night-line);
+    }
+    html.theme-night .sheet-backdrop { background: rgba(5, 6, 7, 0.68); }
+    html.theme-night .sheet-panel {
+      background: #16191C;
+      border-top: 1px solid #2A2E33;
+      box-shadow: 0 -16px 50px rgba(0, 0, 0, 0.55);
+    }
+    html.theme-night .sheet-panel::before { background: #3A3F45; }
+    html.theme-night .menu-row { background: var(--paper-card); border-color: var(--surface-line); }
+    html.theme-night .menu-row-icon,
+    html.theme-night .icon-btn { background: var(--night-raise); border-color: var(--night-line); color: var(--ink-main); }
+    html.theme-night .icon-btn { box-shadow: 0 2px 0 #0B0C0E; }
+    html.theme-night .icon-btn-accent { background: #FF6B4A; border-color: #FF6B4A; color: #16181B; box-shadow: 0 0 16px rgba(255, 107, 74, 0.35); }
+    html.theme-night .menu-row-danger { background: rgba(255, 107, 74, 0.1); border-color: rgba(255, 107, 74, 0.4); }
+    html.theme-night .menu-row-danger .menu-row-icon { border-color: rgba(255, 107, 74, 0.4); }
+    html.theme-night .rule-chip { background: var(--night-raise); border-color: var(--night-line); }
+    html.theme-night .switch { background: #3A3F45; }
+    html.theme-night .switch.on { background: #FF6B4A; }
+
+    /* --- przyciski --- */
+    html.theme-night .btn-emerald,
+    html.theme-night .btn-coral,
+    html.theme-night .stop-makao-btn {
+      background: #FF6B4A;
+      border-color: #FF6B4A;
+      color: var(--night-ink-on-accent);
+      box-shadow: 0 0 22px rgba(255, 107, 74, 0.32);
+    }
+    html.theme-night .btn-gold { background: #FFC861; border-color: #FFC861; color: #16181B; box-shadow: 0 0 18px rgba(255, 200, 97, 0.25); }
+    html.theme-night .btn-paper { background: var(--night-raise); border-color: var(--night-line); color: var(--ink-main); }
+    html.theme-night .play-main {
+      color: var(--night-ink-on-accent);
+      background: #FF6B4A;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06) inset, 0 10px 28px -8px rgba(255, 107, 74, 0.65);
+    }
+    html.theme-night .play-main:active { background: #E5543A; }
+    html.theme-night .play-alt button + button { border-top-color: var(--surface-line); }
+    html.theme-night .play-alt button:active { background: var(--night-raise); }
+    html.theme-night .play-alt button::after { color: #5C636B; }
+    html.theme-night .play-alt-icon { background: var(--night-raise); }
+    html.theme-night .hand-sort-label { color: var(--ink-muted); }
+    html.theme-night .hand-sort-btn { background: var(--night-raise); border-color: var(--night-line); color: var(--ink-main); }
+    html.theme-night .hand-sort-btn.on { background: #FF6B4A; border-color: #FF6B4A; color: var(--night-ink-on-accent); }
+    html.theme-night .hand-sort-btn:focus-visible,
+    html.theme-night .seat:focus-visible,
+    html.theme-night .play-main:focus-visible,
+    html.theme-night .play-alt button:focus-visible { outline-color: #FFC861; }
+    html.theme-night .chip-main .chip-face { background: rgba(255, 107, 74, 0.16) !important; box-shadow: none !important; }
+    html.theme-night .chip-gold .chip-face { background: var(--night-raise); border-color: var(--night-line); color: #FF6B4A; }
+
+    /* --- menu główne --- */
+    html.theme-night .game-card {
+      background: var(--nbg) !important;
+      border-color: rgba(255, 255, 255, 0.07);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    html.theme-night .game-glow { background: radial-gradient(240px circle at var(--mx, 80%) var(--my, 0%), rgba(255, 255, 255, 0.08), transparent 60%); }
+    html.theme-night .game-tag { background: rgba(0, 0, 0, 0.35); color: var(--glow, #FFB59F); border: 1px solid rgba(255, 255, 255, 0.08); }
+    html.theme-night .game-desc { color: #B4BBC2; }
+    html.theme-night .rules-chip { background: rgba(17, 19, 21, 0.7); border-color: rgba(255, 255, 255, 0.12); color: var(--ink-main); }
+    html.theme-night .rail-dot { background: #33383E; }
+    html.theme-night .rail-dot.on { background: #FF6B4A; }
+
+    /* --- stół --- */
+    html.theme-night .emerald-table {
+      background:
+        radial-gradient(circle at 50% 22%, color-mix(in srgb, var(--felt-c, #3F8A6C) 16%, #22272C) 0%, #15181B 72%);
+      border-color: #2C3035;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+    html.theme-night .emerald-table .text-\[\#FDE68A\] { color: #FFC861; }
+    html.theme-night .emerald-table .bg-black\/25 { background-color: rgba(0, 0, 0, 0.3); }
+    html.theme-night .emerald-table .bg-white\/15 { background-color: rgba(255, 255, 255, 0.06); }
+    html.theme-night .emerald-table .bg-white\/10 { background-color: rgba(255, 255, 255, 0.05); }
+    html.theme-night .pile-shadow-card { background: #24282D; border-color: #33383E; }
+    html.theme-night .sab-cell { border-color: rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.03); }
+    html.theme-night .sab-cell.valid-drop { border-color: #3DD68C; background: rgba(61, 214, 140, 0.16); }
+    html.theme-night .sab-cell.destroy-target { background: rgba(255, 107, 74, 0.2); }
+
+    /* --- miejsca graczy --- */
+    html.theme-night .seat { background: #181B1F; border-color: #2A2E33; box-shadow: 0 2px 0 #0B0C0E; }
+    html.theme-night .seat-me { background: #1B1E22; border-color: #FF6B4A; box-shadow: 0 0 0 3px rgba(255, 107, 74, 0.14); }
+    html.theme-night .seat-turn { background: #1E2125; border-color: #FFC861; box-shadow: 0 0 0 3px rgba(255, 200, 97, 0.18), 0 2px 0 #0B0C0E; }
+    html.theme-night .seat-pulse { border-color: #FFC861; }
+    html.theme-night .seat-target { box-shadow: 0 0 0 3px #FF6B4A; }
+    html.theme-night .seat-name { color: var(--ink-main); }
+    html.theme-night .seat-status { color: var(--ink-muted); }
+    html.theme-night .seat-badge { background: #24282D; }
+    html.theme-night .mini-back { background: repeating-linear-gradient(45deg, #1E2227 0 3px, #2A2F35 3px 6px); border-color: #FF6B4A; }
+    html.theme-night .seat-count { background: #24282D; color: #FFB59F; box-shadow: inset 0 0 0 1px #3A3F45; }
+    html.theme-night .seat-cards.tone-low .seat-count { background: #3B2A14; color: #FFC861; box-shadow: inset 0 0 0 1px #6B4B1A; }
+    html.theme-night .seat-cards.tone-alert .seat-count { background: #FF6B4A; color: #16181B; box-shadow: 0 0 14px rgba(255, 107, 74, 0.6); }
+    html.theme-night .seat-cards.tone-said .seat-count { background: rgba(255, 200, 97, 0.16); color: #FFC861; }
+    html.theme-night .team-dot.t0 { background: #3D9BFF; }
+    html.theme-night .team-dot.t1 { background: #FF6B4A; }
+    html.theme-night .count-card { background-color: #24282D; border-color: #FF6B4A; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4); }
+    html.theme-night .count-num { color: #FFB59F; }
+    html.theme-night .count-card-low { background-color: #3B2A14; }
+    html.theme-night .count-card-low .count-num { color: #FFC861; }
+    html.theme-night .count-card-alert { background-color: #FF6B4A; }
+    html.theme-night .count-card-alert .count-num { color: #16181B; }
+
+    /* --- karty: papier zostaje jasny, ale cieplejszy; koszulka grafitowa z koralem --- */
+    html.theme-night .playing-card {
+      background: linear-gradient(165deg, #FBF9F4 0%, #EFEBE2 100%);
+      border-color: #D9D3C7;
+      box-shadow: 0 2px 0 #B9B2A4, 0 12px 24px rgba(0, 0, 0, 0.5);
+    }
+    html.theme-night .playing-card.card-back {
+      background: #1A1D21;
+      border: 1.5px solid #FF6B4A;
+      box-shadow: 0 2px 0 #0B0C0E, 0 12px 24px rgba(0, 0, 0, 0.55);
+    }
+    html.theme-night .card-back-pattern {
+      background-color: #1E2227;
+      background-image:
+        radial-gradient(circle at 50% 50%, rgba(255, 107, 74, 0.2) 0%, transparent 62%),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.05) 0 3px, transparent 3px 7px);
+      border-color: rgba(255, 107, 74, 0.35);
+    }
+    html.theme-night .card-back-pattern > div { background: #FF6B4A; border-color: #FF6B4A; }
+    html.theme-night .playing-card.playable { border-color: #FF6B4A; box-shadow: 0 0 0 2px #FF6B4A, 0 0 22px rgba(255, 107, 74, 0.45); }
+    html.theme-night .hand-fit .playing-card.playable { box-shadow: 0 3px 0 #C2412D, 0 0 0 2px #FF6B4A, 0 0 22px rgba(255, 107, 74, 0.45); }
+    html.theme-night .playing-card.selected {
+      border-color: #FFC861;
+      background: linear-gradient(165deg, #FFFDF6 0%, #FFF3D6 100%);
+      box-shadow: 0 0 0 2px #FFC861, 0 10px 24px rgba(255, 200, 97, 0.35);
+    }
+    html.theme-night .hand-fit .playing-card.selected { box-shadow: 0 4px 0 #B7862C, 0 0 0 2px #FFC861, 0 0 24px rgba(255, 200, 97, 0.45); }
+    html.theme-night .playing-card.just-drawn { border-color: #FFC861; }
+    html.theme-night .playing-card.dimmed { filter: saturate(0.6) brightness(0.86); opacity: 0.94; }
+
+    /* --- kolory zapisane w klasach Tailwinda --- */
+    html.theme-night .bg-white { background-color: #181B1F; }
+    html.theme-night .bg-\[\#F7F5F0\],
+    html.theme-night .bg-\[\#F6F3EC\],
+    html.theme-night .bg-\[\#F0EDE6\],
+    html.theme-night .bg-\[\#EFECE3\] { background-color: var(--night-raise); }
+    html.theme-night .hover\:bg-\[\#E5E2DC\]:hover,
+    html.theme-night .bg-\[\#E2DDD2\],
+    html.theme-night .bg-\[\#E5E2DC\] { background-color: #2C3035; }
+    html.theme-night .border-\[\#E5E2DC\],
+    html.theme-night .border-\[\#E2DDD2\],
+    html.theme-night .border-\[\#D6D1C7\],
+    html.theme-night .border-\[\#F6F3EC\],
+    html.theme-night .border-\[\#18221F\],
+    html.theme-night .divide-\[\#E2DDD2\] > :not([hidden]) ~ :not([hidden]) { border-color: var(--night-line); }
+    html.theme-night .shadow-\[0_2px_0_\#E2DDD2\] { box-shadow: 0 2px 0 #0B0C0E; }
+    html.theme-night .text-\[\#141A18\],
+    html.theme-night .text-\[\#18221F\] { color: var(--ink-main); }
+    html.theme-night .text-\[\#586560\],
+    html.theme-night .text-\[\#66736E\] { color: var(--ink-muted); }
+    html.theme-night .text-\[\#8A9590\] { color: #7D858D; }
+    html.theme-night .text-\[\#B4AC9C\] { color: #5C636B; }
+    html.theme-night .text-\[\#CBE0DA\] { color: #B4BBC2; }
+    html.theme-night .ring-\[\#18221F\] { --tw-ring-color: #EDEFF1; }
+    /* dawna zieleń akcji -> koral */
+    html.theme-night .bg-\[\#0B463C\],
+    html.theme-night .bg-\[\#0F3D36\]:not(.keep-dark),
+    html.theme-night .bg-\[\#0F7A5A\] { background-color: #FF6B4A; }
+    html.theme-night .bg-\[\#0B463C\].text-white,
+    html.theme-night .bg-\[\#0F3D36\]:not(.keep-dark).text-white,
+    html.theme-night .bg-\[\#0F7A5A\].text-white { color: var(--night-ink-on-accent); }
+    html.theme-night .border-\[\#0B463C\],
+    html.theme-night .border-\[\#0F3D36\] { border-color: #FF6B4A; }
+    html.theme-night .text-\[\#0B463C\],
+    html.theme-night .text-\[\#0F3D36\] { color: #FF8A6E; }
+    html.theme-night .accent-\[\#0B463C\] { accent-color: #FF6B4A; }
+    html.theme-night .bg-\[\#0F3D36\].keep-dark { background-color: #24282D; }
+    /* ostrzeżenia, sukcesy, informacje */
+    html.theme-night .bg-\[\#FEF3C7\],
+    html.theme-night .bg-\[\#FFFBEB\] { background-color: rgba(255, 200, 97, 0.12); }
+    html.theme-night .border-\[\#FDE68A\],
+    html.theme-night .border-\[\#F59E0B\],
+    html.theme-night .border-\[\#D97706\] { border-color: rgba(255, 200, 97, 0.4); }
+    html.theme-night .text-\[\#92400E\],
+    html.theme-night .text-\[\#B45309\],
+    html.theme-night .text-\[\#78350F\],
+    html.theme-night .text-\[\#8A6D1F\] { color: #FFC861; }
+    html.theme-night .bg-\[\#FEE2E2\] { background-color: rgba(255, 107, 74, 0.14); }
+    html.theme-night .text-\[\#991B1B\],
+    html.theme-night .text-\[\#B91C1C\],
+    html.theme-night .text-\[\#E05A47\] { color: #FF8A6E; }
+    html.theme-night .bg-\[\#DCFCE7\] { background-color: rgba(61, 214, 140, 0.14); }
+    html.theme-night .border-\[\#A7D7C5\] { border-color: rgba(61, 214, 140, 0.4); }
+    html.theme-night .text-\[\#065F46\] { color: #5BE3A0; }
+    html.theme-night .bg-\[\#E0F2FE\] { background-color: rgba(96, 165, 250, 0.14); }
+    html.theme-night .text-\[\#075985\] { color: #8EC5FF; }
+    html.theme-night .bg-\[\#F3E8FF\] { background-color: rgba(167, 139, 250, 0.16); }
+    html.theme-night .text-\[\#6B21A8\] { color: #C4B5FD; }
+    html.theme-night .bg-\[\#E84A3A\],
+    html.theme-night .bg-\[\#E05A47\] { background-color: #FF6B4A; }
+    html.theme-night .bg-\[\#141A18\] { background-color: #24282D; }
+    html.theme-night .pass-curtain { background: radial-gradient(120% 60% at 50% 0%, #262A30 0%, #111315 65%); }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -4490,13 +4816,87 @@
       return <PipField n={Math.min(num, 10)} symbol={meta.symbol} color={color} />;
     }
 
+    // Delikatne ślady zużycia: pazury, zęby, łapki. Zależą od id karty, więc ta sama karta zawsze ma te same ślady.
+    function cardWearSeed(id) {
+      let h = 2166136261;
+      const str = String(id || '');
+      for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return h >>> 0;
+    }
+
+    function CardWear({ id }) {
+      const seed = cardWearSeed(id);
+      const kind = seed % 10; // 0-3 pazury, 4-5 zęby, 6-7 łapka, 8-9 czysta
+      if (kind >= 8) return null;
+      const flipX = (seed >> 4) & 1;
+      const flipY = (seed >> 5) & 1;
+      const tilt = ((seed >> 6) % 30) - 15;
+      const t = `translate(${flipX ? 74 : 0} ${flipY ? 108 : 0}) scale(${flipX ? -1 : 1} ${flipY ? -1 : 1})`;
+      let mark;
+      if (kind <= 3) {
+        // Trzy zwężające się rysy, jak po przejechaniu pazurem.
+        const len = 34 + ((seed >> 11) % 10);
+        const sliver = (l, w) => `M0 0 Q ${l * 0.5} ${-w} ${l} 0 Q ${l * 0.5} ${-w * 0.25} 0 0 Z`;
+        mark = (
+          <g transform={`translate(24 34) rotate(${50 + tilt})`}>
+            {[0, 1, 2].map(i => {
+              const l = len - Math.abs(i - 1) * 5;
+              const y = i * 5.2;
+              const x = Math.abs(i - 1) * 2.5;
+              return (
+                <g key={i} transform={`translate(${x} ${y})`}>
+                  <path d={sliver(l, 3.4)} fill="#FFFFFF" transform="translate(0.5 0.9)" opacity="0.9" />
+                  <path d={sliver(l, 3.4)} fill="#5E4B36" />
+                </g>
+              );
+            })}
+          </g>
+        );
+      } else if (kind <= 5) {
+        // Odcisk zębów przy krawędzi: dwa łuki małych wgnieceń (górna i dolna szczęka).
+        const teeth = [-2, -1, 0, 1, 2];
+        const jaw = (r, sy) => teeth.map(k => {
+          const a = Math.PI + k * 0.36;
+          const cx = Math.cos(a) * r, cy = Math.sin(a) * r * sy;
+          return <ellipse key={`${sy}${k}`} cx={cx} cy={cy} rx="1.25" ry="2.1" transform={`rotate(${(a * 180) / Math.PI} ${cx} ${cy})`} fill="#5E4B36" />;
+        });
+        mark = (
+          <g transform={`translate(74 ${50 + ((seed >> 9) % 18)})`}>
+            {jaw(11, 1)}
+            {jaw(6.5, 1)}
+          </g>
+        );
+      } else {
+        mark = (
+          <g transform={`translate(52 78) rotate(${tilt * 2}) scale(0.95)`} fill="#6B5A45">
+            <path d="M0 3 C-7 3 -10 10 -7 13 C-4 16 -2 14 0 14 C2 14 4 16 7 13 C10 10 7 3 0 3 Z" />
+            <ellipse cx="-9" cy="-3" rx="2.8" ry="3.6" transform="rotate(-25 -9 -3)" />
+            <ellipse cx="-3.4" cy="-7.5" rx="2.8" ry="3.8" transform="rotate(-8 -3.4 -7.5)" />
+            <ellipse cx="3.4" cy="-7.5" rx="2.8" ry="3.8" transform="rotate(8 3.4 -7.5)" />
+            <ellipse cx="9" cy="-3" rx="2.8" ry="3.6" transform="rotate(25 9 -3)" />
+          </g>
+        );
+      }
+      return (
+        <svg className={`card-wear wear-${kind <= 3 ? 'claw' : kind <= 5 ? 'bite' : 'paw'}`} viewBox="0 0 74 108" preserveAspectRatio="none" aria-hidden="true">
+          <g transform={t}>{mark}</g>
+        </svg>
+      );
+    }
+
     function PlayingCardView({ card, playable = false, selected = false, dimmed = false, faceDown = false, small = false, actionTag = null, className = '', onClick }) {
       if (faceDown) {
         return (
           <div onClick={onClick} className={`playing-card card-back ${small ? 'card-small' : ''} ${className}`}>
             <div className="card-back-pattern">
-              <div className={`${small ? 'w-5 h-5 text-[10px]' : 'w-8 h-8 text-sm'} rounded-full bg-white/95 border border-[#F59E0B] flex items-center justify-center shadow-sm`}>
-                🐾
+              <div className={`${small ? 'w-5 h-5' : 'w-8 h-8'} back-medal rounded-full bg-white/95 border border-[#F59E0B] flex items-center justify-center shadow-sm`}>
+                <svg viewBox="-12 -12 24 24" width={small ? 12 : 18} height={small ? 12 : 18} aria-hidden="true" fill="currentColor">
+                  <path d="M0 1.5C-4.6 1.5 -6.6 6 -4.6 8C-2.8 9.8 -1.4 8.6 0 8.6C1.4 8.6 2.8 9.8 4.6 8C6.6 6 4.6 1.5 0 1.5Z" />
+                  <ellipse cx="-6.2" cy="-2.4" rx="2" ry="2.6" transform="rotate(-25 -6.2 -2.4)" />
+                  <ellipse cx="-2.3" cy="-5.6" rx="2" ry="2.7" transform="rotate(-8 -2.3 -5.6)" />
+                  <ellipse cx="2.3" cy="-5.6" rx="2" ry="2.7" transform="rotate(8 2.3 -5.6)" />
+                  <ellipse cx="6.2" cy="-2.4" rx="2" ry="2.6" transform="rotate(25 6.2 -2.4)" />
+                </svg>
               </div>
             </div>
           </div>
@@ -4528,6 +4928,7 @@
               </span>
             )}
 
+            <CardWear id={card.id} />
             <CardCenterArt card={card} small={small} />
 
             <div className={`absolute ${small ? 'bottom-0.5 right-1' : 'bottom-1 right-1.5'} flex flex-col items-center leading-none rotate-180 z-10`}>
@@ -4615,7 +5016,7 @@
           <span className="text-[8px] font-extrabold uppercase text-[#66736E] truncate w-full text-center">
             {card.open ? 'Tunel' : 'Ślepy'}
           </span>
-          <div className="relative w-11 h-11 rounded-lg bg-[#0F3D36] flex items-center justify-center">
+          <div className="relative w-11 h-11 rounded-lg bg-[#0F3D36] keep-dark flex items-center justify-center">
             {d.N ? <div className="absolute top-0 left-1/2 -translate-x-1/2 w-2.5 h-1/2 bg-[#F7F5F0]" /> : null}
             {d.S ? <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-2.5 h-1/2 bg-[#F7F5F0]" /> : null}
             {d.W ? <div className="absolute left-0 top-1/2 -translate-y-1/2 h-2.5 w-1/2 bg-[#F7F5F0]" /> : null}
@@ -4824,9 +5225,9 @@
     }
 
     const GAME_STYLE = {
-      makao: { a: '#C2412D', b: '#E5573F', bg: 'linear-gradient(160deg, #FFE7E1 0%, #FFD2C4 100%)' },
-      saboteur: { a: '#8A5A00', b: '#E0A030', bg: 'linear-gradient(160deg, #FFF3D9 0%, #FCE0A6 100%)' },
-      rummy: { a: '#0A5C44', b: '#0F7A5A', bg: 'linear-gradient(160deg, #E2F4EB 0%, #BCE3D0 100%)' }
+      makao: { a: '#C2412D', b: '#E5573F', glow: '#FFB59F', bg: 'linear-gradient(160deg, #FFE7E1 0%, #FFD2C4 100%)', nbg: 'radial-gradient(130% 90% at 90% 100%, rgba(255,107,74,0.34) 0%, transparent 58%), linear-gradient(160deg, #24201F 0%, #17181B 100%)' },
+      saboteur: { a: '#8A5A00', b: '#E0A030', glow: '#FFD68A', bg: 'linear-gradient(160deg, #FFF3D9 0%, #FCE0A6 100%)', nbg: 'radial-gradient(130% 90% at 90% 100%, rgba(255,200,97,0.28) 0%, transparent 58%), linear-gradient(160deg, #23211B 0%, #17181B 100%)' },
+      rummy: { a: '#0A5C44', b: '#0F7A5A', glow: '#8BEBC0', bg: 'linear-gradient(160deg, #E2F4EB 0%, #BCE3D0 100%)', nbg: 'radial-gradient(130% 90% at 90% 100%, rgba(61,214,140,0.24) 0%, transparent 58%), linear-gradient(160deg, #1B2220 0%, #17181B 100%)' }
     };
 
     function App() {
@@ -4878,6 +5279,25 @@
           return !prev;
         });
       };
+
+      // Wygląd: motyw (nocny / jasny) i delikatne ślady łapek na kartach
+      const [theme, setTheme] = useState(() => {
+        try { return localStorage.getItem('paw_deck_theme') === 'light' ? 'light' : 'night'; } catch (e) { return 'night'; }
+      });
+      const [cardWear, setCardWear] = useState(() => {
+        try { return localStorage.getItem('paw_deck_wear') !== '0'; } catch (e) { return true; }
+      });
+      useEffect(() => {
+        const root = document.documentElement;
+        root.classList.toggle('theme-night', theme === 'night');
+        root.classList.toggle('no-card-wear', !cardWear);
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'night' ? '#111315' : '#F4F6F3');
+        try {
+          localStorage.setItem('paw_deck_theme', theme);
+          localStorage.setItem('paw_deck_wear', cardWear ? '1' : '0');
+        } catch (e) {}
+      }, [theme, cardWear]);
 
       // Domyślne zasady Makao gracza (zapamiętywane między sesjami)
       const [makaoRules, setMakaoRules] = useState(loadMakaoRules);
@@ -6476,7 +6896,7 @@
                         aria-label={g.title}
                         aria-pressed={active}
                         className="game-card"
-                        style={{ background: st.bg, '--a': st.a, '--b': st.b }}
+                        style={{ background: st.bg, '--a': st.a, '--b': st.b, '--nbg': st.nbg, '--glow': st.glow }}
                         onClick={() => {
                           if (active) return;
                           SoundFX.draw();
@@ -6741,7 +7161,7 @@
 
                 <div className="flex items-center gap-1.5">
                   {!room.isPassAndPlay && (
-                    <button onClick={openChat} className="icon-btn" style={{ background: '#0B463C', borderColor: '#062923', boxShadow: '0 2px 0 #062923' }} aria-label="Czat">
+                    <button onClick={openChat} className="icon-btn icon-btn-accent" aria-label="Czat">
                       💬
                       {unreadCount > 0 && (
                         <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#E84A3A] text-white text-[10px] font-black flex items-center justify-center border-2 border-[#F6F3EC]">
@@ -7375,7 +7795,7 @@
 
                 {sabInspectInfo.dirs && (
                   <div className="flex items-center justify-center py-2 bg-[#F7F5F0] rounded-2xl border border-[#E5E2DC]">
-                    <div className="relative w-16 h-16 rounded-xl bg-[#0F3D36] flex items-center justify-center shadow-inner">
+                    <div className="relative w-16 h-16 rounded-xl bg-[#0F3D36] keep-dark flex items-center justify-center shadow-inner">
                       {sabInspectInfo.dirs.N ? <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3.5 h-1/2 bg-[#F7F5F0]" /> : null}
                       {sabInspectInfo.dirs.S ? <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-3.5 h-1/2 bg-[#F7F5F0]" /> : null}
                       {sabInspectInfo.dirs.W ? <div className="absolute left-0 top-1/2 -translate-y-1/2 h-3.5 w-1/2 bg-[#F7F5F0]" /> : null}
@@ -7505,7 +7925,7 @@
 
           {/* Pass & Play Privacy Curtain */}
           {passPhoneNextPlayer && (
-            <div className="fixed inset-0 z-50 bg-[#0F3D36] text-white flex flex-col items-center justify-center p-6 text-center space-y-5">
+            <div className="fixed inset-0 z-50 bg-[#0F3D36] keep-dark pass-curtain text-white flex flex-col items-center justify-center p-6 text-center space-y-5">
               <PlayerAvatar avatarId={passPhoneNextPlayer.avatarId} frameId={passPhoneNextPlayer.frameId} size={76} />
               <div className="space-y-1">
                 <span className="text-xs uppercase tracking-widest text-[#FDE68A] font-extrabold">Przekaż telefon</span>
@@ -7655,6 +8075,34 @@
                       <button onClick={signInGoogle} className="tactile-btn btn-emerald w-full py-2.5 text-xs">Zaloguj przez Google</button>
                     </div>
                   )}
+                </div>
+
+                <div>
+                  <span className="text-xs font-extrabold text-[#66736E] block mb-2">Wygląd</span>
+                  <div className="p-3 rounded-2xl bg-[#F7F5F0] border border-[#E5E2DC] space-y-2.5">
+                    <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Motyw">
+                      {[['night', 'Nocny stół', 'Grafit i koral'], ['light', 'Jasny salon', 'Biel i zieleń']].map(([id, label, sub]) => (
+                        <button
+                          key={id}
+                          role="radio"
+                          aria-checked={theme === id}
+                          onClick={() => setTheme(id)}
+                          className={`theme-pick theme-pick-${id} ${theme === id ? 'on' : ''}`}
+                        >
+                          <span className="theme-pick-swatch" aria-hidden="true"><i /><i /><i /></span>
+                          <span className="block text-xs font-extrabold">{label}</span>
+                          <span className="block text-[10px] font-semibold opacity-70">{sub}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <span>
+                        <span className="block text-xs font-extrabold text-[#18221F]">Ślady łapek na kartach</span>
+                        <span className="block text-[10px] font-semibold text-[#586560]">Pazury, zęby i odciski — subtelnie</span>
+                      </span>
+                      <button role="switch" aria-checked={cardWear} onClick={() => setCardWear(v => !v)} className={`switch ${cardWear ? 'on' : ''}`} aria-label="Ślady łapek na kartach" />
+                    </div>
+                  </div>
                 </div>
 
                 <div>
@@ -8351,8 +8799,8 @@
                   )}
 
                   {room && (
-                    <button className="menu-row" style={{ background: '#FFF1EE', borderColor: '#F3C6BE' }} onClick={go(requestLeave)}>
-                      <span className="menu-row-icon" style={{ borderColor: '#F3C6BE' }}>🚪</span>
+                    <button className="menu-row menu-row-danger" onClick={go(requestLeave)}>
+                      <span className="menu-row-icon">🚪</span>
                       <span className="flex-1 min-w-0">
                         <span className="block text-sm font-extrabold text-[#B91C1C]">{screen === 'game' ? 'Wyjdź z gry' : 'Opuść stół'}</span>
                         <span className="block text-[11px] font-semibold text-[#586560]">Powrót do menu głównego</span>

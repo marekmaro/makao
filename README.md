@@ -41,7 +41,7 @@ wszystkie pliki z tego repozytorium.
 
 ### Aktualizacja gry
 
-Po każdej zmianie plików podbij numer w `sw.js` (`const VERSION = 'paw-deck-v6.0.0'`). Telefony pobiorą
+Po każdej zmianie plików podbij numer w `sw.js` (`const VERSION = 'paw-deck-v6.1.0'`). Telefony pobiorą
 nową wersję przy następnym otwarciu aplikacji z internetem.
 
 ## Gra online i czat (Firebase)
@@ -186,6 +186,15 @@ najmniej kart w ręce. Bezpiecznik: po 600 ruchach w rundzie też wygrywa najmni
 - **Drużynowe 2 na 2** — przy 4 graczach partnerzy siedzą naprzeciw; wygrywa cała drużyna.
 - **Chaos** — co 5 tur: zmiana kierunku, wszyscy biorą kartę albo każdy podaje kartę dalej.
 - **Błyskawiczne** — 10 s na ruch, także w grze z botem.
+
+## Wygląd: Nocny stół i ślady na kartach
+
+Domyślny motyw to **Nocny stół**: grafitowe tło, koralowe akcenty i jasne, papierowe karty.
+W profilu (sekcja „Wygląd”) można wrócić do **Jasnego salonu** (biel i zieleń).
+
+Karty noszą delikatne ślady: zadrapania pazurem, odcisk zębów przy krawędzi albo blady odcisk łapki.
+Ślad zależy od konkretnej karty w talii, więc przez całą partię ta sama karta wygląda tak samo,
+a mniej więcej co piąta karta jest czysta. Ślady wyłącza przełącznik „Ślady łapek na kartach” w profilu.
 
 ## Znane ograniczenia
 

@@ -41,7 +41,7 @@ wszystkie pliki z tego repozytorium.
 
 ### Aktualizacja gry
 
-Po każdej zmianie plików podbij numer w `sw.js` (`const VERSION = 'paw-deck-v6.2.0'`). Telefony pobiorą
+Po każdej zmianie plików podbij numer w `sw.js` (`const VERSION = 'paw-deck-v6.3.0'`). Telefony pobiorą
 nową wersję przy następnym otwarciu aplikacji z internetem.
 
 ## Gra online i czat (Firebase)
@@ -174,6 +174,8 @@ W „Zasady i warianty” → **Zasady domowe** każdej figurze (2…A) wybieras
 zwykła karta, następny bierze 2/3/4/5, poprzedni bierze 5, następny czeka kolejkę, zmiana kierunku,
 żądanie figury, zmiana koloru, na wszystko, tarcza, wszyscy biorą po 1, zamiana rąk z następnym, grasz jeszcze raz.
 Zmiana dotyczy wszystkich kolorów danej figury. Zasady obowiązują gości przy stole online (ustawia je gospodarz).
+Ściąga w oknie zasad buduje się z aktualnej tabeli działań — pokazuje warianty, włączone tryby i Twoje zmiany (oznaczone „własne”).
+Podpowiedź 💡, boty i licznik stosu korzystają z tych samych zasad, a wariant „Po jednej karcie” wyłącza ciągi wszędzie.
 
 Kary: „małe” (2–3 karty) można przebić każdą kartą z karą, „duże” (4+) tylko inną dużą.
 Gdy w talii i na stosie skończą się karty, gracze pasują; jeśli spasuje cała kolejka, rundę wygrywa

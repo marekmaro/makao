@@ -351,4 +351,42 @@ t('simulation: 3000 full games for 2–10 players never stall, lose or duplicate
   console.log(`     avg moves/game ${(total / 3000).toFixed(0)}, longest ${maxSteps}, multi-card moves ${multi}, joker moves ${jokerPlays}, STOP MAKAO ${catches}, wins by seat ${JSON.stringify(wins)}`);
 });
 
+t('every variant + random house rules: hint (best-move chooser) is always legal; singles never chains', () => {
+  const effects = E.MAKAO_EFFECT_CHOICES.map(x => (typeof x === 'string' ? x : x.id));
+  let hints = 0, chains = 0;
+  for (const v of E.MAKAO_VARIANTS) {
+    for (let g = 0; g < 40; g++) {
+      const rules = { ...R, ...v.patch, useJokers: v.patch.useJokers ?? true, customEffects: {} };
+      if (g % 2) for (const rank of E.RANKS) if (Math.random() < 0.3) rules.customEffects[rank] = effects[Math.floor(Math.random() * effects.length)];
+      const np = rules.teams ? 4 : 2 + Math.floor(Math.random() * 3);
+      const pl = P(np);
+      let st = E.initMakaoState(pl, rules);
+      for (let step = 0; step < 400 && !st.deadlock; step++) {
+        const cur = pl[st.currentTurnIdx];
+        const mv = E.chooseMakaoBotMove(pl, st, rules, cur.id);
+        if (mv.type === 'play') {
+          hints++;
+          if (rules.multiPlay === false) assert.strictEqual(mv.items.length, 1, `${v.id}: singles variant must play one card`);
+          if (mv.items.length > 1) chains++;
+          const r = E.applyMakaoPlay(pl, st, rules, cur.id, mv.items, mv.demand);
+          assert(r, `${v.id}: hint suggested an illegal move ${JSON.stringify(mv.items)} with ${JSON.stringify(rules.customEffects)}`);
+          if (r.won) break;
+          st = r.state;
+        } else {
+          const nx = E.applyMakaoDraw(pl, st, rules, cur.id);
+          assert(nx, 'draw must be legal');
+          st = nx;
+        }
+      }
+    }
+  }
+  // Silnik też odrzuca dwie karty naraz w wariancie bez ciągów.
+  const singles = { ...R, multiPlay: false };
+  const h = [c('7', 'hearts', 'a7'), c('7', 'spades', 'b7'), c('5', 'clubs')];
+  const st = base(pl2, c('7', 'clubs'), { p0: h, p1: [c('4', 'hearts'), c('6', 'clubs')] });
+  assert.strictEqual(E.applyMakaoPlay(pl2, st, singles, 'p0', ['a7', 'b7'], null), null, 'two sevens must be rejected without chains');
+  assert(E.applyMakaoPlay(pl2, st, R, 'p0', ['a7', 'b7'], null), 'two sevens are fine with chains');
+  console.log(`     ${hints} hinted moves checked, ${chains} of them multi-card`);
+});
+
 console.log(`\n${groups} test groups passed`);

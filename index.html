@@ -1200,6 +1200,19 @@
       letter-spacing: 0.02em;
     }
 
+    .rule-custom-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      vertical-align: 1px;
+      background: rgba(255, 107, 74, 0.14);
+      color: var(--coral-accent);
+    }
     /* Podgląd stosu i podpowiedź */
     .pile-peek {
       position: absolute;
@@ -2985,6 +2998,35 @@
     // Efekty, które można wybrać w edytorze „Zasady domowe” (kolejność na liście).
     const MAKAO_EFFECT_CHOICES = ['none', 'draw2', 'draw3', 'draw4', 'draw5', 'draw5prev', 'skip', 'reverse', 'demandRank', 'demandSuit', 'wild', 'shield', 'allDraw1', 'swapNext', 'extraTurn'];
 
+    // Ściąga zasad budowana z tabeli działań: uwzględnia warianty i „Zasady domowe”.
+    const MAKAO_MODE_KEYS = ['placesMode', 'pointsMode', 'teams', 'chaos', 'blitz'];
+    function makaoCheatRows(rules) {
+      const table = makaoTableFor(rules);
+      const custom = rules.customEffects || {};
+      const keys = Object.keys(table).filter(k => table[k] && table[k] !== 'none');
+      const order = k => { const [rank, suit] = k.split('-'); return RANKS.indexOf(rank) * 10 + (suit ? SUITS.indexOf(suit) + 1 : 0); };
+      keys.sort((x, y) => order(x) - order(y));
+      const groups = [];
+      keys.forEach(k => {
+        const id = table[k];
+        const [rank, suit] = k.split('-');
+        const chip = { rank, suit: suit ? SUIT_META[suit].symbol : '', red: suit === 'hearts' || suit === 'diamonds', text: k };
+        const g = groups.find(x => x.id === id);
+        if (g) { g.chips.push(chip); g.custom = g.custom || Boolean(custom[rank]); return; }
+        groups.push({ key: id + k, id, chips: [chip], custom: Boolean(custom[rank]) });
+      });
+      return groups.map(g => {
+        const eff = MAKAO_EFFECTS[g.id] || MAKAO_EFFECTS.none;
+        let help = eff.help;
+        if (eff.demandRank) {
+          const allowed = demandableRanks(rules);
+          help += allowed.length ? ` Można żądać: ${allowed.join(', ')}.` : ' (brak figur do żądania).';
+        }
+        if (eff.wild && !eff.shield) help += ' Nie działa na karę, postój ani żądanie figury.';
+        return { ...g, label: eff.label, help };
+      });
+    }
+
     function makaoEffectTable(rules) {
       const t = { '2': 'draw2', '3': 'draw3', J: 'demandRank', A: 'demandSuit' };
       if (rules.skipFour !== false) t['4'] = 'skip';
@@ -3071,6 +3113,8 @@
     // „Dama na wszystko” dotyczy tylko kładzenia karty na stół (pierwsza karta), nie łączenia w ciągu.
     function makaoLinked(a, b, rules) {
       if (!a || !b || a.rank === 'JOKER' || b.rank === 'JOKER') return false;
+      // Wariant „Po jednej karcie”: bez ciągów — żadne dwie karty się nie łączą.
+      if (rules && rules.multiPlay === false) return false;
       if (a.rank === b.rank) return true;
       const ia = MAKAO_ORDER.indexOf(a.rank);
       const ib = MAKAO_ORDER.indexOf(b.rank);
@@ -8510,42 +8554,31 @@
                               <span>Ciąg kart w jednym ruchu: karty tej samej figury (np. 7♥ 7♠ 7♣) albo <strong>sąsiednie figury w tym samym kolorze</strong> (5♠ 6♠ 7♠). Pierwsza musi pasować do stosu.</span>
                             </div>
                           )}
-                          <div className="rule-row">
-                            <span className="rule-chip">2 · 3</span>
-                            <span>Następny gracz dobiera 2 lub 3 karty{rules.stackDraw ? ' — chyba że przebije kartą 2 lub 3 (dowolnego koloru); króla bojowego przebija tylko król bojowy (kary się sumują)' : ''}.</span>
-                          </div>
-                          {rules.skipFour && (
+                          {makaoCheatRows(rules).map(row => (
+                            <div key={row.key} className="rule-row">
+                              <span className="rule-chip">
+                                {row.chips.map((ch, i) => (
+                                  <span key={ch.text}>{i > 0 ? ' · ' : ''}{ch.rank}{ch.suit && <span style={ch.red ? red : undefined}>{ch.suit}</span>}</span>
+                                ))}
+                              </span>
+                              <span>
+                                <strong>{row.label}.</strong> {row.help}
+                                {row.custom && <span className="rule-custom-tag">własne</span>}
+                              </span>
+                            </div>
+                          ))}
+                          {rules.stackDraw !== false && (
                             <div className="rule-row">
-                              <span className="rule-chip">4</span>
-                              <span>Następny gracz czeka kolejkę. Może przebić własną czwórką.</span>
+                              <span className="rule-chip">🛡</span>
+                              <span>Karę można przebić kartą, która też daje karę — małą (2–3 karty) dowolną karą, dużą (4 i więcej) tylko dużą. Kary się sumują.</span>
                             </div>
                           )}
-                          <div className="rule-row">
-                            <span className="rule-chip">J</span>
-                            <span>Walet żąda figury (5–10). Żądanie obowiązuje wszystkich przez jedną kolejkę.</span>
-                          </div>
-                          <div className="rule-row">
-                            <span className="rule-chip">A</span>
-                            <span>As zmienia kolor na dowolnie wybrany.</span>
-                          </div>
-                          {rules.warKings && (
-                            <div className="rule-row">
-                              <span className="rule-chip">K<span style={red}>♥</span> K♠</span>
-                              <span>Król kier: następny gracz dobiera 5 kart. Król pik: 5 kart dobiera <strong>poprzedni</strong> gracz.</span>
+                          {MAKAO_VARIANTS.filter(v => MAKAO_MODE_KEYS.some(k => v.patch[k] === true && rules[k])).map(v => (
+                            <div key={v.id} className="rule-row">
+                              <span className="rule-chip">🎲</span>
+                              <span><strong>{v.name}.</strong> {v.desc}</span>
                             </div>
-                          )}
-                          {rules.queenAll && (
-                            <div className="rule-row">
-                              <span className="rule-chip">Q</span>
-                              <span>Dama na wszystko, wszystko na damę (poza karą, postojem i żądaniem waleta).</span>
-                            </div>
-                          )}
-                          {rules.queenSpadesShield && (
-                            <div className="rule-row">
-                              <span className="rule-chip">Q♠</span>
-                              <span>Dama pik to tarcza — kasuje całą karę dobierania.</span>
-                            </div>
-                          )}
+                          ))}
                           {rules.useJokers && (
                             <div className="rule-row">
                               <span className="rule-chip">★</span>
@@ -8674,7 +8707,7 @@
                         </div>
                         <p className="text-[11px] font-semibold text-[#586560] leading-snug">
                           Wybierz z listy, co robi każda figura. Zmiana działa na wszystkie kolory tej figury.
-                          „Zwykła karta” nic nie robi. Własne zasady mają pierwszeństwo przed opisem wyżej.
+                          „Zwykła karta” nic nie robi. Ściąga wyżej od razu pokazuje Twoje zasady (oznaczone „własne”).
                         </p>
                         <div className="rounded-2xl border border-[#E2DDD2] divide-y divide-[#E2DDD2] bg-white">
                           {RANKS.map(rank => {

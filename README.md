@@ -41,7 +41,7 @@ wszystkie pliki z tego repozytorium.
 
 ### Aktualizacja gry
 
-Po każdej zmianie plików podbij numer w `sw.js` (`const VERSION = 'paw-deck-v6.3.0'`). Telefony pobiorą
+Po każdej zmianie plików podbij numer w `sw.js` (`const VERSION = 'paw-deck-v6.4.0'`). Telefony pobiorą
 nową wersję przy następnym otwarciu aplikacji z internetem.
 
 ## Gra online i czat (Firebase)
@@ -192,11 +192,35 @@ najmniej kart w ręce. Bezpiecznik: po 600 ruchach w rundzie też wygrywa najmni
 ## Wygląd: Nocny stół i ślady na kartach
 
 Domyślny motyw to **Nocny stół**: grafitowe tło, koralowe akcenty i jasne, papierowe karty.
-W profilu (sekcja „Wygląd”) można wrócić do **Jasnego salonu** (biel i zieleń).
+W profilu (zakładka „Styl”) można wrócić do **Jasnego salonu** (biel i zieleń) i wybrać **koszulkę kart**:
+motyw, łapki, kratka, złoty ornament, morska fala albo landrynka.
 
-Karty noszą delikatne ślady: zadrapania pazurem, odcisk zębów przy krawędzi albo blady odcisk łapki.
-Ślad zależy od konkretnej karty w talii, więc przez całą partię ta sama karta wygląda tak samo,
-a mniej więcej co piąta karta jest czysta. Ślady wyłącza przełącznik „Ślady łapek na kartach” w profilu.
+Karty noszą ślady życia przy kocim stole: zadrapania pazurem, **nadgryzione brzegi** (naprawdę wycięte, z odciskami zębów),
+**ośle uszy** (zagięty róg odsłania koszulkę), odciski łapek, zgięcia i małe naderwania. Ślad zależy od konkretnej karty,
+więc przez całą partię ta sama karta wygląda tak samo; mniej więcej co piąta karta jest czysta.
+Ślady wyłącza przełącznik „Ślady łapek na kartach” w profilu.
+
+## Profil gracza
+
+Profil ma cztery zakładki: **Profil** (nick, motto, awatar, ramka, tytuł, okrzyk po wygranej), **Styl** (motyw,
+koszulka kart, ślady, kolor stołu), **Statystyki** (wyniki i historia partii) oraz **Ustawienia** (konto Google, dźwięk,
+poziom botów, kopia zapasowa). Na górze widać **poziom gracza** — punkty doświadczenia rosną z każdą partią,
+wygraną, złapaną myszą i pojedynkiem. Motto, tytuł i poziom widzą rywale po dotknięciu Twojego miejsca przy stole.
+
+## Odmiany z innych krajów
+
+W „Zasady i warianty” są gotowe odmiany najbliższych krewnych Makao (najpopularniejsze wersje; lokalnie zasady się różnią):
+
+| Odmiana | Karty specjalne | Start |
+| --- | --- | --- |
+| 🇩🇪 Mau-Mau | 7 — bierze 2 (sumują się), 8 — czeka, walet na wszystko i zmienia kolor | 5 kart |
+| 🇺🇸 Crazy Eights | tylko 8 — na wszystko i zmienia kolor; po jednej karcie, bez okrzyku | 7 kart |
+| 🇳🇱 Pesten | 2 — bierze 2, 7 — grasz jeszcze raz, 8 — czeka, walet na wszystko + kolor, as zmienia kierunek | 7 kart |
+| 🇬🇧 Switch | 2 — bierze 2, 8 — czeka, as na wszystko + kolor, czarny walet — bierze 5, czerwony walet kasuje karę | 7 kart |
+| 🇨🇿 Prší | 7 — bierze 2, as — czeka, dama na wszystko + kolor | 4 karty |
+
+Wszystkie grają bez jokerów. Odmianę można dalej zmieniać w „Zasadach domowych”.
+Aktywny wariant lub odmianę wyłącza się drugim dotknięciem — jej ustawienia wracają do klasycznych.
 
 ## Podgląd stosu i podpowiedź (Makao)
 

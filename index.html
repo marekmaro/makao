@@ -11,6 +11,7 @@
       try { night = localStorage.getItem('paw_deck_theme') !== 'light'; wear = localStorage.getItem('paw_deck_wear') !== '0'; } catch (e) {}
       if (night) d.classList.add('theme-night');
       if (!wear) d.classList.add('no-card-wear');
+      try { var back = localStorage.getItem('paw_deck_back'); if (back && back !== 'theme') d.setAttribute('data-back', back); } catch (e) {}
     })();
   </script>
   <meta name="description" content="Asy &amp; Wąsy — Makao, Kocia Ekipa vs Psy i Remik. Graj z botem, na jednym telefonie albo online ze znajomymi." />
@@ -168,6 +169,9 @@
     .emerald-table .text-\[\#F7F5F0\] { color: var(--ink-main); }
     .emerald-table .text-\[\#FDE68A\] { color: #8A5A00; }
     .emerald-table .text-\[\#CBE0DA\] { color: var(--ink-muted); }
+    .emerald-table .text-\[\#CBE0DA\]\/75 { color: var(--ink-muted); }
+    .emerald-table .bg-\[\#141A18\].text-\[\#FDE68A\] { color: #FDE68A; }
+    html.theme-night .emerald-table .text-\[\#CBE0DA\]\/75 { color: #9BA3AB; }
     .emerald-table .bg-black\/25 { background-color: rgba(27, 31, 29, 0.08); }
     .emerald-table .bg-white\/15 { background-color: rgba(255, 255, 255, 0.7); }
     .emerald-table .bg-white\/10 { background-color: rgba(255, 255, 255, 0.6); }
@@ -229,8 +233,10 @@
       width: 74px;
       height: 108px;
       border-radius: 13px;
-      background: linear-gradient(165deg, #FFFFFF 0%, #FAF8F4 100%);
-      border: 1px solid #DCE2DE;
+      --card-face: linear-gradient(165deg, #FFFFFF 0%, #FAF8F4 100%);
+      --card-edge: #DCE2DE;
+      background: var(--card-face);
+      border: 1px solid var(--card-edge);
       box-shadow: 0 1px 2px rgba(27, 31, 29, 0.08), 0 4px 10px rgba(27, 31, 29, 0.08);
       position: relative;
       display: flex;
@@ -288,7 +294,8 @@
     .playing-card.selected {
       border-color: var(--coral-accent);
       box-shadow: 0 0 0 2px rgba(229, 87, 63, 0.3), 0 8px 18px rgba(229, 87, 63, 0.22);
-      background: linear-gradient(165deg, #FFFFFF 0%, #FFF6F4 100%);
+      --card-face: linear-gradient(165deg, #FFFFFF 0%, #FFF6F4 100%);
+      background: var(--card-face);
     }
 
     .playing-card.card-back {
@@ -1321,21 +1328,40 @@
     .menu-row-danger { background: #FFF1EE; border-color: #F3C6BE; }
     .menu-row-danger .menu-row-icon { border-color: #F3C6BE; }
 
-    /* Delikatne ślady pazurów, zębów i łapek */
+    /* Ślady na kartach: nakładka + wycinana warstwa papieru (ugryzienia, ośle uszy, naderwania) */
     .card-wear {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 0;
+      z-index: 2;
       mix-blend-mode: multiply;
+      border-radius: inherit;
     }
-    .card-wear.wear-claw { opacity: 0.2; }
-    .card-wear.wear-bite { opacity: 0.2; }
-    .card-wear.wear-paw { opacity: 0.08; }
-    .playing-card.card-small .card-wear { opacity: 0.1; }
+    .card-wear.wear-dogear { mix-blend-mode: normal; }
+    .card-wear { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+    .wear-flap { fill: var(--wear-back, #0F7A5A); stroke: rgba(255, 255, 255, 0.55); stroke-width: 0.6; }
+    html.theme-night .wear-flap { fill: #23272C; stroke: #FF6B4A; }
+    .playing-card .playing-card-inner { z-index: 1; }
+    .playing-card.has-cut {
+      background: transparent !important;
+      border-color: transparent !important;
+    }
+    .card-paper {
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      background: var(--card-face);
+      border: 1px solid var(--card-edge, #DCE2DE);
+      -webkit-mask-size: 100% 100%;
+      mask-size: 100% 100%;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      pointer-events: none;
+    }
     html.no-card-wear .card-wear { display: none; }
+    html.no-card-wear .card-paper { -webkit-mask-image: none !important; mask-image: none !important; }
 
     /* ---------- dopracowanie kart i ręki ---------- */
     .playing-card {
@@ -1871,6 +1897,8 @@
       --night-raise: #1F2328;
       --night-line: #33383E;
       --line-default: #2F343A;
+      --suit-black: #EDEFF1;
+      --suit-red: #FF7A66;
       --night-ink-on-accent: #16181B;
       --shadow-soft: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 26px rgba(0, 0, 0, 0.35);
     }
@@ -2026,8 +2054,10 @@
 
     /* --- karty: papier zostaje jasny, ale cieplejszy; koszulka grafitowa z koralem --- */
     html.theme-night .playing-card {
-      background: linear-gradient(165deg, #FBF9F4 0%, #EFEBE2 100%);
-      border-color: #D9D3C7;
+      --card-face: linear-gradient(165deg, #FBF9F4 0%, #EFEBE2 100%);
+      --card-edge: #D9D3C7;
+      background: var(--card-face);
+      border-color: var(--card-edge);
       box-shadow: 0 2px 0 #B9B2A4, 0 12px 24px rgba(0, 0, 0, 0.5);
     }
     html.theme-night .playing-card.card-back {
@@ -2047,7 +2077,8 @@
     html.theme-night .hand-fit .playing-card.playable { box-shadow: 0 3px 0 #C2412D, 0 0 0 2px #FF6B4A, 0 0 22px rgba(255, 107, 74, 0.45); }
     html.theme-night .playing-card.selected {
       border-color: #FFC861;
-      background: linear-gradient(165deg, #FFFDF6 0%, #FFF3D6 100%);
+      --card-face: linear-gradient(165deg, #FFFDF6 0%, #FFF3D6 100%);
+      background: var(--card-face);
       box-shadow: 0 0 0 2px #FFC861, 0 10px 24px rgba(255, 200, 97, 0.35);
     }
     html.theme-night .hand-fit .playing-card.selected { box-shadow: 0 4px 0 #B7862C, 0 0 0 2px #FFC861, 0 0 24px rgba(255, 200, 97, 0.45); }
@@ -2091,6 +2122,8 @@
     html.theme-night .text-\[\#0F3D36\] { color: #FF8A6E; }
     html.theme-night .accent-\[\#0B463C\] { accent-color: #FF6B4A; }
     html.theme-night .bg-\[\#0F3D36\].keep-dark { background-color: #24282D; }
+    html.theme-night .bg-\[\#0B463C\] .text-\[\#CBE0DA\],
+    html.theme-night .bg-\[\#0F3D36\]:not(.keep-dark) .text-\[\#CBE0DA\] { color: rgba(22, 24, 27, 0.78); }
     /* ostrzeżenia, sukcesy, informacje */
     html.theme-night .bg-\[\#FEF3C7\],
     html.theme-night .bg-\[\#FFFBEB\] { background-color: rgba(255, 200, 97, 0.12); }
@@ -2116,6 +2149,163 @@
     html.theme-night .bg-\[\#E05A47\] { background-color: #FF6B4A; }
     html.theme-night .bg-\[\#141A18\] { background-color: #24282D; }
     html.theme-night .pass-curtain { background: radial-gradient(120% 60% at 50% 0%, #262A30 0%, #111315 65%); }
+
+
+    /* ---------- profil: nagłówek, zakładki, wybory ---------- */
+    .profile-hero {
+      padding: 14px;
+      border-radius: 22px;
+      background: radial-gradient(120% 90% at 100% 0%, rgba(15, 122, 90, 0.14), transparent 60%), var(--paper-tint);
+      border: 1px solid var(--border-soft);
+    }
+    html.theme-night .profile-hero {
+      background: radial-gradient(120% 90% at 100% 0%, rgba(255, 107, 74, 0.2), transparent 60%), #1B1E22;
+    }
+    .profile-level {
+      position: absolute;
+      right: -4px;
+      bottom: -4px;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--emerald-felt);
+      color: #FFFFFF;
+      border: 2px solid var(--paper-card);
+    }
+    html.theme-night .profile-level { color: #16181B; }
+    .profile-xp {
+      height: 6px;
+      border-radius: 99px;
+      background: var(--border-soft);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .profile-xp i {
+      display: block;
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--emerald-felt), var(--gold-accent));
+    }
+    .profile-mini {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 4px;
+      border-radius: 12px;
+      background: var(--paper-card);
+      border: 1px solid var(--border-soft);
+      color: var(--ink-main);
+    }
+    .profile-tabs {
+      position: sticky;
+      top: -20px;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--paper-tint);
+      border: 1px solid var(--border-soft);
+    }
+    .profile-tabs button {
+      padding: 7px 2px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+    .profile-tabs button.on {
+      background: var(--paper-card);
+      color: var(--ink-main);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+    html.theme-night .profile-tabs button.on { background: #FF6B4A; color: #16181B; }
+    .shout-chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--paper-card);
+      border: 1px solid var(--border-soft);
+      color: var(--ink-main);
+    }
+    .shout-chip.on { background: var(--emerald-felt); border-color: var(--emerald-felt); color: #FFFFFF; }
+    html.theme-night .shout-chip.on { color: #16181B; }
+    .win-shout {
+      margin-top: 2px;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--coral-accent);
+    }
+    .back-pick {
+      padding: 8px 6px 6px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--paper-card);
+      color: var(--ink-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .back-pick.on { border-color: var(--emerald-felt); box-shadow: 0 0 0 3px color-mix(in srgb, var(--emerald-felt) 22%, transparent); }
+    .back-pick-card {
+      display: block;
+      width: 34px;
+      height: 48px;
+      border-radius: 6px;
+      border: 2px solid;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+    }
+    .back-pick-card[data-preview="theme"] { background: repeating-linear-gradient(45deg, #1E2227 0 3px, #2A2F35 3px 6px) !important; border-color: #FF6B4A !important; }
+    html:not(.theme-night) .back-pick-card[data-preview="theme"] { background: repeating-linear-gradient(45deg, #0F7A5A 0 3px, #1B8C6A 3px 6px) !important; border-color: #FFFFFF !important; }
+
+    /* ---------- koszulki kart ---------- */
+    html[data-back="paws"] { --back-bg: #2B2F5C; --back-accent: #F5C451; }
+    html[data-back="plaid"] { --back-bg: #7A1E2B; --back-accent: #F3E3C3; }
+    html[data-back="gold"] { --back-bg: #14110C; --back-accent: #D8B45A; }
+    html[data-back="ocean"] { --back-bg: #0E4C5F; --back-accent: #7FE3E0; }
+    html[data-back="candy"] { --back-bg: #D9507F; --back-accent: #FFF1F6; }
+    html[data-back] .playing-card.card-back { background: var(--back-bg); border-color: var(--back-accent); }
+    html[data-back] .card-back-pattern { background-color: var(--back-bg); border-color: color-mix(in srgb, var(--back-accent) 45%, transparent); }
+    html[data-back] .card-back-pattern > div { background: var(--back-accent); border-color: var(--back-accent); }
+    html[data-back] .back-medal { color: var(--back-bg); }
+    html[data-back] .mini-back { background: var(--back-bg); border-color: var(--back-accent); }
+    html[data-back] .wear-flap { fill: var(--back-bg); stroke: var(--back-accent); }
+    html[data-back="paws"] .card-back-pattern,
+    .back-pick-card[data-preview="paws"] { background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='-11 -11 22 22'%3E%3Cg fill='%23F5C451' fill-opacity='0.32' transform='scale(0.55) rotate(-15)'%3E%3Cpath d='M0 3C-7 3-10 10-7 13C-4 16-2 14 0 14C2 14 4 16 7 13C10 10 7 3 0 3Z'/%3E%3Cellipse cx='-9' cy='-3' rx='2.8' ry='3.6'/%3E%3Cellipse cx='-3.4' cy='-7.5' rx='2.8' ry='3.8'/%3E%3Cellipse cx='3.4' cy='-7.5' rx='2.8' ry='3.8'/%3E%3Cellipse cx='9' cy='-3' rx='2.8' ry='3.6'/%3E%3C/g%3E%3C/svg%3E"); background-size: 22px 22px; }
+    html[data-back="plaid"] .card-back-pattern,
+    .back-pick-card[data-preview="plaid"] {
+      background-image:
+        repeating-linear-gradient(0deg, rgba(243, 227, 195, 0.2) 0 3px, transparent 3px 10px),
+        repeating-linear-gradient(90deg, rgba(243, 227, 195, 0.2) 0 3px, transparent 3px 10px),
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 5px);
+    }
+    html[data-back="gold"] .card-back-pattern,
+    .back-pick-card[data-preview="gold"] {
+      background-image:
+        radial-gradient(circle at 50% 50%, rgba(216, 180, 90, 0.28) 0 18%, transparent 19%),
+        repeating-linear-gradient(45deg, rgba(216, 180, 90, 0.32) 0 1px, transparent 1px 7px),
+        repeating-linear-gradient(-45deg, rgba(216, 180, 90, 0.32) 0 1px, transparent 1px 7px);
+    }
+    html[data-back="ocean"] .card-back-pattern,
+    .back-pick-card[data-preview="ocean"] {
+      background-image: radial-gradient(circle at 50% 100%, transparent 4px, rgba(127, 227, 224, 0.4) 4px 5.5px, transparent 5.5px);
+      background-size: 12px 8px;
+    }
+    html[data-back="candy"] .card-back-pattern,
+    .back-pick-card[data-preview="candy"] {
+      background-image: repeating-linear-gradient(135deg, rgba(255, 241, 246, 0.38) 0 4px, transparent 4px 10px);
+    }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -2408,6 +2598,7 @@
     // Kopia zapasowa: statystyki, historia, ustawienia i profil w jednym pliku JSON.
     const BACKUP_KEYS = [
       'paw_deck_name', 'paw_deck_av', 'paw_deck_fr', 'paw_deck_title', 'paw_deck_muted',
+      'paw_deck_motto', 'paw_deck_back', 'paw_deck_shout', 'paw_deck_theme', 'paw_deck_wear',
       'paw_deck_makao_rules_v2', 'asy_wasy_progress_v1', 'asy_wasy_history_v1',
       'asy_wasy_difficulty_v1', 'asy_wasy_table_v1', 'asy_wasy_audio_v1'
     ];
@@ -2484,6 +2675,28 @@
       { name: 'As w Rękawie', hint: '10 wygranych', need: p => p.won >= 10 },
       { name: 'Krupier VIP', hint: '25 partii', need: p => p.played >= 25 }
     ];
+
+    // Koszulki kart (widok gracza): 'theme' = zgodna z motywem.
+    const CARD_BACKS = {
+      theme: { name: 'Motyw', swatch: ['#1E2227', '#FF6B4A'] },
+      paws: { name: 'Łapki', swatch: ['#2B2F5C', '#F5C451'] },
+      plaid: { name: 'Kratka', swatch: ['#7A1E2B', '#F3E3C3'] },
+      gold: { name: 'Złoty ornament', swatch: ['#14110C', '#D8B45A'] },
+      ocean: { name: 'Morska fala', swatch: ['#0E4C5F', '#7FE3E0'] },
+      candy: { name: 'Landrynka', swatch: ['#D9507F', '#FFF1F6'] }
+    };
+
+    // Okrzyk po wygranej — pokazuje się w oknie końca rundy.
+    const WIN_SHOUTS = ['Miau! 😼', 'I po zabawie 😎', 'Karty mnie kochają ♥', 'Kto następny? 🐾', 'Za łatwo! 🃏', 'Hau, hau… nie tym razem 🐶', 'Dziękuję, dobranoc 🌙', 'Rewanż? 🔁'];
+
+    // Poziom gracza z doświadczenia: partie, wygrane, myszy, pojedynki.
+    function playerLevel(p) {
+      const xp = (p.played || 0) * 10 + (p.won || 0) * 20 + (p.mice || 0) * 2 + (p.duelWins || 0) * 15;
+      let level = 1;
+      while (xp >= 25 * level * (level + 1)) level++;
+      const from = 25 * (level - 1) * level, to = 25 * level * (level + 1);
+      return { level, xp, from, to, pct: Math.round(((xp - from) / (to - from)) * 100) };
+    }
 
     const TABLE_THEMES = {
       emerald: { name: 'Zielony salon', a: '#9FD3B8', b: '#6DB594', c: '#3F8A6C', edge: '#6DB594' },
@@ -2851,6 +3064,12 @@
       clubs: { symbol: '♣', label: 'Trefl', color: '#18221F' },
       joker: { symbol: '★', label: 'Joker', color: '#D99B26' }
     };
+    // Kolor symbolu koloru POZA kartą (przyciski, plakietki): w nocnym motywie czarne kolory muszą być jasne.
+    function suitInk(suit) {
+      if (suit === 'spades' || suit === 'clubs') return 'var(--suit-black, #18221F)';
+      if (suit === 'hearts' || suit === 'diamonds') return 'var(--suit-red, #E05A47)';
+      return SUIT_META[suit]?.color;
+    }
     const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 
     // Domyślne zasady = klasyczne polskie Makao. Każdą można przełączyć w „Zasadach stołu”.
@@ -2886,8 +3105,17 @@
 
     // Gotowe warianty Makao: nazwa, opis i zmiany względem klasyki.
     const MAKAO_MODE_OFF = { placesMode: false, pointsMode: false, teams: false };
+    // Odmiana z innego kraju: wszystkie figury zwykłe poza podanymi, bez polskich dodatków.
+    function worldPatch(effects, extra = {}) {
+      const customEffects = {};
+      RANKS.forEach(r => { customEffects[r] = 'none'; });
+      Object.assign(customEffects, effects);
+      return { queenAll: false, fiveAll: false, warKings: false, skipFour: false, queenSpadesShield: false, stackDraw: true,
+        useJokers: false, multiPlay: true, catchMakao: true, chaos: false, blitz: false, turnTime: 30, ...MAKAO_MODE_OFF, ...extra, customEffects };
+    }
+
     const MAKAO_VARIANTS = [
-      { id: 'classic', name: 'Klasyczne', desc: 'Polskie Makao: ciągi kart, dama na wszystko, króle bitne, dwójki i trójki się przebijają, czwórka blokuje, joker jako dowolna karta.', patch: { queenAll: true, fiveAll: false, queenSpadesShield: false, useJokers: true, multiPlay: true, catchMakao: true, turnTime: 30, chaos: false, blitz: false, ...MAKAO_MODE_OFF } },
+      { id: 'classic', name: 'Klasyczne', desc: 'Polskie Makao: ciągi kart, dama na wszystko, króle bitne, dwójki i trójki się przebijają, czwórka blokuje, joker jako dowolna karta.', patch: { queenAll: true, fiveAll: false, queenSpadesShield: false, warKings: true, skipFour: true, stackDraw: true, useJokers: true, multiPlay: true, catchMakao: true, initialHandSize: 5, turnTime: 30, chaos: false, blitz: false, customEffects: {}, ...MAKAO_MODE_OFF } },
       { id: 'places', name: 'O miejsca', desc: 'Gdy ktoś pozbędzie się kart, reszta gra dalej o 2., 3. i kolejne miejsca, aż zostanie jeden gracz.', patch: { ...MAKAO_MODE_OFF, placesMode: true } },
       { id: 'points', name: 'Turniej na punkty', desc: 'Po każdej rundzie karty w ręce to punkty karne (figury 10, as 11, joker 20). Gra do 100 — wygrywa najmniej punktów.', patch: { ...MAKAO_MODE_OFF, pointsMode: true } },
       { id: 'teams', name: 'Drużynowe 2 na 2', desc: 'Przy 4 graczach: partnerzy siedzą naprzeciw siebie. Gdy jeden z nich pozbędzie się kart, wygrywa cała drużyna.', patch: { ...MAKAO_MODE_OFF, teams: true } },
@@ -2897,10 +3125,30 @@
       { id: 'shield', name: 'Tarcza damy pik', desc: 'Dama pik kasuje całą karę dobierania, także przy rozbudowanych łańcuchach dwójek i trójek.', patch: { queenSpadesShield: true } },
       { id: 'singles', name: 'Po jednej karcie', desc: 'Bez ciągów: w jednym ruchu zawsze tylko jedna karta. Dobra na pierwszą partię.', patch: { multiPlay: false } },
       { id: 'nojokers', name: 'Bez jokerów', desc: 'Talia bez jokerów, czyli 52 karty na talię. Mniej zaskoczeń, więcej planowania.', patch: { useJokers: false } },
-      { id: 'nomakao', name: 'Bez okrzyku MAKAO', desc: 'Nie ma STOP MAKAO ani kary za zapomnienie. Liczy się tylko pozbycie się kart.', patch: { catchMakao: false } }
+      { id: 'nomakao', name: 'Bez okrzyku MAKAO', desc: 'Nie ma STOP MAKAO ani kary za zapomnienie. Liczy się tylko pozbycie się kart.', patch: { catchMakao: false } },
+      // Krewniacy Makao z innych krajów — zbudowani na tabeli działań (każda figura dostaje swoje działanie).
+      { id: 'maumau', world: '🇩🇪', name: 'Mau-Mau (Niemcy)', desc: '7 — następny bierze 2 (siódemki się sumują), 8 — następny czeka, walet na wszystko i zmienia kolor. Bez jokerów, po 5 kart.',
+        patch: worldPatch({ '7': 'draw2', '8': 'skip', J: 'wildSuit' }, { initialHandSize: 5 }) },
+      { id: 'crazy8', world: '🇺🇸', name: 'Crazy Eights (USA)', desc: 'Tylko jedna karta specjalna: ósemka kładzie się na wszystko i zmienia kolor. Po jednej karcie, 7 kart na start, bez okrzyku.',
+        patch: worldPatch({ '8': 'wildSuit' }, { initialHandSize: 7, multiPlay: false, catchMakao: false }) },
+      { id: 'pesten', world: '🇳🇱', name: 'Pesten (Holandia)', desc: '2 — następny bierze 2, 7 — „siódemka się klei”: grasz jeszcze raz, 8 — następny czeka, walet na wszystko i zmienia kolor, as zmienia kierunek. 7 kart na start.',
+        patch: worldPatch({ '2': 'draw2', '7': 'extraTurn', '8': 'skip', J: 'wildSuit', A: 'reverse' }, { initialHandSize: 7 }) },
+      { id: 'switch', world: '🇬🇧', name: 'Switch (Wielka Brytania)', desc: '2 — następny bierze 2, 8 — następny czeka, as na wszystko i zmienia kolor, czarny walet — bierze 5, czerwony walet kasuje karę. 7 kart na start.',
+        patch: worldPatch({ '2': 'draw2', '8': 'skip', A: 'wildSuit', 'J-spades': 'draw5', 'J-clubs': 'draw5', 'J-hearts': 'shield', 'J-diamonds': 'shield' }, { initialHandSize: 7 }) },
+      { id: 'prsi', world: '🇨🇿', name: 'Prší (Czechy)', desc: '7 — następny bierze 2, as — następny czeka, dama (u Czechów „svršek”) na wszystko i zmienia kolor. Krótko: po 4 karty na start.',
+        patch: worldPatch({ '7': 'draw2', A: 'skip', Q: 'wildSuit' }, { initialHandSize: 4 }) }
     ];
+    function sameEffects(a, b) {
+      const norm = o => JSON.stringify(Object.entries(o || {}).filter(([, v]) => v && v !== 'none').sort());
+      return norm(a) === norm(b);
+    }
+    function variantOffPatch(v) {
+      const off = {};
+      Object.keys(v.patch).forEach(k => { off[k] = k === 'customEffects' ? {} : DEFAULT_MAKAO_RULES[k]; });
+      return off;
+    }
     function variantMatches(rules, v) {
-      return Object.entries(v.patch).every(([k, val]) => rules[k] === val);
+      return Object.entries(v.patch).every(([k, val]) => (k === 'customEffects' ? sameEffects(rules[k], val) : rules[k] === val));
     }
     const MAKAO_DEMAND_RANKS = ['5', '6', '7', '8', '9', '10'];
 
@@ -2989,6 +3237,7 @@
       demandRank: { label: 'Żąda figury', short: 'ŻĄDA', help: 'Wybierasz figurę, którą wszyscy muszą zagrać przez całą kolejkę.', demandRank: true },
       demandSuit: { label: 'Zmienia kolor', short: 'KOLOR', help: 'Wybierasz kolor, do którego musi dołożyć następny gracz.', demandSuit: true },
       wild: { label: 'Na wszystko', short: 'NA WSZ.', help: 'Kładzie się na każdą kartę i na nią każdą kartę.', wild: true },
+      wildSuit: { label: 'Na wszystko + zmiana koloru', short: 'KOLOR★', help: 'Kładzie się na każdą kartę; wybierasz kolor, do którego dokłada następny gracz.', wild: true, demandSuit: true },
       shield: { label: 'Tarcza', short: 'TARCZA', help: 'Kasuje całą karę dobierania.', shield: true },
       wildShield: { label: 'Na wszystko i tarcza', short: 'TARCZA', help: 'Na wszystko, a przy karze kasuje ją w całości.', wild: true, shield: true },
       allDraw1: { label: 'Wszyscy biorą po 1', short: 'WSZYSCY', help: 'Każdy z pozostałych graczy dobiera 1 kartę.', allDraw: 1 },
@@ -2996,13 +3245,14 @@
       extraTurn: { label: 'Grasz jeszcze raz', short: '+RUCH', help: 'Po tej karcie masz jeszcze jeden ruch.', extraTurn: true }
     };
     // Efekty, które można wybrać w edytorze „Zasady domowe” (kolejność na liście).
-    const MAKAO_EFFECT_CHOICES = ['none', 'draw2', 'draw3', 'draw4', 'draw5', 'draw5prev', 'skip', 'reverse', 'demandRank', 'demandSuit', 'wild', 'shield', 'allDraw1', 'swapNext', 'extraTurn'];
+    const MAKAO_EFFECT_CHOICES = ['none', 'draw2', 'draw3', 'draw4', 'draw5', 'draw5prev', 'skip', 'reverse', 'demandRank', 'demandSuit', 'wild', 'wildSuit', 'shield', 'allDraw1', 'swapNext', 'extraTurn'];
 
     // Ściąga zasad budowana z tabeli działań: uwzględnia warianty i „Zasady domowe”.
     const MAKAO_MODE_KEYS = ['placesMode', 'pointsMode', 'teams', 'chaos', 'blitz'];
     function makaoCheatRows(rules) {
       const table = makaoTableFor(rules);
-      const custom = rules.customEffects || {};
+      // W odmianie z innego kraju działania pochodzą z odmiany, a nie od gracza — bez znaczka „własne”.
+      const custom = MAKAO_VARIANTS.some(v => v.world && variantMatches(rules, v)) ? {} : (rules.customEffects || {});
       const keys = Object.keys(table).filter(k => table[k] && table[k] !== 'none');
       const order = k => { const [rank, suit] = k.split('-'); return RANKS.indexOf(rank) * 10 + (suit ? SUITS.indexOf(suit) + 1 : 0); };
       keys.sort((x, y) => order(x) - order(y));
@@ -3012,8 +3262,9 @@
         const [rank, suit] = k.split('-');
         const chip = { rank, suit: suit ? SUIT_META[suit].symbol : '', red: suit === 'hearts' || suit === 'diamonds', text: k };
         const g = groups.find(x => x.id === id);
-        if (g) { g.chips.push(chip); g.custom = g.custom || Boolean(custom[rank]); return; }
-        groups.push({ key: id + k, id, chips: [chip], custom: Boolean(custom[rank]) });
+        const own = Boolean(custom[rank] || custom[k]);
+        if (g) { g.chips.push(chip); g.custom = g.custom || own; return; }
+        groups.push({ key: id + k, id, chips: [chip], custom: own });
       });
       return groups.map(g => {
         const eff = MAKAO_EFFECTS[g.id] || MAKAO_EFFECTS.none;
@@ -3043,6 +3294,12 @@
         if (!MAKAO_EFFECTS[id] || !RANKS.includes(rank)) return;
         t[rank] = id;
         SUITS.forEach(suit => { delete t[`${rank}-${suit}`]; });
+      });
+      // Odmiany mogą też nadać działanie pojedynczej karcie, np. 'J-spades' (czarny walet w Switch).
+      Object.entries(custom).forEach(([key, id]) => {
+        const [rank, suit] = key.split('-');
+        if (!suit || !MAKAO_EFFECTS[id] || !RANKS.includes(rank) || !SUITS.includes(suit)) return;
+        t[key] = id;
       });
       return t;
     }
@@ -4942,7 +5199,9 @@
       return <PipField n={Math.min(num, 10)} symbol={meta.symbol} color={color} />;
     }
 
-    // Delikatne ślady zużycia: pazury, zęby, łapki. Zależą od id karty, więc ta sama karta zawsze ma te same ślady.
+    // Ślady zużycia kart: pazury, ugryzienia, ośle uszy, łapki, zgięcia, naderwania.
+    // Zależą od id karty, więc ta sama karta przez całą partię wygląda tak samo.
+    // Współrzędne w układzie karty 74×108 (cała karta, razem z ramką).
     function cardWearSeed(id) {
       let h = 2166136261;
       const str = String(id || '');
@@ -4950,51 +5209,110 @@
       return h >>> 0;
     }
 
-    function CardWear({ id }) {
+    const WEAR_INK = '#5E4B36';
+    const cardMaskCache = new Map();
+    function cardMaskUrl(holes) {
+      if (cardMaskCache.has(holes)) return cardMaskCache.get(holes);
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 74 108' preserveAspectRatio='none'><defs><mask id='m'><rect width='74' height='108' fill='white'/>${holes}</mask></defs><rect width='74' height='108' fill='black' mask='url(%23m)'/></svg>`;
+      const url = `url("data:image/svg+xml;utf8,${svg.replace(/"/g, "'").replace(/</g, '%3C').replace(/>/g, '%3E')}")`;
+      cardMaskCache.set(holes, url);
+      return url;
+    }
+
+    function cardWearSpec(id) {
       const seed = cardWearSeed(id);
-      const kind = seed % 10; // 0-3 pazury, 4-5 zęby, 6-7 łapka, 8-9 czysta
-      if (kind >= 8) return null;
-      const flipX = (seed >> 4) & 1;
-      const flipY = (seed >> 5) & 1;
-      const tilt = ((seed >> 6) % 30) - 15;
-      const t = `translate(${flipX ? 74 : 0} ${flipY ? 108 : 0}) scale(${flipX ? -1 : 1} ${flipY ? -1 : 1})`;
-      let mark;
-      if (kind <= 3) {
-        // Trzy zwężające się rysy, jak po przejechaniu pazurem.
-        const len = 34 + ((seed >> 11) % 10);
-        const sliver = (l, w) => `M0 0 Q ${l * 0.5} ${-w} ${l} 0 Q ${l * 0.5} ${-w * 0.25} 0 0 Z`;
-        mark = (
-          <g transform={`translate(24 34) rotate(${50 + tilt})`}>
-            {[0, 1, 2].map(i => {
-              const l = len - Math.abs(i - 1) * 5;
-              const y = i * 5.2;
-              const x = Math.abs(i - 1) * 2.5;
-              return (
-                <g key={i} transform={`translate(${x} ${y})`}>
-                  <path d={sliver(l, 3.4)} fill="#FFFFFF" transform="translate(0.5 0.9)" opacity="0.9" />
-                  <path d={sliver(l, 3.4)} fill="#5E4B36" />
-                </g>
-              );
-            })}
-          </g>
-        );
-      } else if (kind <= 5) {
-        // Odcisk zębów przy krawędzi: dwa łuki małych wgnieceń (górna i dolna szczęka).
-        const teeth = [-2, -1, 0, 1, 2];
-        const jaw = (r, sy) => teeth.map(k => {
-          const a = Math.PI + k * 0.36;
-          const cx = Math.cos(a) * r, cy = Math.sin(a) * r * sy;
-          return <ellipse key={`${sy}${k}`} cx={cx} cy={cy} rx="1.25" ry="2.1" transform={`rotate(${(a * 180) / Math.PI} ${cx} ${cy})`} fill="#5E4B36" />;
+      const roll = seed % 20;
+      const fx = (seed >> 5) & 1, fy = (seed >> 6) & 1;
+      const X = x => (fx ? 74 - x : x);
+      const Y = y => (fy ? 108 - y : y);
+      const r1 = ((seed >> 8) % 1000) / 1000;
+      const r2 = ((seed >> 12) % 1000) / 1000;
+      const f = n => n.toFixed(2);
+
+      // 0–4: zadrapania pazurem — trzy zwężające się, lekko wygięte rysy
+      if (roll <= 4) {
+        const len = 30 + r1 * 14, ang = 38 + r2 * 30, bend = 4 + r1 * 5;
+        const sx = X(16 + r2 * 14), sy = Y(26 + r1 * 22);
+        const rot = fx !== fy ? -ang : ang;
+        const sliver = (l, w) => `M0 0 Q ${f(l * 0.5)} ${f(-w - bend)} ${f(l)} ${f(-bend * 0.6)} Q ${f(l * 0.5)} ${f(-bend + w * 0.2)} 0 0 Z`;
+        return {
+          kind: 'claw',
+          overlay: (
+            <g transform={`translate(${f(sx)} ${f(sy)}) rotate(${f(rot + (fx ? 180 : 0))})`}>
+              {[0, 1, 2].map(i => {
+                const l = len - Math.abs(i - 1) * 6, w = i === 1 ? 2.6 : 2;
+                return (
+                  <g key={i} transform={`translate(${Math.abs(i - 1) * 2.4} ${i * 5.4})`}>
+                    <path d={sliver(l, w)} fill="#FFFFFF" opacity="0.95" transform="translate(0.45 0.85)" />
+                    <path d={sliver(l, w)} fill={WEAR_INK} opacity="0.24" />
+                    <path d={`M${f(l * 0.92)} ${f(-bend * 0.55)} l2.2 0.6 M${f(l * 0.86)} ${f(-bend * 0.7)} l1.6 -1.1`} stroke={WEAR_INK} strokeWidth="0.35" opacity="0.22" strokeLinecap="round" />
+                  </g>
+                );
+              })}
+            </g>
+          )
+        };
+      }
+
+      // 5–8: nadgryzienie — wycięty łuk z ząbkami na krawędzi (8: na rogu)
+      if (roll <= 8) {
+        const corner = roll === 8;
+        let cx, cy, R, from, to;
+        if (corner) { cx = X(76); cy = Y(-2); R = 9; }
+        else if ((seed >> 14) & 1) { cx = X(76.5); cy = 30 + r1 * 48; R = 7 + r2 * 2; }
+        else { cx = 16 + r1 * 42; cy = Y(-2.5); R = 6.5 + r2 * 2; }
+        // kierunek „do środka karty”
+        const inward = Math.atan2(54 - cy, 37 - cx);
+        const teeth = 6, spread = corner ? 1.6 : 1.25;
+        const pts = Array.from({ length: teeth }, (_, i) => {
+          const a = inward + (i / (teeth - 1) - 0.5) * 2 * spread;
+          return { a, x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R };
         });
-        mark = (
-          <g transform={`translate(74 ${50 + ((seed >> 9) % 18)})`}>
-            {jaw(11, 1)}
-            {jaw(6.5, 1)}
-          </g>
-        );
-      } else {
-        mark = (
-          <g transform={`translate(52 78) rotate(${tilt * 2}) scale(0.95)`} fill="#6B5A45">
+        const holes = `<circle cx='${f(cx)}' cy='${f(cy)}' r='${f(R)}' fill='black'/>` +
+          pts.map(p => `<circle cx='${f(p.x)}' cy='${f(p.y)}' r='2.3' fill='black'/>`).join('');
+        return {
+          kind: 'bite',
+          cut: cardMaskUrl(holes),
+          overlay: (
+            <g>
+              <g fill="none" stroke={WEAR_INK} strokeWidth="1.3" opacity="0.4">
+                <circle cx={f(cx)} cy={f(cy)} r={f(R)} />
+                {pts.map((p, i) => <circle key={i} cx={f(p.x)} cy={f(p.y)} r="2.3" />)}
+              </g>
+              <circle cx={f(cx)} cy={f(cy)} r={f(R + 2.6)} fill="none" stroke={WEAR_INK} strokeWidth="1.1" opacity="0.13" />
+              <circle cx={f(cx)} cy={f(cy)} r={f(R + 3.5)} fill="none" stroke="#FFFFFF" strokeWidth="0.7" opacity="0.8" />
+              {pts.map((p, i) => {
+                const dx = cx + Math.cos(p.a) * (R + 5.4), dy = cy + Math.sin(p.a) * (R + 5.4);
+                return <ellipse key={i} cx={f(dx)} cy={f(dy)} rx="0.9" ry="1.6" transform={`rotate(${f((p.a * 180) / Math.PI)} ${f(dx)} ${f(dy)})`} fill={WEAR_INK} opacity="0.16" />;
+              })}
+            </g>
+          )
+        };
+      }
+
+      // 9–11: ośle ucho — zagięty róg, widać kawałek koszulki
+      if (roll <= 11) {
+        const sz = 9 + r1 * 5;
+        const A = [X(74 - sz), Y(0)], C = [X(74), Y(sz)], B = [X(74 - sz), Y(sz)];
+        const holes = `<polygon points='${f(X(74 - sz - 0.4))},${f(Y(-1))} ${f(X(75))},${f(Y(-1))} ${f(X(75))},${f(Y(sz + 0.4))}' fill='black'/>`;
+        const tri = `${f(A[0])},${f(A[1])} ${f(C[0])},${f(C[1])} ${f(B[0])},${f(B[1])}`;
+        return {
+          kind: 'dogear',
+          cut: cardMaskUrl(holes),
+          overlay: (
+            <g>
+              <polygon points={tri} fill="#000000" opacity="0.18" transform={`translate(${fx ? 0.9 : -0.9} ${fy ? -0.9 : 0.9})`} />
+              <polygon points={tri} className="wear-flap" />
+              <line x1={f(A[0])} y1={f(A[1])} x2={f(C[0])} y2={f(C[1])} stroke="#FFFFFF" strokeWidth="0.8" opacity="0.7" />
+            </g>
+          )
+        };
+      }
+
+      // 12–13: odcisk łapki (czasem dwa, jak przejście kota)
+      if (roll <= 13) {
+        const paw = (x, y, rot, sc, k) => (
+          <g key={k} transform={`translate(${f(x)} ${f(y)}) rotate(${f(rot)}) scale(${sc})`} fill={WEAR_INK}>
             <path d="M0 3 C-7 3 -10 10 -7 13 C-4 16 -2 14 0 14 C2 14 4 16 7 13 C10 10 7 3 0 3 Z" />
             <ellipse cx="-9" cy="-3" rx="2.8" ry="3.6" transform="rotate(-25 -9 -3)" />
             <ellipse cx="-3.4" cy="-7.5" rx="2.8" ry="3.8" transform="rotate(-8 -3.4 -7.5)" />
@@ -5002,10 +5320,58 @@
             <ellipse cx="9" cy="-3" rx="2.8" ry="3.6" transform="rotate(25 9 -3)" />
           </g>
         );
+        const two = (seed >> 15) & 1;
+        return {
+          kind: 'paw',
+          overlay: (
+            <g opacity="0.07">
+              {paw(X(48 + r1 * 8), Y(74 + r2 * 12), (r1 - 0.5) * 40, 0.85, 'a')}
+              {two ? paw(X(26 + r2 * 6), Y(40 + r1 * 8), (r2 - 0.5) * 40 - 10, 0.7, 'b') : null}
+            </g>
+          )
+        };
       }
+
+      // 14–15: zgięcie przez kartę
+      if (roll <= 15) {
+        const y1 = 30 + r1 * 48, y2 = y1 + (r2 - 0.5) * 30;
+        return {
+          kind: 'crease',
+          overlay: (
+            <g>
+              <line x1="0" y1={f(y1)} x2="74" y2={f(y2)} stroke={WEAR_INK} strokeWidth="0.7" opacity="0.16" />
+              <line x1="0" y1={f(y1 + 0.8)} x2="74" y2={f(y2 + 0.8)} stroke="#FFFFFF" strokeWidth="0.9" opacity="0.85" />
+            </g>
+          )
+        };
+      }
+
+      // 16: małe naderwanie krawędzi
+      if (roll === 16) {
+        const y = 24 + r1 * 60;
+        const ex = X(74);
+        const holes = `<polygon points='${f(X(75))},${f(y - 2.4)} ${f(X(71.2))},${f(y + 0.3)} ${f(X(75))},${f(y + 1.6)}' fill='black'/>`;
+        return {
+          kind: 'nick',
+          cut: cardMaskUrl(holes),
+          overlay: (
+            <g fill="none" stroke={WEAR_INK} strokeLinecap="round">
+              <polygon points={`${f(X(75))},${f(y - 2.4)} ${f(X(71.2))},${f(y + 0.3)} ${f(X(75))},${f(y + 1.6)}`} strokeWidth="1.1" opacity="0.4" />
+              <path d={`M${f(X(71.2))} ${f(y + 0.3)} l${fx ? 3.2 : -3.2} 1.4 l${fx ? 1.6 : -1.6} -0.4`} strokeWidth="0.45" opacity="0.3" data-edge={ex} />
+            </g>
+          )
+        };
+      }
+
+      return null; // 17–19: czysta karta
+    }
+
+    function CardWearOverlay({ spec }) {
+      // Nakładka z tą samą maską co papier: obrys wycięcia zostaje tylko na brzegu karty.
+      const style = spec.cut && spec.kind !== 'dogear' ? { WebkitMaskImage: spec.cut, maskImage: spec.cut } : undefined;
       return (
-        <svg className={`card-wear wear-${kind <= 3 ? 'claw' : kind <= 5 ? 'bite' : 'paw'}`} viewBox="0 0 74 108" preserveAspectRatio="none" aria-hidden="true">
-          <g transform={t}>{mark}</g>
+        <svg className={`card-wear wear-${spec.kind}`} style={style} viewBox="0 0 74 108" preserveAspectRatio="none" aria-hidden="true">
+          {spec.overlay}
         </svg>
       );
     }
@@ -5031,13 +5397,16 @@
 
       const meta = SUIT_META[card.suit] || SUIT_META.spades;
       const isJoker = card.rank === 'JOKER';
+      const wear = cardWearSpec(card.id);
 
       return (
         <div
           onClick={onClick}
-          className={`playing-card ${small ? 'card-small' : ''} ${playable ? 'playable' : ''} ${selected ? 'selected' : ''} ${dimmed ? 'dimmed' : ''} ${className}`}
+          className={`playing-card ${small ? 'card-small' : ''} ${playable ? 'playable' : ''} ${selected ? 'selected' : ''} ${dimmed ? 'dimmed' : ''} ${wear?.cut ? 'has-cut' : ''} ${className}`}
           style={{ color: meta.color }}
         >
+          {wear?.cut && <span className="card-paper" style={{ WebkitMaskImage: wear.cut, maskImage: wear.cut }} aria-hidden="true" />}
+          {wear && <CardWearOverlay spec={wear} />}
           <div className="playing-card-inner">
             <div className={`absolute ${small ? 'top-0.5 left-1' : 'top-1 left-1.5'} flex flex-col items-center leading-none z-10`}>
               <span className={`font-serif-display font-black tracking-tighter ${small ? 'text-[10px]' : 'text-[13px] sm:text-[15px]'}`}>
@@ -5054,7 +5423,6 @@
               </span>
             )}
 
-            <CardWear id={card.id} />
             <CardCenterArt card={card} small={small} />
 
             <div className={`absolute ${small ? 'bottom-0.5 right-1' : 'bottom-1 right-1.5'} flex flex-col items-center leading-none rotate-180 z-10`}>
@@ -5441,6 +5809,10 @@
 
       // UI Modals & Drawers
       const [profileOpen, setProfileOpen] = useState(false);
+      const [profileTab, setProfileTab] = useState('profil');
+      const [motto, setMotto] = useState(() => { try { return localStorage.getItem('paw_deck_motto') || ''; } catch (e) { return ''; } });
+      const [cardBack, setCardBack] = useState(() => { try { const v = localStorage.getItem('paw_deck_back'); return CARD_BACKS[v] ? v : 'theme'; } catch (e) { return 'theme'; } });
+      const [winShout, setWinShout] = useState(() => { try { return localStorage.getItem('paw_deck_shout') || WIN_SHOUTS[0]; } catch (e) { return WIN_SHOUTS[0]; } });
       const [rulesOpen, setRulesOpen] = useState(false);
       const [installOpen, setInstallOpen] = useState(false);
       const [canNativeInstall, setCanNativeInstall] = useState(() => Boolean(PWA.deferredPrompt));
@@ -5633,8 +6005,15 @@
           localStorage.setItem('paw_deck_av', avatarId);
           localStorage.setItem('paw_deck_fr', frameId);
           localStorage.setItem('paw_deck_title', playerTitle);
+          localStorage.setItem('paw_deck_motto', motto);
+          localStorage.setItem('paw_deck_back', cardBack);
+          localStorage.setItem('paw_deck_shout', winShout);
         } catch (e) {}
-      }, [playerName, avatarId, frameId, playerTitle]);
+      }, [playerName, avatarId, frameId, playerTitle, motto, cardBack, winShout]);
+      useEffect(() => {
+        if (cardBack === 'theme') document.documentElement.removeAttribute('data-back');
+        else document.documentElement.setAttribute('data-back', cardBack);
+      }, [cardBack]);
 
       // Initialize Firebase Auth & Firestore asynchronously (non-blocking)
       useEffect(() => {
@@ -5892,6 +6271,8 @@
         avatarId,
         frameId,
         title: playerTitle,
+        motto: motto.trim().slice(0, 40),
+        level: playerLevel(progress).level,
         isBot: false,
         score: 0
       });
@@ -7249,12 +7630,18 @@
                       <span className="px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#065F46]">Klasyczne zasady</span>
                     ) : (
                       <>
+                        {(() => {
+                          const w = MAKAO_VARIANTS.find(v => v.world && variantMatches(room.makaoRules, v));
+                          return w ? <span className="px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#065F46]">{w.world} {w.name}</span> : null;
+                        })()}
+                        {MAKAO_VARIANTS.some(v => v.world && variantMatches(room.makaoRules, v)) ? null : (<>
                         {!room.makaoRules.stackDraw && <span className="px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#92400E]">Bez przebijania</span>}
                         {!room.makaoRules.skipFour && <span className="px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#92400E]">Bez postoju na 4</span>}
                         {!room.makaoRules.warKings && <span className="px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#92400E]">Bez króli bojowych</span>}
                         {!room.makaoRules.queenAll && <span className="px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#92400E]">Dama zwykła</span>}
                         {!room.makaoRules.catchMakao && <span className="px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#92400E]">Bez okrzyku</span>}
                         {!room.makaoRules.multiPlay && <span className="px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#92400E]">Po jednej karcie</span>}
+                        </>)}
                         {room.makaoRules.placesMode && <span className="px-2.5 py-1 rounded-full bg-[#E0F2FE] text-[#075985]">O miejsca</span>}
                         {room.makaoRules.pointsMode && <span className="px-2.5 py-1 rounded-full bg-[#E0F2FE] text-[#075985]">Turniej do {room.makaoRules.pointsTarget || 100} pkt</span>}
                         {room.makaoRules.teams && <span className="px-2.5 py-1 rounded-full bg-[#E0F2FE] text-[#075985]">2 na 2{room.players.length !== 4 ? ' (potrzeba 4 graczy)' : ''}</span>}
@@ -7516,7 +7903,7 @@
                           </span>
                         )}
                         {ms.demandedSuit && (
-                          <span className="px-3 py-1 rounded-full bg-white text-xs font-black shadow" style={{ color: SUIT_META[ms.demandedSuit]?.color }}>
+                          <span className="px-3 py-1 rounded-full bg-white text-xs font-black shadow" style={{ color: suitInk(ms.demandedSuit) }}>
                             Żądany kolor: {SUIT_META[ms.demandedSuit]?.symbol} {SUIT_META[ms.demandedSuit]?.label}
                           </span>
                         )}
@@ -8018,7 +8405,7 @@
                         pickJokerAs(j, o);
                       }}
                       className="tactile-btn btn-paper py-2.5 text-sm font-black"
-                      style={{ color: SUIT_META[o.suit].color }}
+                      style={{ color: suitInk(o.suit) }}
                     >
                       {o.rank}{SUIT_META[o.suit].symbol}
                     </button>
@@ -8111,7 +8498,7 @@
                           executeMakaoPlayCard(activePlayerId, c.items, s);
                         }}
                         className="tactile-btn btn-paper py-3.5 text-base"
-                        style={{ color: SUIT_META[s].color }}
+                        style={{ color: suitInk(s) }}
                       >
                         <span className="text-xl">{SUIT_META[s].symbol}</span> {SUIT_META[s].label}
                       </button>
@@ -8183,6 +8570,9 @@
                 <div>
                   <span className="text-xs font-extrabold uppercase tracking-wider text-[#D99B26]">{room.winnerInfo.matchOver ? 'Koniec meczu!' : 'Koniec rundy!'}</span>
                   <h2 className="text-2xl font-black text-[#18221F] mt-1">{!room.isPassAndPlay && roundResult(room, playerId).result === 'win' ? 'Wygrywasz!' : room.winnerInfo.winnerName}</h2>
+                  {!room.isPassAndPlay && roundResult(room, playerId).result === 'win' && winShout && (
+                    <p className="win-shout">„{winShout}”</p>
+                  )}
                   <p className="text-xs text-[#66736E] mt-1">{room.winnerInfo.reason}</p>
                   {!room.isPassAndPlay && roundResult(room, playerId).result === 'win' && (
                     <p className="mt-2 inline-block text-[11px] font-black px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#92400E]">
@@ -8222,33 +8612,76 @@
             <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onClick={() => setProfileOpen(false)}>
               <div className="bento-card p-5 max-w-md w-full max-h-[88dvh] overflow-y-auto custom-scroll space-y-4" onClick={e => e.stopPropagation()}>
                 <div className="flex items-center justify-between">
-                  <h3 className="text-base font-black text-[#18221F]">Twój Profil Gracza</h3>
-                  <button onClick={() => setProfileOpen(false)} className="w-8 h-8 rounded-full bg-[#F0EDE6] font-bold">✕</button>
+                  <h3 className="text-base font-black text-[#18221F]">Twój profil</h3>
+                  <button onClick={() => setProfileOpen(false)} className="icon-btn" aria-label="Zamknij profil">✕</button>
                 </div>
 
-                <div className="flex items-center gap-3 p-3 rounded-2xl bg-[#F7F5F0] border border-[#E5E2DC]">
-                  <PlayerAvatar avatarId={avatarId} frameId={frameId} size={56} />
-                  <div className="flex-1 space-y-1.5">
-                    <div className="flex gap-1.5">
+                {(() => {
+                  const lv = playerLevel(progress);
+                  return (
+                    <div className="profile-hero">
+                      <div className="flex items-center gap-3.5">
+                        <div className="relative flex-shrink-0">
+                          <PlayerAvatar avatarId={avatarId} frameId={frameId} size={72} />
+                          <span className="profile-level" aria-label={`Poziom ${lv.level}`}>{lv.level}</span>
+                        </div>
+                        <div className="flex-1 min-w-0 space-y-1.5">
+                          <div className="flex gap-1.5">
+                            <input
+                              type="text"
+                              maxLength={16}
+                              value={playerName}
+                              onChange={e => setPlayerName(e.target.value)}
+                              aria-label="Nick"
+                              className="w-full px-3 py-1.5 rounded-xl bg-white border border-[#E5E2DC] text-sm font-extrabold"
+                            />
+                            <button
+                              onClick={() => setPlayerName(COOL_NICKS[Math.floor(Math.random() * COOL_NICKS.length)])}
+                              className="px-3 rounded-xl bg-white border border-[#E5E2DC] text-sm"
+                              title="Losuj nick"
+                              aria-label="Losuj nick"
+                            >
+                              🎲
+                            </button>
+                          </div>
+                          <span className="block text-[11px] font-extrabold text-[#0B463C] px-1 truncate">🏷️ {playerTitle}</span>
+                        </div>
+                      </div>
                       <input
                         type="text"
-                        maxLength={16}
-                        value={playerName}
-                        onChange={e => setPlayerName(e.target.value)}
-                        className="w-full px-3 py-1.5 rounded-xl bg-white border border-[#E5E2DC] text-sm font-extrabold"
+                        maxLength={40}
+                        value={motto}
+                        onChange={e => setMotto(e.target.value)}
+                        placeholder="Twoje motto przy stole, np. „Dama zawsze w rękawie”"
+                        aria-label="Motto"
+                        className="w-full mt-3 px-3 py-2 rounded-xl bg-white border border-[#E5E2DC] text-xs font-semibold italic"
                       />
-                      <button
-                        onClick={() => setPlayerName(COOL_NICKS[Math.floor(Math.random() * COOL_NICKS.length)])}
-                        className="px-3 rounded-xl bg-white border border-[#E5E2DC] text-sm"
-                        title="Losuj nick"
-                      >
-                        🎲
-                      </button>
+                      <div className="mt-3">
+                        <div className="flex justify-between text-[10px] font-extrabold text-[#586560]">
+                          <span>Poziom {lv.level}</span>
+                          <span>{lv.xp - lv.from} / {lv.to - lv.from} PD</span>
+                        </div>
+                        <div className="profile-xp"><i style={{ width: `${lv.pct}%` }} /></div>
+                      </div>
+                      <div className="grid grid-cols-3 gap-1.5 mt-3">
+                        {[['Partie', progress.played], ['Wygrane', progress.won], ['Seria', progress.bestStreak]].map(([l, v]) => (
+                          <div key={l} className="profile-mini">
+                            <span className="font-mono-code text-base font-black">{v}</span>
+                            <span className="text-[9px] font-bold uppercase tracking-wide opacity-70">{l}</span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                    <span className="block text-[11px] font-extrabold text-[#0B463C] px-1">🏷️ {playerTitle}</span>
-                  </div>
+                  );
+                })()}
+
+                <div className="profile-tabs" role="tablist" aria-label="Sekcje profilu">
+                  {[['profil', 'Profil'], ['styl', 'Styl'], ['statystyki', 'Statystyki'], ['ustawienia', 'Ustawienia']].map(([id, label]) => (
+                    <button key={id} role="tab" aria-selected={profileTab === id} onClick={() => setProfileTab(id)} className={profileTab === id ? 'on' : ''}>{label}</button>
+                  ))}
                 </div>
 
+                {profileTab === 'profil' && (<>
                 <div>
                   <span className="text-xs font-extrabold text-[#66736E] block mb-2">Kolor ramki</span>
                   <div className="flex flex-wrap gap-2">
@@ -8282,32 +8715,37 @@
                 </div>
 
                 <div>
-                  <span className="text-xs font-extrabold text-[#66736E] block mb-2">Konto</span>
-                  {account ? (
-                    <div className="p-3 rounded-2xl bg-[#F7F5F0] border border-[#E5E2DC] flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        {account.photo ? (
-                          <img src={account.photo} alt="" className="w-9 h-9 rounded-full flex-shrink-0" referrerPolicy="no-referrer" />
-                        ) : (
-                          <span className="w-9 h-9 rounded-full bg-[#0F3D36] text-white flex items-center justify-center font-black flex-shrink-0">{account.name.slice(0, 1)}</span>
-                        )}
-                        <div className="min-w-0">
-                          <div className="text-xs font-extrabold text-[#18221F] truncate">{account.name}</div>
-                          <div className="text-[10px] font-semibold text-[#66736E]">Statystyki synchronizują się w chmurze</div>
-                        </div>
-                      </div>
-                      <button onClick={signOutGoogle} className="tactile-btn btn-paper text-[11px] px-3 py-2 flex-shrink-0">Wyloguj</button>
-                    </div>
-                  ) : (
-                    <div className="p-3 rounded-2xl bg-[#F7F5F0] border border-[#E5E2DC] space-y-2">
-                      <p className="text-[11px] font-semibold text-[#586560]">
-                        Zaloguj się przez Google, żeby statystyki, historia i ustawienia były dostępne na każdym urządzeniu.
-                      </p>
-                      <button onClick={signInGoogle} className="tactile-btn btn-emerald w-full py-2.5 text-xs">Zaloguj przez Google</button>
-                    </div>
-                  )}
+                  <span className="text-xs font-extrabold text-[#66736E] block mb-2">Tytuł (odblokowujesz go grą)</span>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {PLAYER_TITLES.map(t => {
+                      const open = t.need(progress);
+                      const active = playerTitle === t.name;
+                      return (
+                        <button
+                          key={t.name}
+                          disabled={!open}
+                          onClick={() => setPlayerTitle(t.name)}
+                          className={`text-left px-2.5 py-2 rounded-xl border ${active ? 'bg-[#0F3D36] text-white border-[#0F3D36]' : 'bg-white border-[#E5E2DC] text-[#18221F]'} ${open ? '' : 'opacity-55'}`}
+                        >
+                          <span className="block text-[11px] font-extrabold truncate">{open ? '' : '🔒 '}{t.name}</span>
+                          <span className={`block text-[9px] font-semibold ${active ? 'text-[#CBE0DA]' : 'text-[#66736E]'}`}>{open ? (active ? 'wybrany' : 'odblokowany') : t.hint}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
+                <div>
+                  <span className="text-xs font-extrabold text-[#66736E] block mb-2">Okrzyk po wygranej</span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {WIN_SHOUTS.map(sh => (
+                      <button key={sh} onClick={() => setWinShout(sh)} className={`shout-chip ${winShout === sh ? 'on' : ''}`}>{sh}</button>
+                    ))}
+                  </div>
+                </div>
+                </>)}
+
+                {profileTab === 'styl' && (<>
                 <div>
                   <span className="text-xs font-extrabold text-[#66736E] block mb-2">Wygląd</span>
                   <div className="p-3 rounded-2xl bg-[#F7F5F0] border border-[#E5E2DC] space-y-2.5">
@@ -8334,6 +8772,125 @@
                       <button role="switch" aria-checked={cardWear} onClick={() => setCardWear(v => !v)} className={`switch ${cardWear ? 'on' : ''}`} aria-label="Ślady łapek na kartach" />
                     </div>
                   </div>
+                </div>
+
+                <div>
+                  <span className="text-xs font-extrabold text-[#66736E] block mb-2">Koszulka kart</span>
+                  <div className="grid grid-cols-3 gap-2">
+                    {Object.entries(CARD_BACKS).map(([id, b]) => (
+                      <button key={id} onClick={() => setCardBack(id)} className={`back-pick ${cardBack === id ? 'on' : ''}`} aria-pressed={cardBack === id}>
+                        <span className="back-pick-card" data-preview={id} style={{ backgroundColor: b.swatch[0], borderColor: b.swatch[1] }} />
+                        <span className="block text-[10px] font-extrabold mt-1 truncate">{b.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <span className="text-xs font-extrabold text-[#66736E] block mb-2">Kolor stołu (tylko u Ciebie)</span>
+                  <div className="grid grid-cols-4 gap-2">
+                    {Object.entries(TABLE_THEMES).map(([id, th]) => (
+                      <button key={id} onClick={() => setTableId(id)} className={`rounded-2xl p-1.5 border-2 ${tableId === id ? 'border-[#18221F]' : 'border-transparent'}`}>
+                        <span className="block h-10 rounded-xl" style={{ background: `radial-gradient(circle at 50% 35%, ${th.a}, ${th.b} 65%, ${th.c})` }} />
+                        <span className="block text-[10px] font-bold text-[#18221F] mt-1">{th.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                </>)}
+
+                {profileTab === 'statystyki' && (<>
+                <div>
+                  <span className="text-xs font-extrabold text-[#66736E] block mb-2">Statystyki</span>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {[
+                      ['Partie', progress.played],
+                      ['Wygrane', progress.won],
+                      ['Skuteczność', progress.played ? `${Math.round(100 * progress.won / progress.played)}%` : '–'],
+                      ['Seria', progress.streak],
+                      ['Najlepsza seria', progress.bestStreak],
+                      ['Myszy', progress.mice]
+                    ].map(([label, value]) => (
+                      <div key={label} className="p-2 rounded-xl bg-[#F7F5F0] border border-[#E5E2DC] text-center">
+                        <div className="font-mono-code text-lg font-black text-[#0F3D36]">{value}</div>
+                        <div className="text-[9px] font-bold uppercase tracking-wide text-[#66736E]">{label}</div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-2.5 space-y-1.5">
+                    {[['makao', '🃏 Makao'], ['saboteur', '🐱 Kocia Ekipa'], ['rummy', '♠️ Remik']].map(([id, label]) => {
+                      const g = progress.games[id];
+                      const pct = g.played ? Math.round(100 * g.won / g.played) : 0;
+                      return (
+                        <div key={id} className="text-[11px] font-bold text-[#18221F]">
+                          <div className="flex justify-between"><span>{label}</span><span>{g.won} / {g.played}</span></div>
+                          <div className="h-1.5 rounded-full bg-[#E5E2DC] overflow-hidden mt-0.5"><div className="h-full bg-[#0B463C] rounded-full" style={{ width: `${pct}%` }} /></div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {progress.duelMatches > 0 && (
+                    <p className="text-[10px] font-semibold text-[#66736E] mt-1.5">Pojedynki o myszy: wygrane {progress.duelWins} z {progress.duelMatches}</p>
+                  )}
+                </div>
+
+                <div>
+                  <span className="text-xs font-extrabold text-[#66736E] block mb-2">Historia partii</span>
+                  {history.length === 0 ? (
+                    <p className="text-[11px] font-semibold text-[#586560] p-3 rounded-2xl bg-[#F7F5F0] border border-[#E5E2DC]">
+                      Tu pojawią się Twoje ostatnie rundy. Zagraj pierwszą!
+                    </p>
+                  ) : (
+                    <ul className="space-y-1.5">
+                      {history.slice(0, 12).map(h => {
+                        const label = h.result === 'win' ? 'Wygrana' : h.result === 'loss' ? 'Przegrana' : h.result === 'draw' ? 'Remis' : 'Runda';
+                        const tone = h.result === 'win' ? 'bg-[#DCFCE7] text-[#065F46]' : h.result === 'loss' ? 'bg-[#FEE2E2] text-[#991B1B]' : 'bg-[#EFECE3] text-[#586560]';
+                        const gameName = { makao: 'Makao', saboteur: 'Kocia Ekipa', rummy: 'Remik' }[h.game] || h.game;
+                        return (
+                          <li key={h.id} className="p-2.5 rounded-2xl bg-[#F7F5F0] border border-[#E5E2DC]">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-extrabold text-[#18221F] truncate">{gameName}{h.online ? ' • online' : ''}{h.matchOver ? ' • mecz' : ''}</span>
+                              <span className={`text-[10px] font-black px-2 py-0.5 rounded-full flex-shrink-0 ${tone}`}>{label}</span>
+                            </div>
+                            <div className="text-[10px] font-semibold text-[#66736E] truncate mt-0.5">{h.players}</div>
+                            <div className="text-[10px] font-semibold text-[#586560] truncate">{h.reason}</div>
+                            <div className="text-[9px] font-bold text-[#8A9590] mt-0.5">{new Date(h.at).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+
+                </>)}
+
+                {profileTab === 'ustawienia' && (<>
+                <div>
+                  <span className="text-xs font-extrabold text-[#66736E] block mb-2">Konto</span>
+                  {account ? (
+                    <div className="p-3 rounded-2xl bg-[#F7F5F0] border border-[#E5E2DC] flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        {account.photo ? (
+                          <img src={account.photo} alt="" className="w-9 h-9 rounded-full flex-shrink-0" referrerPolicy="no-referrer" />
+                        ) : (
+                          <span className="w-9 h-9 rounded-full bg-[#0F3D36] text-white flex items-center justify-center font-black flex-shrink-0">{account.name.slice(0, 1)}</span>
+                        )}
+                        <div className="min-w-0">
+                          <div className="text-xs font-extrabold text-[#18221F] truncate">{account.name}</div>
+                          <div className="text-[10px] font-semibold text-[#66736E]">Statystyki synchronizują się w chmurze</div>
+                        </div>
+                      </div>
+                      <button onClick={signOutGoogle} className="tactile-btn btn-paper text-[11px] px-3 py-2 flex-shrink-0">Wyloguj</button>
+                    </div>
+                  ) : (
+                    <div className="p-3 rounded-2xl bg-[#F7F5F0] border border-[#E5E2DC] space-y-2">
+                      <p className="text-[11px] font-semibold text-[#586560]">
+                        Zaloguj się przez Google, żeby statystyki, historia i ustawienia były dostępne na każdym urządzeniu.
+                      </p>
+                      <button onClick={signInGoogle} className="tactile-btn btn-emerald w-full py-2.5 text-xs">Zaloguj przez Google</button>
+                    </div>
+                  )}
                 </div>
 
                 <div>
@@ -8364,31 +8921,15 @@
                 </div>
 
                 <div>
-                  <span className="text-xs font-extrabold text-[#66736E] block mb-2">Historia partii</span>
-                  {history.length === 0 ? (
-                    <p className="text-[11px] font-semibold text-[#586560] p-3 rounded-2xl bg-[#F7F5F0] border border-[#E5E2DC]">
-                      Tu pojawią się Twoje ostatnie rundy. Zagraj pierwszą!
-                    </p>
-                  ) : (
-                    <ul className="space-y-1.5">
-                      {history.slice(0, 12).map(h => {
-                        const label = h.result === 'win' ? 'Wygrana' : h.result === 'loss' ? 'Przegrana' : h.result === 'draw' ? 'Remis' : 'Runda';
-                        const tone = h.result === 'win' ? 'bg-[#DCFCE7] text-[#065F46]' : h.result === 'loss' ? 'bg-[#FEE2E2] text-[#991B1B]' : 'bg-[#EFECE3] text-[#586560]';
-                        const gameName = { makao: 'Makao', saboteur: 'Kocia Ekipa', rummy: 'Remik' }[h.game] || h.game;
-                        return (
-                          <li key={h.id} className="p-2.5 rounded-2xl bg-[#F7F5F0] border border-[#E5E2DC]">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-extrabold text-[#18221F] truncate">{gameName}{h.online ? ' • online' : ''}{h.matchOver ? ' • mecz' : ''}</span>
-                              <span className={`text-[10px] font-black px-2 py-0.5 rounded-full flex-shrink-0 ${tone}`}>{label}</span>
-                            </div>
-                            <div className="text-[10px] font-semibold text-[#66736E] truncate mt-0.5">{h.players}</div>
-                            <div className="text-[10px] font-semibold text-[#586560] truncate">{h.reason}</div>
-                            <div className="text-[9px] font-bold text-[#8A9590] mt-0.5">{new Date(h.at).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
+                  <span className="text-xs font-extrabold text-[#66736E] block mb-2">Poziom botów</span>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {Object.entries(BOT_LEVELS).map(([id, lv]) => (
+                      <button key={id} onClick={() => setBotLevel(id)} className={`py-2 rounded-xl text-xs font-extrabold border ${botLevel === id ? 'bg-[#0F3D36] text-white border-[#0F3D36]' : 'bg-white border-[#E5E2DC] text-[#18221F]'}`}>
+                        {lv.label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-[10px] text-[#66736E] font-semibold mt-1.5">{BOT_LEVELS[botLevel].desc}</p>
                 </div>
 
                 <div>
@@ -8424,87 +8965,10 @@
                   )}
                 </div>
 
-                <div>
-                  <span className="text-xs font-extrabold text-[#66736E] block mb-2">Tytuł (odblokowujesz go grą)</span>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {PLAYER_TITLES.map(t => {
-                      const open = t.need(progress);
-                      const active = playerTitle === t.name;
-                      return (
-                        <button
-                          key={t.name}
-                          disabled={!open}
-                          onClick={() => setPlayerTitle(t.name)}
-                          className={`text-left px-2.5 py-2 rounded-xl border ${active ? 'bg-[#0F3D36] text-white border-[#0F3D36]' : 'bg-white border-[#E5E2DC] text-[#18221F]'} ${open ? '' : 'opacity-55'}`}
-                        >
-                          <span className="block text-[11px] font-extrabold truncate">{open ? '' : '🔒 '}{t.name}</span>
-                          <span className={`block text-[9px] font-semibold ${active ? 'text-[#CBE0DA]' : 'text-[#66736E]'}`}>{open ? (active ? 'wybrany' : 'odblokowany') : t.hint}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div>
-                  <span className="text-xs font-extrabold text-[#66736E] block mb-2">Kolor stołu (tylko u Ciebie)</span>
-                  <div className="grid grid-cols-4 gap-2">
-                    {Object.entries(TABLE_THEMES).map(([id, th]) => (
-                      <button key={id} onClick={() => setTableId(id)} className={`rounded-2xl p-1.5 border-2 ${tableId === id ? 'border-[#18221F]' : 'border-transparent'}`}>
-                        <span className="block h-10 rounded-xl" style={{ background: `radial-gradient(circle at 50% 35%, ${th.a}, ${th.b} 65%, ${th.c})` }} />
-                        <span className="block text-[10px] font-bold text-[#18221F] mt-1">{th.name}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <span className="text-xs font-extrabold text-[#66736E] block mb-2">Poziom botów</span>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {Object.entries(BOT_LEVELS).map(([id, lv]) => (
-                      <button key={id} onClick={() => setBotLevel(id)} className={`py-2 rounded-xl text-xs font-extrabold border ${botLevel === id ? 'bg-[#0F3D36] text-white border-[#0F3D36]' : 'bg-white border-[#E5E2DC] text-[#18221F]'}`}>
-                        {lv.label}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="text-[10px] text-[#66736E] font-semibold mt-1.5">{BOT_LEVELS[botLevel].desc}</p>
-                </div>
-
-                <div>
-                  <span className="text-xs font-extrabold text-[#66736E] block mb-2">Statystyki</span>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {[
-                      ['Partie', progress.played],
-                      ['Wygrane', progress.won],
-                      ['Skuteczność', progress.played ? `${Math.round(100 * progress.won / progress.played)}%` : '–'],
-                      ['Seria', progress.streak],
-                      ['Najlepsza seria', progress.bestStreak],
-                      ['Myszy', progress.mice]
-                    ].map(([label, value]) => (
-                      <div key={label} className="p-2 rounded-xl bg-[#F7F5F0] border border-[#E5E2DC] text-center">
-                        <div className="font-mono-code text-lg font-black text-[#0F3D36]">{value}</div>
-                        <div className="text-[9px] font-bold uppercase tracking-wide text-[#66736E]">{label}</div>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mt-2.5 space-y-1.5">
-                    {[['makao', '🃏 Makao'], ['saboteur', '🐱 Kocia Ekipa'], ['rummy', '♠️ Remik']].map(([id, label]) => {
-                      const g = progress.games[id];
-                      const pct = g.played ? Math.round(100 * g.won / g.played) : 0;
-                      return (
-                        <div key={id} className="text-[11px] font-bold text-[#18221F]">
-                          <div className="flex justify-between"><span>{label}</span><span>{g.won} / {g.played}</span></div>
-                          <div className="h-1.5 rounded-full bg-[#E5E2DC] overflow-hidden mt-0.5"><div className="h-full bg-[#0B463C] rounded-full" style={{ width: `${pct}%` }} /></div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                  {progress.duelMatches > 0 && (
-                    <p className="text-[10px] font-semibold text-[#66736E] mt-1.5">Pojedynki o myszy: wygrane {progress.duelWins} z {progress.duelMatches}</p>
-                  )}
-                </div>
+                </>)}
 
                 <button onClick={() => setProfileOpen(false)} className="tactile-btn btn-emerald w-full py-3 text-sm">
-                  Zapisz profil
+                  Gotowe — zapisane
                 </button>
               </div>
             </div>
@@ -8597,24 +9061,63 @@
                       <div className="space-y-2">
                         <span className="section-label">Gotowe warianty</span>
                         <div className="space-y-1.5">
-                          {MAKAO_VARIANTS.map(v => {
+                          {MAKAO_VARIANTS.filter(v => !v.world).map(v => {
                             const active = variantMatches(rules, v);
                             return (
                               <button
                                 key={v.id}
                                 type="button"
                                 disabled={!canEdit}
+                                aria-pressed={active}
                                 onClick={() => {
                                   if (!canEdit) return;
-                                  if (room) commitRoomState(prev => ({ ...prev, makaoRules: { ...prev.makaoRules, ...v.patch } }));
-                                  setMakaoRules(prev => ({ ...prev, ...v.patch }));
+                                  // Drugie dotknięcie wyłącza wariant: jego ustawienia wracają do klasycznych.
+                                  const patch = active ? variantOffPatch(v) : v.patch;
+                                  if (room) commitRoomState(prev => ({ ...prev, makaoRules: { ...prev.makaoRules, ...patch } }));
+                                  setMakaoRules(prev => ({ ...prev, ...patch }));
                                   SoundFX.draw();
                                 }}
                                 className={`w-full text-left p-3 rounded-2xl border ${active ? 'bg-[#0B463C] text-white border-[#0B463C]' : 'bg-white border-[#E2DDD2] text-[#141A18]'} ${canEdit ? '' : 'opacity-60'}`}
                               >
                                 <span className="flex items-center justify-between gap-2">
                                   <span className="text-sm font-extrabold">{v.name}</span>
-                                  {active && <span className="text-[10px] font-black uppercase tracking-wide">aktywny</span>}
+                                  {active && <span className="text-[10px] font-black uppercase tracking-wide">{v.id === 'classic' ? 'aktywny' : 'aktywny · wyłącz'}</span>}
+                                </span>
+                                <span className={`block text-[11px] font-semibold mt-0.5 leading-snug ${active ? 'text-[#CBE0DA]' : 'text-[#586560]'}`}>{v.desc}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="space-y-2">
+                        <span className="section-label">Odmiany z innych krajów</span>
+                        <p className="text-[11px] font-semibold text-[#586560] leading-snug">
+                          Najbliżsi krewni Makao. Każda ustawia działanie figur po swojemu — zobaczysz je w ściądze i w zasadach domowych niżej.
+                          Lokalne zasady się różnią, tu jest najpopularniejsza wersja.
+                        </p>
+                        <div className="space-y-1.5">
+                          {MAKAO_VARIANTS.filter(v => v.world).map(v => {
+                            const active = variantMatches(rules, v);
+                            return (
+                              <button
+                                key={v.id}
+                                type="button"
+                                disabled={!canEdit}
+                                aria-pressed={active}
+                                onClick={() => {
+                                  if (!canEdit) return;
+                                  // Drugie dotknięcie wyłącza wariant: jego ustawienia wracają do klasycznych.
+                                  const patch = active ? variantOffPatch(v) : v.patch;
+                                  if (room) commitRoomState(prev => ({ ...prev, makaoRules: { ...prev.makaoRules, ...patch } }));
+                                  setMakaoRules(prev => ({ ...prev, ...patch }));
+                                  SoundFX.draw();
+                                }}
+                                className={`w-full text-left p-3 rounded-2xl border ${active ? 'bg-[#0B463C] text-white border-[#0B463C]' : 'bg-white border-[#E2DDD2] text-[#141A18]'} ${canEdit ? '' : 'opacity-60'}`}
+                              >
+                                <span className="flex items-center justify-between gap-2">
+                                  <span className="text-sm font-extrabold"><span className="mr-1.5" aria-hidden="true">{v.world}</span>{v.name}</span>
+                                  {active && <span className="text-[10px] font-black uppercase tracking-wide">{v.id === 'classic' ? 'aktywny' : 'aktywny · wyłącz'}</span>}
                                 </span>
                                 <span className={`block text-[11px] font-semibold mt-0.5 leading-snug ${active ? 'text-[#CBE0DA]' : 'text-[#586560]'}`}>{v.desc}</span>
                               </button>
@@ -8712,7 +9215,7 @@
                         <div className="rounded-2xl border border-[#E2DDD2] divide-y divide-[#E2DDD2] bg-white">
                           {RANKS.map(rank => {
                             const table = makaoTableFor(rules);
-                            const custom = (rules.customEffects || {})[rank];
+                            const custom = (rules.customEffects || {})[rank] || SUITS.some(su => (rules.customEffects || {})[`${rank}-${su}`]);
                             const current = table[rank] || 'none';
                             const exceptions = SUITS.filter(su => table[`${rank}-${su}`]);
                             return (
@@ -8723,7 +9226,12 @@
                                     value={current}
                                     disabled={!canEdit}
                                     aria-label={`Działanie figury ${rank}`}
-                                    onChange={e => setRule('customEffects', { ...(rules.customEffects || {}), [rank]: e.target.value })}
+                                    onChange={e => {
+                                      const next = { ...(rules.customEffects || {}) };
+                                      SUITS.forEach(su => { delete next[`${rank}-${su}`]; });
+                                      next[rank] = e.target.value;
+                                      setRule('customEffects', next);
+                                    }}
                                     className="w-full px-2 py-1.5 rounded-lg bg-[#F6F3EC] border border-[#E2DDD2] text-xs font-extrabold text-[#141A18]"
                                   >
                                     {MAKAO_EFFECT_CHOICES.map(id => <option key={id} value={id}>{MAKAO_EFFECTS[id].label}</option>)}
@@ -9081,6 +9589,12 @@
                     <PlayerAvatar avatarId={pokeTarget.avatarId} frameId={pokeTarget.frameId} size={40} />
                     <div className="min-w-0">
                       <h3 className="font-serif-display text-lg font-black text-[#141A18] leading-tight truncate">Zaczep: {pokeTarget.name}</h3>
+                      {(pokeTarget.title || pokeTarget.level) && (
+                        <span className="block text-[11px] font-extrabold text-[#0B463C] truncate">
+                          {pokeTarget.level ? `Poziom ${pokeTarget.level}` : ''}{pokeTarget.level && pokeTarget.title ? ' · ' : ''}{pokeTarget.title || ''}
+                        </span>
+                      )}
+                      {pokeTarget.motto && <span className="block text-[11px] font-semibold italic text-[#586560] truncate">„{pokeTarget.motto}”</span>}
                       <span className="text-[11px] font-bold text-[#586560]">Wszyscy przy stole to zobaczą 😈</span>
                     </div>
                   </div>

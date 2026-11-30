@@ -356,7 +356,7 @@ t('every variant + random house rules: hint (best-move chooser) is always legal;
   let hints = 0, chains = 0;
   for (const v of E.MAKAO_VARIANTS) {
     for (let g = 0; g < 40; g++) {
-      const rules = { ...R, ...v.patch, useJokers: v.patch.useJokers ?? true, customEffects: {} };
+      const rules = { ...R, ...v.patch, useJokers: v.patch.useJokers ?? true, customEffects: { ...(v.patch.customEffects || {}) } };
       if (g % 2) for (const rank of E.RANKS) if (Math.random() < 0.3) rules.customEffects[rank] = effects[Math.floor(Math.random() * effects.length)];
       const np = rules.teams ? 4 : 2 + Math.floor(Math.random() * 3);
       const pl = P(np);
@@ -387,6 +387,28 @@ t('every variant + random house rules: hint (best-move chooser) is always legal;
   assert.strictEqual(E.applyMakaoPlay(pl2, st, singles, 'p0', ['a7', 'b7'], null), null, 'two sevens must be rejected without chains');
   assert(E.applyMakaoPlay(pl2, st, R, 'p0', ['a7', 'b7'], null), 'two sevens are fine with chains');
   console.log(`     ${hints} hinted moves checked, ${chains} of them multi-card`);
+});
+
+t('world variants: Mau-Mau jack is wild and names a suit, Switch black/red jacks, Prší ace stops', () => {
+  const V = id => ({ ...R, ...E.MAKAO_VARIANTS.find(v => v.id === id).patch });
+  const mm = V('maumau');
+  const st = base(pl2, c('5', 'hearts'), { p0: [c('J', 'spades', 'js'), c('9', 'clubs')], p1: [c('4', 'clubs'), c('6', 'clubs')] });
+  assert(E.canPlayMakaoCard(c('J', 'spades'), st, mm), 'Mau-Mau jack goes on anything');
+  assert(!E.canPlayMakaoCard(c('Q', 'spades'), st, mm), 'Mau-Mau queen is a plain card');
+  const r = E.applyMakaoPlay(pl2, st, mm, 'p0', ['js'], 'clubs');
+  assert(r && r.state.demandedSuit === 'clubs', 'jack names the suit');
+  const seven = base(pl2, c('7', 'hearts'), {}, { pendingDraw: 2 });
+  assert(E.canPlayMakaoCard(c('7', 'clubs'), seven, mm), 'sevens stack in Mau-Mau');
+  assert(!E.canPlayMakaoCard(c('2', 'hearts'), seven, mm), 'a 2 is plain in Mau-Mau');
+  const sw = V('switch');
+  const t1 = E.makaoTableFor(sw);
+  assert.strictEqual(t1['J-spades'], 'draw5'); assert.strictEqual(t1['J-hearts'], 'shield'); assert.strictEqual(t1.A, 'wildSuit');
+  const pen = base(pl2, c('J', 'clubs'), {}, { pendingDraw: 5, attackTier: 5 });
+  assert(E.canPlayMakaoCard(c('J', 'hearts'), pen, sw), 'red jack cancels a black jack');
+  const pr = V('prsi');
+  assert.strictEqual(E.makaoTableFor(pr).A, 'skip'); assert.strictEqual(E.makaoTableFor(pr).Q, 'wildSuit');
+  assert.strictEqual(pr.initialHandSize, 4);
+  assert(E.MAKAO_VARIANTS.filter(v => v.world).every(v => !v.patch.useJokers), 'world variants play without jokers');
 });
 
 console.log(`\n${groups} test groups passed`);

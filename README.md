@@ -41,7 +41,7 @@ wszystkie pliki z tego repozytorium.
 
 ### Aktualizacja gry
 
-Po każdej zmianie plików podbij numer w `sw.js` (`const VERSION = 'paw-deck-v6.4.0'`). Telefony pobiorą
+Po każdej zmianie plików podbij numer w `sw.js` (`const VERSION = 'paw-deck-v6.4.1'`). Telefony pobiorą
 nową wersję przy następnym otwarciu aplikacji z internetem.
 
 ## Gra online i czat (Firebase)
@@ -75,23 +75,29 @@ Dostęp do danych ograniczają reguły z punktu 3.
 
 ## Zasady Makao (domyślne — klasyczne)
 
-- Dokładasz kartę w tym samym kolorze albo o tej samej figurze. Nie masz ruchu — dobierasz kartę;
-  jeśli pasuje, możesz ją od razu zagrać.
-- **Kilka kart naraz:** karty tej samej figury (np. 7♥ i 7♠) można położyć w jednym ruchu. Pierwsza musi
-  pasować do stosu, ostatnia zostaje na wierzchu; kary i postoje się sumują.
-- **2 i 3:** następny gracz dobiera 2 lub 3 karty. Karę można przebić własną 2, 3 lub królem bojowym
-  (dowolnego koloru) — kary się sumują. Króla bojowego przebija tylko król bojowy.
-- **4:** następny gracz czeka kolejkę; może przebić własną czwórką.
-- **Walet:** żąda figury 5–10. Żądanie obowiązuje wszystkich przez jedną kolejkę, także żądającego.
-- **As:** zmienia kolor.
-- **Król kier:** następny gracz dobiera 5 kart. **Król pik:** 5 kart dobiera poprzedni gracz.
-- **Dama:** na wszystko i wszystko na damę (poza karą, postojem i żądaniem waleta).
-- **MAKAO! i STOP MAKAO!:** z jedną kartą trzeba kliknąć „MAKAO!” (można to zapowiedzieć tuż przed ruchem).
-  Kto zapomni, dobiera 5 kart, gdy rywal kliknie „STOP MAKAO!”. Boty też to robią — po ok. 2,5 sekundy.
-- Talia: 52 karty, od 4 graczy dwie talie. Na start 5 kart.
+Te same zasady opisuje ściąga w aplikacji (budowana z tabeli działań kart) i według nich grają boty oraz podpowiedź.
 
-Warianty do włączenia w „Zasady i warianty”: tarcza damy pik, jokery, 7 kart na start, limit czasu na ruch
-(online), wyłączenie dowolnej z reguł powyżej.
+- **Ruch:** dokładasz kartę w tym samym kolorze albo o tej samej figurze. Nie masz ruchu — dobierasz kartę;
+  jeśli pasuje („pierwsza karta ratuje”), możesz ją od razu zagrać, także z kartami, które się z nią łączą.
+- **Ciąg w jednym ruchu:** karty tej samej figury (np. A♣ A♥ albo 7♥ 7♠ 7♣) albo sąsiednie figury w tym samym kolorze
+  (5♠ 6♠ 7♠ 7♥ 8♥ 8♣ 7♣). Pierwsza musi pasować do stosu, każda kolejna łączy się z poprzednią, ostatnia zostaje na wierzchu.
+  Kary i postoje z ciągu się sumują; przy kilku asach albo waletach wybierasz kolor lub figurę raz.
+- **2 i 3:** następny gracz dobiera 2 lub 3 karty. Na małą karę odpowiadasz dwójką albo trójką (dowolnego koloru).
+- **Króle bitne:** K♥ — 5 kart dobiera następny, K♠ — poprzedni. Na króla bitnego można położyć innego króla bitnego
+  albo dwójkę lub trójkę (np. król + dwójka = 7 kart). Króla nie kładzie się na karę z dwójki lub trójki.
+- **4:** następny gracz czeka kolejkę; może się obronić własną czwórką (postoje się sumują).
+- **Walet:** żąda figury niefunkcyjnej (5–10). Żądanie obowiązuje całą kolejkę, także żądającego;
+  zmienić je można tylko innym waletem. Dama w tym czasie nie działa.
+- **As:** zmienia kolor. Żądany kolor obowiązuje, dopóki ktoś nie położy karty — kto tylko dobiera, przekazuje żądanie dalej.
+  Na żądanie można odpowiedzieć kartą w tym kolorze, innym asem albo damą.
+- **Dama:** na wszystko i wszystko na damę — poza karą, postojem i żądaniem waleta.
+- **Joker:** może być dowolną kartą (przy zagraniu wybierasz, którą); łączy się w ciągi jak ta karta.
+- **MAKAO! i STOP MAKAO!:** gdy zostaje Ci jedna karta, kliknij „MAKAO!” (można tuż przed ruchem). Kto zapomni,
+  dobiera 5 kart, gdy rywal kliknie „STOP MAKAO!”. Boty też to robią.
+- **Start:** po 5 kart; pierwsza karta na stole jest niefunkcyjna (funkcyjne wracają do talii).
+  Talie: 1 na 2–3 graczy, po jednej więcej na każde kolejne 3 osoby, do 10 graczy.
+- **Sterowanie:** dotknij kartę; jeśli da się coś dołożyć, pojawia się pasek „Zagraj N kart” — dokładasz kolejne karty
+  i zatwierdzasz. Ponowne dotknięcie zaznaczonej karty odznacza ją i karty po niej.
 
 ## Kocia Ekipa we dwoje — Pojedynek o myszy
 
@@ -147,26 +153,12 @@ service cloud.firestore {
 
 Konto Google musi być włączone w Authentication → Sign-in method → Google.
 
-## Zasady Makao (wersja obecna)
-
-- **Ciąg kart w jednym ruchu:** karty tej samej figury (np. 7♥ 7♠ 7♣) albo sąsiednie figury w tym samym kolorze
-  (5♠ 6♠ 7♠ 7♥ 8♥ 8♣ 7♣). Pierwsza musi pasować do stołu, kolejne łączą się z poprzednią.
-- **Joker:** może być dowolną kartą. Przy zagraniu wybierasz wartość spośród tych, które da się zagrać.
-- **Obrona przed karą:** dwójka i trójka przebijają się nawzajem w dowolnym kolorze. Króla bitnego przebija król
-  bitny, na króla można też położyć dwójkę lub trójkę. Kary się sumują.
-- **Król pik** odsyła karę do poprzedniego gracza, **król kier** do następnego.
-- **Walet** żąda figury na całą kolejkę (także dla gracza, który go zagrał), **as** żąda koloru tylko na następną turę.
-- **Po dobraniu** pasującą kartę można od razu zagrać, także z kartami, które się z nią łączą.
-- **MAKAO:** kiedy zostaje Ci jedna karta, kliknij „MAKAO!”. Jeśli zapomnisz, rywal może powiedzieć „STOP MAKAO” i dobierasz 5 kart.
-- **Start:** pierwsza karta jest niefunkcyjna; funkcyjne odkryte przy starcie wracają do talii.
-- **Talie:** 1 na 2–3 graczy, po jednej więcej na każde kolejne 3 osoby. Stół mieści do 10 graczy.
-- **Sterowanie:** kliknij kartę, dołóż kolejne (pasek „Zagraj”), albo dwa razy kliknij kartę, żeby zagrać samą ją.
-
 ## Warianty Makao
 
-W ściądze zasad (przycisk „Zasady i warianty”) są gotowe warianty: Klasyczne, Piątka na wszystko, Tarcza damy pik,
-Po jednej karcie, Bez jokerów, Szybka gra (15 s na ruch online) i Bez okrzyku MAKAO. Każdy wariant ustawia zestaw reguł,
-a ręczne przełączniki można dalej zmieniać.
+W „Zasady i warianty” są gotowe warianty: Klasyczne, O miejsca, Turniej na punkty, Drużynowe 2 na 2, Chaos,
+Błyskawiczne, Piątka na wszystko, Tarcza damy pik, Po jednej karcie, Bez jokerów i Bez okrzyku MAKAO, a niżej odmiany
+z innych krajów. Aktywny wariant wyłącza się drugim dotknięciem. Zasady inne niż klasyczne widać w trakcie gry
+jako plakietki na stole (dotknięcie otwiera ściągę).
 
 ## Zasady domowe (co robi karta)
 
@@ -177,7 +169,7 @@ Zmiana dotyczy wszystkich kolorów danej figury. Zasady obowiązują gości przy
 Ściąga w oknie zasad buduje się z aktualnej tabeli działań — pokazuje warianty, włączone tryby i Twoje zmiany (oznaczone „własne”).
 Podpowiedź 💡, boty i licznik stosu korzystają z tych samych zasad, a wariant „Po jednej karcie” wyłącza ciągi wszędzie.
 
-Kary: „małe” (2–3 karty) można przebić każdą kartą z karą, „duże” (4+) tylko inną dużą.
+Kary: na „małą” karę (2–3 karty) odpowiada się tylko małą, na „dużą” (4+ kart) — dowolną kartą z karą.
 Gdy w talii i na stosie skończą się karty, gracze pasują; jeśli spasuje cała kolejka, rundę wygrywa
 najmniej kart w ręce. Bezpiecznik: po 600 ruchach w rundzie też wygrywa najmniej kart.
 

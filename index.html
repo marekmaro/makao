@@ -1220,6 +1220,23 @@
       background: rgba(255, 107, 74, 0.14);
       color: var(--coral-accent);
     }
+    .rule-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      margin: 0 auto 4px;
+    }
+    .rule-chips span {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--ink-muted);
+      border: 1px solid var(--border-soft);
+    }
+    html.theme-night .rule-chips span { background: rgba(255, 255, 255, 0.05); color: #B4BBC2; border-color: #33383E; }
     /* Podgląd stosu i podpowiedź */
     .pile-peek {
       position: absolute;
@@ -3142,6 +3159,19 @@
       const norm = o => JSON.stringify(Object.entries(o || {}).filter(([, v]) => v && v !== 'none').sort());
       return norm(a) === norm(b);
     }
+    // Krótkie nazwy zasad różnych od klasycznych — plakietki na stole, żeby było widać, w co gramy.
+    function makaoRuleBadges(rules) {
+      const world = MAKAO_VARIANTS.find(v => v.world && variantMatches(rules, v));
+      const out = [];
+      if (world) out.push(`${world.world} ${world.name.replace(/ \(.*\)$/, '')}`);
+      MAKAO_VARIANTS.filter(v => !v.world && v.id !== 'classic' && variantMatches(rules, v)).forEach(v => {
+        if (world && Object.keys(v.patch).every(k => world.patch[k] === v.patch[k])) return; // już zawarte w odmianie
+        out.push(v.name);
+      });
+      const custom = Object.entries(rules.customEffects || {}).filter(([, id]) => id && id !== 'none');
+      if (!world && custom.length) out.push(`Zasady domowe: ${custom.length}`);
+      return out;
+    }
     function variantOffPatch(v) {
       const off = {};
       Object.keys(v.patch).forEach(k => { off[k] = k === 'customEffects' ? {} : DEFAULT_MAKAO_RULES[k]; });
@@ -3235,9 +3265,9 @@
       skip: { label: 'Następny czeka kolejkę', short: 'STOP', help: 'Następny gracz traci kolejkę, chyba że położy kartę z tym samym działaniem.', skip: true },
       reverse: { label: 'Zmiana kierunku', short: '⇄', help: 'Gra toczy się w drugą stronę.', reverse: true },
       demandRank: { label: 'Żąda figury', short: 'ŻĄDA', help: 'Wybierasz figurę, którą wszyscy muszą zagrać przez całą kolejkę.', demandRank: true },
-      demandSuit: { label: 'Zmienia kolor', short: 'KOLOR', help: 'Wybierasz kolor, do którego musi dołożyć następny gracz.', demandSuit: true },
+      demandSuit: { label: 'Zmienia kolor', short: 'KOLOR', help: 'Wybierasz kolor. Obowiązuje, dopóki ktoś nie położy karty w tym kolorze (albo innej karty zmieniającej kolor) — kto tylko dobiera, przekazuje żądanie dalej.', demandSuit: true },
       wild: { label: 'Na wszystko', short: 'NA WSZ.', help: 'Kładzie się na każdą kartę i na nią każdą kartę.', wild: true },
-      wildSuit: { label: 'Na wszystko + zmiana koloru', short: 'KOLOR★', help: 'Kładzie się na każdą kartę; wybierasz kolor, do którego dokłada następny gracz.', wild: true, demandSuit: true },
+      wildSuit: { label: 'Na wszystko + zmiana koloru', short: 'KOLOR★', help: 'Kładzie się na każdą kartę; wybierasz kolor, który obowiązuje, dopóki ktoś nie położy karty.', wild: true, demandSuit: true },
       shield: { label: 'Tarcza', short: 'TARCZA', help: 'Kasuje całą karę dobierania.', shield: true },
       wildShield: { label: 'Na wszystko i tarcza', short: 'TARCZA', help: 'Na wszystko, a przy karze kasuje ją w całości.', wild: true, shield: true },
       allDraw1: { label: 'Wszyscy biorą po 1', short: 'WSZYSCY', help: 'Każdy z pozostałych graczy dobiera 1 kartę.', allDraw: 1 },
@@ -3326,7 +3356,8 @@
       return id === 'joker' ? { id, label: 'Joker' } : { id, ...MAKAO_EFFECTS[id] };
     }
 
-    // Kara „mała” (2–3 karty) przebija każdą karę, „duża” (4+) tylko inną dużą.
+    // Przebijanie kar: na małą karę (2–3 karty) tylko małą; na dużą (król bitny, 4+) dowolną kartą z karą
+    // — np. na króla bitnego dwójkę albo trójkę (kary się sumują). Karta jest dozwolona, gdy jej „poziom” ≤ poziom ataku.
     function makaoTier(drawN) {
       return drawN <= 3 ? 1 : 2;
     }
@@ -3554,12 +3585,10 @@
         rankTurns -= 1;
         if (rankTurns <= 0) { dRank = null; rankTurns = 0; }
       }
-      let dSuit = state.demandedSuit;
-      let suitTurns = state.demandSuitTurns || 0;
-      if (suitTurns > 0) {
-        suitTurns -= 1;
-        if (suitTurns <= 0) { dSuit = null; suitTurns = 0; }
-      }
+      // Żądanie koloru (as) nie wygasa z upływem tur: obowiązuje, dopóki ktoś nie położy karty
+      // (kasuje je następne zagranie w applyMakaoPlay). Kto tylko dobiera, przekazuje żądanie dalej.
+      const dSuit = state.demandedSuit;
+      const suitTurns = dSuit ? Math.max(1, state.demandSuitTurns || 1) : 0;
 
       return {
         ...state,
@@ -3706,6 +3735,9 @@
       let demandedRank = ms.demandedRank;
       let demandRankTurns = ms.demandRankTurns || 0;
       const suitIdx = effs.map((e, i) => (e.demandSuit ? i : -1)).filter(i => i >= 0);
+      // Zagranie spełnia poprzednie żądanie koloru — chyba że samo ustawia nowe (niżej).
+      demandedSuit = null;
+      demandSuitTurns = 0;
       if (suitIdx.length > 0) {
         const last = cards[suitIdx[suitIdx.length - 1]];
         demandedSuit = SUITS.includes(demandChoice) ? demandChoice : last.suit;
@@ -7837,7 +7869,7 @@
                   : ms.pendingDraw > 0
                   ? 'Nie masz czym się obronić — bierzesz karę'
                   : ms.pendingSkip > 0
-                  ? 'Nie masz czwórki — czekasz kolejkę'
+                  ? 'Nie masz czym odpowiedzieć — czekasz kolejkę'
                   : 'Nic nie pasuje — dobierz kartę';
 
                 return (
@@ -7889,6 +7921,15 @@
                           <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#CBE0DA]">Stos</span>
                         </button>
                       </div>
+
+                      {(() => {
+                        const badges = makaoRuleBadges(rules);
+                        return badges.length > 0 ? (
+                          <button type="button" className="rule-chips" onClick={() => setRulesOpen(true)} aria-label={`Zasady stołu: ${badges.join(', ')}. Pokaż zasady`}>
+                            {badges.map(b => <span key={b}>{b}</span>)}
+                          </button>
+                        ) : null;
+                      })()}
 
                       {/* Co teraz obowiązuje */}
                       <div className="flex flex-wrap items-center justify-center gap-2 min-h-[30px]">
@@ -9034,7 +9075,7 @@
                           {rules.stackDraw !== false && (
                             <div className="rule-row">
                               <span className="rule-chip">🛡</span>
-                              <span>Karę można przebić kartą, która też daje karę — małą (2–3 karty) dowolną karą, dużą (4 i więcej) tylko dużą. Kary się sumują.</span>
+                              <span>Karę przebijasz kartą, która też daje karę, i kary się sumują. Na małą karę (2–3 karty) tylko małą — dwójkę albo trójkę; na dużą (np. króla bitnego, 4+ kart) dowolną: innego króla albo dwójkę lub trójkę.</span>
                             </div>
                           )}
                           {MAKAO_VARIANTS.filter(v => MAKAO_MODE_KEYS.some(k => v.patch[k] === true && rules[k])).map(v => (

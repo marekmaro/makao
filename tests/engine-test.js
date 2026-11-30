@@ -121,7 +121,7 @@ t('fours block: each four waits one turn, blocks add up, a player with no four w
   assert.strictEqual(st.currentTurnIdx, 0, 'player 2 lost two turns: back to player 0');
 });
 
-t('jack demands a rank for the whole round, ace a suit for the next player only', () => {
+t('jack demands a rank for the whole round, ace a suit until someone plays a card', () => {
   const pl = P(3);
   let st = base(pl, c('7', 'hearts'), { p0: [c('J', 'hearts', 'j'), c('8', 'clubs', 'x'), c('2', 'clubs')], p1: [c('8', 'spades', 'y'), c('5', 'hearts')], p2: [c('9', 'spades'), c('5', 'spades')] });
   st = E.applyMakaoPlay(pl, st, R, 'p0', ['j'], '8').state;
@@ -137,7 +137,21 @@ t('jack demands a rank for the whole round, ace a suit for the next player only'
   assert(E.canPlayMakaoCard(c('5', 'clubs'), st2, R), 'next player must follow the suit');
   assert(!E.canPlayMakaoCard(c('9', 'hearts'), st2, R), 'hearts does not match the demand');
   const after = E.advanceMakaoTurn(pl2, st2);
-  assert.strictEqual(after.demandedSuit, null, 'ends once the next player has had their turn');
+  assert.strictEqual(after.demandedSuit, 'clubs', 'a player who only draws passes the demand on');
+  // Zgłoszony przypadek: as ♣, żądam ♥, rywal dobiera — teraz mogę zagrać 3♥.
+  let s3 = base(pl2, c('7', 'clubs'), { p0: [c('A', 'clubs', 'ac'), c('3', 'hearts', 'h3'), c('9', 'spades')], p1: [c('5', 'spades'), c('6', 'spades')] });
+  s3 = E.applyMakaoPlay(pl2, s3, R, 'p0', ['ac'], 'hearts').state;
+  s3 = E.applyMakaoDraw(pl2, s3, R, 'p1');
+  if (s3.currentTurnIdx !== 0) s3 = E.applyMakaoDraw(pl2, s3, R, 'p1');
+  assert.strictEqual(s3.currentTurnIdx, 0, 'back to the ace player');
+  assert.strictEqual(s3.demandedSuit, 'hearts', 'demand still on the table');
+  assert(E.canPlayMakaoCard({ id: 'h3', rank: '3', suit: 'hearts' }, s3, R), '3♥ fits the demanded hearts');
+  const s4 = E.applyMakaoPlay(pl2, s3, R, 'p0', ['h3'], null).state;
+  assert.strictEqual(s4.demandedSuit, null, 'playing a heart fulfils the demand');
+  // Dwa asy razem: ciąg tej samej figury, potem jeden wybór koloru.
+  let s5 = base(pl2, c('7', 'clubs'), { p0: [c('A', 'clubs', 'a1'), c('A', 'hearts', 'a2'), c('5', 'diamonds')], p1: [c('5', 'spades'), c('6', 'spades')] });
+  const r5 = E.applyMakaoPlay(pl2, s5, R, 'p0', ['a1', 'a2'], 'diamonds');
+  assert(r5 && r5.state.demandedSuit === 'diamonds', 'two aces in one move, one suit choice');
 });
 
 t('jacks cannot be answered by queens while a rank is demanded', () => {

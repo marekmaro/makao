@@ -33,7 +33,7 @@ const { serve, setup, chromium, S, APP } = require('./harness');
     const st = await A.evaluate(() => { try { return JSON.parse(localStorage.getItem('paw_deck_active_session_v1')).room; } catch (e) { return null; } });
     if (st && st.poker) {
       hands.add(st.poker.handNo);
-      const sum = Object.values(st.poker.chips).reduce((s, v) => s + v, 0) + Object.values(st.poker.total || {}).reduce((s, v) => s + v, 0) * (st.poker.street === 'handEnd' ? 0 : 1);
+      const sum = Object.values(st.poker.chips).reduce((s, v) => s + v, 0) + Object.values(st.poker.total || {}).reduce((s, v) => s + v, 0) * (['handEnd', 'over'].includes(st.poker.street) ? 0 : 1);
       if (sum !== 3000) { console.log('CHIP SUM MISMATCH', sum, st.poker.street); }
       if (st.status === 'finished' || hands.size >= 7) break;
     }
@@ -43,7 +43,9 @@ const { serve, setup, chromium, S, APP } = require('./harness');
       if (who === 'B' && !(await P.locator('.poker-result').count()) && await P.locator('.poker-reveal').count()) leak = true;
       const acts = P.locator('.poker-actions');
       if (await acts.count()) {
-        const c = P.locator('.poker-actions button', { hasText: /Sprawdzam|Czekam|Va banque/ });
+        // Na cudze va banque pasujemy — tak turniej trwa dłużej i sprawdza więcej rozdań.
+        const c = P.locator('.poker-actions button', { hasText: /Sprawdzam|Czekam/ });
+        if (!(await c.count())) { await P.locator('.poker-actions button', { hasText: 'Pas' }).click(); actions[who]++; continue; }
         if (Math.random() < 0.15) { const r = P.locator('.poker-actions button', { hasText: /Podbij|Postaw/ }); if (await r.count()) { await r.click(); await P.locator('.poker-raise .btn-coral').click(); actions[who]++; continue; } }
         if (await c.count()) { await c.first().click(); actions[who]++; }
       }
@@ -53,6 +55,9 @@ const { serve, setup, chromium, S, APP } = require('./harness');
   }
   const ra = await A.evaluate(() => JSON.parse(localStorage.getItem('paw_deck_active_session_v1') || 'null')?.room?.poker?.handNo);
   const viewB = await B.locator('header, main').first().innerText().catch(() => '');
+  const finalState = await A.evaluate(() => JSON.parse(localStorage.getItem('paw_deck_active_session_v1') || 'null')?.room);
+  const chipsNow = finalState && finalState.poker ? Object.values(finalState.poker.chips).reduce((s, v) => s + v, 0) : null;
+  console.log('chips at the end:', chipsNow, '| status:', finalState && finalState.status);
   console.log({ hands: [...hands].sort((x, y) => x - y).join(','), actions, nexts, helperShownToB: helperB > 0, leakToB: leak, handNoA: ra });
   console.log('B sees hand no. in header:', /Rozdanie \d+/i.test(await B.locator('main').first().innerText()));
   await A.screenshot({ path: S + '/pk-online-A.png' }); await B.screenshot({ path: S + '/pk-online-B.png' });

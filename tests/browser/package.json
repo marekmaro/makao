@@ -1,0 +1,16 @@
+{
+  "name": "asy-wasy-browser-tests",
+  "private": true,
+  "description": "Testy w przegl\u0105darce (Playwright): wszystkie gry, funkcje, gra online, Poker",
+  "scripts": { "test": "bash run-all.sh" },
+  "devDependencies": {
+    "@babel/standalone": "8.1.2",
+    "@fontsource/jetbrains-mono": "^5.0.0",
+    "@fontsource/playfair-display": "^5.0.0",
+    "@fontsource/plus-jakarta-sans": "^5.0.0",
+    "qrcodejs": "1.0.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "tailwindcss": "3.4.17"
+  }
+}

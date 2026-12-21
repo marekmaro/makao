@@ -14,7 +14,7 @@
       try { var back = localStorage.getItem('paw_deck_back'); if (back && back !== 'theme') d.setAttribute('data-back', back); } catch (e) {}
     })();
   </script>
-  <meta name="description" content="Asy &amp; Wąsy — Makao, Kocia Ekipa vs Psy i Remik. Graj z botem, na jednym telefonie albo online ze znajomymi." />
+  <meta name="description" content="Asy &amp; Wąsy — Makao, Kocia Ekipa vs Psy, Remik i Poker Texas Hold'em. Graj z botem, na jednym telefonie albo online ze znajomymi." />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Asy &amp; Wąsy" />
@@ -2324,6 +2324,100 @@
       background-image: repeating-linear-gradient(135deg, rgba(255, 241, 246, 0.38) 0 4px, transparent 4px 10px);
     }
 
+
+    /* ---------- Poker ---------- */
+    .poker-board { display: flex; justify-content: center; gap: 6px; min-height: 84px; align-items: center; }
+    .poker-board .playing-card.card-small { width: 54px; height: 78px; }
+    .poker-slot { width: 54px; height: 78px; border-radius: 9px; border: 1.5px dashed rgba(27, 31, 29, 0.18); background: rgba(255, 255, 255, 0.25); }
+    html.theme-night .poker-slot { border-color: rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.02); }
+    .poker-chip {
+      display: inline-block; width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0;
+      background: radial-gradient(circle, var(--gold-accent) 0 38%, transparent 40%), repeating-conic-gradient(var(--coral-accent) 0 30deg, #FFFFFF 30deg 60deg);
+      box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.15);
+    }
+    .poker-pot, .poker-stack {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 13px;
+      background: var(--paper-card); border: 1px solid var(--border-soft); color: var(--ink-main);
+    }
+    .poker-stack { font-size: 12px; padding: 3px 10px; }
+    .poker-street, .poker-blinds { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-muted); white-space: nowrap; }
+    .poker-result { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 16px; background: var(--paper-card); border: 1px solid var(--border-soft); font-size: 12px; color: var(--ink-main); }
+    .poker-result-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; }
+    .poker-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .poker-actions .tactile-btn { min-height: 48px; font-size: 14px; padding: 0 6px; }
+    .poker-raise { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 16px; background: var(--paper-tint); border: 1px solid var(--border-soft); }
+    .tactile-btn.is-suggested { position: relative; box-shadow: 0 0 0 3px var(--gold-accent), 0 0 18px rgba(224, 160, 48, 0.45); }
+    .tactile-btn.is-suggested::after {
+      content: "💡"; position: absolute; top: -10px; right: -6px; font-size: 14px; line-height: 1;
+      background: var(--paper-card); border-radius: 999px; padding: 1px 3px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+    .playing-card.poker-best { box-shadow: 0 0 0 2.5px var(--gold-accent), 0 8px 18px rgba(224, 160, 48, 0.35) !important; }
+    .poker-ct { font-family: 'JetBrains Mono', monospace; font-weight: 800; margin: 0 1px; color: var(--suit-black, #18221F); }
+    .poker-ct.red { color: var(--suit-red, #E05A47); }
+    .poker-reveal { background: var(--paper-card); border-radius: 6px; padding: 0 4px; }
+    .poker-seat { gap: 4px; }
+    .poker-seat .seat-count { font-size: 12.5px; }
+    .poker-seat.is-out { opacity: 0.45; }
+    .poker-bet {
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 6px;
+      background: rgba(224, 160, 48, 0.18); color: #8A5A00;
+    }
+    html.theme-night .poker-bet { background: rgba(255, 200, 97, 0.16); color: #FFC861; }
+    .poker-won { color: #0F7A5A; font-weight: 900; }
+    html.theme-night .poker-won { color: #5BE3A0; }
+    .dealer-btn {
+      position: absolute; left: -6px; bottom: -4px; width: 18px; height: 18px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900;
+      background: #FFFFFF; color: #141A18; border: 1.5px solid #141A18; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+    .poker-helper { border-radius: 18px; border: 1px solid var(--border-soft); background: var(--paper-tint); overflow: hidden; }
+    .poker-helper-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; color: var(--ink-main); text-align: left; }
+    .poker-helper-body { padding: 2px 12px 12px; display: flex; flex-direction: column; gap: 9px; color: var(--ink-main); }
+    .poker-helper-off { width: 100%; padding: 9px 12px; border-radius: 14px; border: 1px dashed var(--border-soft); font-size: 12px; font-weight: 700; color: var(--ink-muted); }
+    .poker-eq-pill { padding: 2px 8px; border-radius: 999px; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .poker-eq-pill.tone-good { background: rgba(15, 122, 90, 0.16); color: #0A5C44; }
+    .poker-eq-pill.tone-mid { background: rgba(224, 160, 48, 0.2); color: #8A5A00; }
+    .poker-eq-pill.tone-low { background: rgba(229, 87, 63, 0.16); color: #B23B26; }
+    html.theme-night .poker-eq-pill.tone-good { background: rgba(61, 214, 140, 0.16); color: #5BE3A0; }
+    html.theme-night .poker-eq-pill.tone-mid { background: rgba(255, 200, 97, 0.16); color: #FFC861; }
+    html.theme-night .poker-eq-pill.tone-low { background: rgba(255, 107, 74, 0.16); color: #FF8A6E; }
+    .poker-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 12px; }
+    .poker-k { font-size: 11px; font-weight: 800; color: var(--ink-muted); }
+    .poker-v { font-weight: 800; text-align: right; }
+    .poker-note { font-size: 10.5px; font-weight: 600; color: var(--ink-muted); line-height: 1.35; }
+    .poker-note.tone-top, .poker-note.tone-good { color: #0A5C44; }
+    .poker-note.tone-bad { color: #B23B26; }
+    html.theme-night .poker-note.tone-top, html.theme-night .poker-note.tone-good { color: #5BE3A0; }
+    html.theme-night .poker-note.tone-bad { color: #FF8A6E; }
+    .poker-bar { position: relative; display: flex; height: 10px; border-radius: 99px; background: var(--border-soft); overflow: visible; margin-top: 4px; }
+    .poker-bar i { display: block; height: 100%; }
+    .poker-bar i:first-child { border-radius: 99px 0 0 99px; }
+    .poker-bar i.tone-good { background: #0F7A5A; }
+    .poker-bar i.tone-mid { background: #E0A030; }
+    .poker-bar i.tone-low { background: #E5573F; }
+    html.theme-night .poker-bar i.tone-good { background: #3DD68C; }
+    .poker-bar i.tie { background: repeating-linear-gradient(45deg, #9AA6A0 0 3px, transparent 3px 6px); }
+    .poker-bar b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink-main); border-radius: 2px; }
+    .poker-odds { display: flex; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 12px; font-size: 11.5px; font-weight: 600; }
+    .poker-odds.ok { background: rgba(15, 122, 90, 0.12); color: #0A5C44; }
+    .poker-odds.bad { background: rgba(229, 87, 63, 0.12); color: #B23B26; }
+    html.theme-night .poker-odds.ok { background: rgba(61, 214, 140, 0.12); color: #5BE3A0; }
+    html.theme-night .poker-odds.bad { background: rgba(255, 107, 74, 0.12); color: #FF8A6E; }
+    .poker-cats { display: flex; flex-direction: column; gap: 3px; }
+    .poker-cat { display: grid; grid-template-columns: 58px 1fr 34px; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; }
+    .poker-cat span:last-child { text-align: right; }
+    .poker-cat-bar { height: 6px; border-radius: 99px; background: var(--border-soft); overflow: hidden; }
+    .poker-cat-bar i { display: block; height: 100%; border-radius: 99px; background: var(--emerald-felt); }
+    .poker-advice { display: flex; flex-direction: column; gap: 2px; padding: 9px 11px; border-radius: 14px; font-size: 11.5px; line-height: 1.4; background: var(--paper-card); border: 1px solid var(--border-soft); }
+    .poker-advice b { font-size: 12.5px; }
+    .poker-advice.act-raise b { color: #8A5A00; }
+    .poker-advice.act-fold b { color: #B23B26; }
+    .poker-advice.act-call b, .poker-advice.act-check b { color: #0A5C44; }
+    html.theme-night .poker-advice.act-raise b { color: #FFC861; }
+    html.theme-night .poker-advice.act-fold b { color: #FF8A6E; }
+    html.theme-night .poker-advice.act-call b, html.theme-night .poker-advice.act-check b { color: #5BE3A0; }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -2615,11 +2709,11 @@
     // Kopia zapasowa: statystyki, historia, ustawienia i profil w jednym pliku JSON.
     const BACKUP_KEYS = [
       'paw_deck_name', 'paw_deck_av', 'paw_deck_fr', 'paw_deck_title', 'paw_deck_muted',
-      'paw_deck_motto', 'paw_deck_back', 'paw_deck_shout', 'paw_deck_theme', 'paw_deck_wear',
+      'paw_deck_motto', 'paw_deck_back', 'paw_deck_shout', 'paw_deck_theme', 'paw_deck_wear', 'asy_wasy_poker_v1', 'asy_wasy_poker_help',
       'paw_deck_makao_rules_v2', 'asy_wasy_progress_v1', 'asy_wasy_history_v1',
       'asy_wasy_difficulty_v1', 'asy_wasy_table_v1', 'asy_wasy_audio_v1'
     ];
-    const BACKUP_JSON_KEYS = ['paw_deck_makao_rules_v2', 'asy_wasy_progress_v1', 'asy_wasy_history_v1', 'asy_wasy_audio_v1'];
+    const BACKUP_JSON_KEYS = ['paw_deck_makao_rules_v2', 'asy_wasy_progress_v1', 'asy_wasy_history_v1', 'asy_wasy_audio_v1', 'asy_wasy_poker_v1'];
 
     function exportBackup() {
       const data = {};
@@ -2660,6 +2754,12 @@
       return { ok: true };
     }
 
+    // Stan aktualnej gry przy stole.
+    function gameStateOf(r) {
+      if (!r) return null;
+      return r.gameType === 'makao' ? r.makao : r.gameType === 'saboteur' ? r.saboteur : r.gameType === 'poker' ? r.poker : r.rummy;
+    }
+
     // Ile osób zmieści się przy stole: Makao do 10 (więcej talii), pozostałe gry do 6.
     function tableCap(gameType) {
       return gameType === 'makao' ? 10 : 6;
@@ -2690,7 +2790,8 @@
       { name: 'Koci Strateg', hint: 'seria 3 wygranych', need: p => p.bestStreak >= 3 },
       { name: 'Szef Dachów', hint: 'pojedynek o myszy wygrany', need: p => p.duelWins >= 1 },
       { name: 'As w Rękawie', hint: '10 wygranych', need: p => p.won >= 10 },
-      { name: 'Krupier VIP', hint: '25 partii', need: p => p.played >= 25 }
+      { name: 'Krupier VIP', hint: '25 partii', need: p => p.played >= 25 },
+      { name: 'Rekin Pokera', hint: '3 wygrane turnieje pokera', need: p => (p.games.poker ? p.games.poker.won : 0) >= 3 }
     ];
 
     // Koszulki kart (widok gracza): 'theme' = zgodna z motywem.
@@ -2735,7 +2836,7 @@
 
     const PROGRESS_DEFAULT = {
       played: 0, won: 0, streak: 0, bestStreak: 0, mice: 0, duelMatches: 0, duelWins: 0,
-      games: { makao: { played: 0, won: 0 }, saboteur: { played: 0, won: 0 }, rummy: { played: 0, won: 0 } }
+      games: { makao: { played: 0, won: 0 }, saboteur: { played: 0, won: 0 }, rummy: { played: 0, won: 0 }, poker: { played: 0, won: 0 } }
     };
 
     function loadProgress() {
@@ -2779,6 +2880,9 @@
         if (/Kocia/.test(name)) result = role === 'cat' ? 'win' : 'loss';
         else if (/Psy/.test(name)) result = role === 'dog' ? 'win' : 'loss';
         return { game, mice: 0, countsAsGame: true, duelMatch: false, duelWin: false, result };
+      }
+      if (game === 'poker' && info.cash) {
+        return { game, mice: 0, countsAsGame: false, duelMatch: false, duelWin: false, result: null };
       }
       return {
         game, mice: 0, countsAsGame: true, duelMatch: false, duelWin: false,
@@ -2991,6 +3095,7 @@
       common: ['Tasuj lepiej! 🙃', 'To była zemsta 😈', 'Mamo, on oszukuje! 😭', 'Gramy o zmywanie 🧽', 'Chwila, myślę… 🤔', 'Rewanż albo foch 🔄'],
       makao: ['MAKAO! 🐾', 'Smacznego, 5 kart 🍽️', 'Stoisz, kolego 🛑', 'I po makale 😎', 'Ratuj mnie, damo! 👸', 'Kto tasował?! 🤨'],
       saboteur: ['To nie ja, to pies! 🐶', 'Ktoś tu szczeka… 👀', 'Mój pazur!! 🩹', 'Czuję mysz 🐭', 'Ładny tunel, szkoda by było… 🧶', 'Idę po złotą! ✨'],
+      poker: ['Va banque! 💰', 'Sprawdzam… 👀', 'Blefujesz! 🤨', 'Pas, nie dziś 🙅', 'Full w rękawie 😏', 'Kto podbija?! 📈'],
       rummy: ['Mam otwarcie! 🃏', 'Oddaj jokera 🤡', 'Zaraz zamykam 🏆', 'Kto zbiera kiery?! ♥', 'Ale mi siadło ✨', 'Jeszcze jedna karta… 🙏']
     };
 
@@ -4046,6 +4151,586 @@
         demand = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0] || null;
       }
       return { type: 'play', items, cardIds: chain.map(c => c.id), demand };
+    }
+
+    // --- POKER: TEXAS HOLD'EM (czyste funkcje: stan wejściowy -> nowy stan) ---
+    // Każdy dostaje 2 karty, na stół trafia 5 wspólnych (flop 3, turn 1, river 1). Licytacja na każdej ulicy:
+    // pas, czekam, sprawdzam, stawiam/podbijam, va banque. Przy va banque powstają pule boczne.
+    // Tryby: 'tournament' — ciemne rosną, gra do ostatniego z żetonami; 'cash' — stałe ciemne, bankrut dokupuje żetony.
+    const POKER_RANK_VALUE = { '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, J: 11, Q: 12, K: 13, A: 14 };
+    const POKER_CATEGORY_NAMES = ['Wysoka karta', 'Para', 'Dwie pary', 'Trójka', 'Strit', 'Kolor', 'Full', 'Kareta', 'Poker'];
+    const POKER_CATEGORY_SHORT = ['Wysoka', 'Para', '2 pary', 'Trójka', 'Strit', 'Kolor', 'Full', 'Kareta', 'Poker'];
+    const POKER_CATEGORY_ACC = ['wysoką kartę', 'parę', 'dwie pary', 'trójkę', 'strita', 'kolor', 'fulla', 'karetę', 'pokera'];
+    const POKER_RANK_NOM = { 2: 'dwójka', 3: 'trójka', 4: 'czwórka', 5: 'piątka', 6: 'szóstka', 7: 'siódemka', 8: 'ósemka', 9: 'dziewiątka', 10: 'dziesiątka', 11: 'walet', 12: 'dama', 13: 'król', 14: 'as' };
+    const POKER_RANK_GEN_PL = { 2: 'dwójek', 3: 'trójek', 4: 'czwórek', 5: 'piątek', 6: 'szóstek', 7: 'siódemek', 8: 'ósemek', 9: 'dziewiątek', 10: 'dziesiątek', 11: 'waletów', 12: 'dam', 13: 'króli', 14: 'asów' };
+    const POKER_RANK_NOM_PL = { 2: 'dwójki', 3: 'trójki', 4: 'czwórki', 5: 'piątki', 6: 'szóstki', 7: 'siódemki', 8: 'ósemki', 9: 'dziewiątki', 10: 'dziesiątki', 11: 'walety', 12: 'damy', 13: 'króle', 14: 'asy' };
+    const POKER_RANK_GEN = { 5: 'piątki', 6: 'szóstki', 7: 'siódemki', 8: 'ósemki', 9: 'dziewiątki', 10: 'dziesiątki', 11: 'waleta', 12: 'damy', 13: 'króla', 14: 'asa' };
+    const DEFAULT_POKER_SETTINGS = { mode: 'tournament', startChips: 1000, blindSpeed: 'normal' };
+    const POKER_BLIND_LEVELS = [[10, 20], [15, 30], [25, 50], [50, 100], [75, 150], [100, 200], [150, 300], [200, 400], [300, 600], [500, 1000], [800, 1600], [1000, 2000], [1500, 3000], [2500, 5000]];
+    const POKER_HANDS_PER_LEVEL = { slow: 10, normal: 6, fast: 3 };
+
+    // Ocena najlepszego układu z 5–7 kart. Wynik: { cat (0–8), ranks (rozstrzygające), score (większy = lepszy) }.
+    function pokerScore(cat, ranks) {
+      let score = cat;
+      for (let i = 0; i < 5; i++) score = score * 15 + (ranks[i] || 0);
+      return { cat, ranks, score };
+    }
+    function pokerStraightHigh(present) {
+      for (let h = 14; h >= 5; h--) {
+        let ok = true;
+        for (let k = 0; k < 5; k++) {
+          const v = h - k === 1 ? 14 : h - k;
+          if (!present[v]) { ok = false; break; }
+        }
+        if (ok) return h;
+      }
+      return 0;
+    }
+    function pokerEval(cards) {
+      const counts = new Array(15).fill(0);
+      const bySuit = { hearts: [], diamonds: [], spades: [], clubs: [] };
+      for (const c of cards) {
+        const v = POKER_RANK_VALUE[c.rank];
+        counts[v]++;
+        if (bySuit[c.suit]) bySuit[c.suit].push(v);
+      }
+      let flush = null;
+      for (const s in bySuit) if (bySuit[s].length >= 5) flush = bySuit[s].slice().sort((a, b) => b - a);
+      if (flush) {
+        const pres = new Array(15).fill(false);
+        flush.forEach(v => { pres[v] = true; });
+        const sf = pokerStraightHigh(pres);
+        if (sf) return pokerScore(8, [sf]);
+      }
+      const quads = [], trips = [], pairs = [], distinct = [];
+      for (let v = 14; v >= 2; v--) {
+        if (!counts[v]) continue;
+        distinct.push(v);
+        if (counts[v] === 4) quads.push(v);
+        else if (counts[v] === 3) trips.push(v);
+        else if (counts[v] === 2) pairs.push(v);
+      }
+      const kickers = (excl, k) => distinct.filter(v => !excl.includes(v)).slice(0, k);
+      if (quads.length) return pokerScore(7, [quads[0], ...kickers([quads[0]], 1)]);
+      if (trips.length && (trips.length > 1 || pairs.length)) return pokerScore(6, [trips[0], Math.max(trips[1] || 0, pairs[0] || 0)]);
+      if (flush) return pokerScore(5, flush.slice(0, 5));
+      const st = pokerStraightHigh(counts.map(n => n > 0));
+      if (st) return pokerScore(4, [st]);
+      if (trips.length) return pokerScore(3, [trips[0], ...kickers([trips[0]], 2)]);
+      if (pairs.length >= 2) return pokerScore(2, [pairs[0], pairs[1], ...kickers([pairs[0], pairs[1]], 1)]);
+      if (pairs.length) return pokerScore(1, [pairs[0], ...kickers([pairs[0]], 3)]);
+      return pokerScore(0, distinct.slice(0, 5));
+    }
+
+    function pokerHandName(ev) {
+      const [a, b] = ev.ranks;
+      switch (ev.cat) {
+        case 8: return a === 14 ? 'Poker królewski' : `Poker do ${POKER_RANK_GEN[a]}`;
+        case 7: return `Kareta ${POKER_RANK_GEN_PL[a]}`;
+        case 6: return `Full: ${POKER_RANK_NOM_PL[a]} i ${POKER_RANK_NOM_PL[b]}`;
+        case 5: return `Kolor, najwyżej ${POKER_RANK_NOM[a]}`;
+        case 4: return `Strit do ${POKER_RANK_GEN[a]}`;
+        case 3: return `Trójka: ${POKER_RANK_NOM_PL[a]}`;
+        case 2: return `Dwie pary: ${POKER_RANK_NOM_PL[a]} i ${POKER_RANK_NOM_PL[b]}`;
+        case 1: return `Para: ${POKER_RANK_NOM_PL[a]}`;
+        default: return `Wysoka karta: ${POKER_RANK_NOM[a]}`;
+      }
+    }
+
+    // Pięć kart tworzących najlepszy układ (do podświetlenia w ręce i na stole).
+    function pokerBestFive(cards) {
+      if (cards.length <= 5) return cards.slice();
+      let best = null, bestScore = -1;
+      const pick = [];
+      const rec = start => {
+        if (pick.length === 5) {
+          const five = pick.map(i => cards[i]);
+          const sc = pokerEval(five).score;
+          if (sc > bestScore) { bestScore = sc; best = five; }
+          return;
+        }
+        for (let i = start; i < cards.length; i++) { pick.push(i); rec(i + 1); pick.pop(); }
+      };
+      rec(0);
+      return best;
+    }
+
+    function pokerPotTotal(st) {
+      return Object.values(st.total || {}).reduce((s, v) => s + v, 0);
+    }
+    function pokerLive(players, st) {
+      return players.filter(p => !st.out[p.id] && !st.folded[p.id]);
+    }
+    function pokerCanAct(st, id) {
+      return !st.out[id] && !st.folded[id] && !st.allIn[id];
+    }
+
+    function initPokerState(players, settings = DEFAULT_POKER_SETTINGS) {
+      const s = { ...DEFAULT_POKER_SETTINGS, ...(settings || {}) };
+      const chips = {};
+      players.forEach(p => { chips[p.id] = s.startChips; });
+      return pokerStartHand(players, {
+        mode: s.mode === 'cash' ? 'cash' : 'tournament',
+        startChips: s.startChips,
+        blindSpeed: POKER_HANDS_PER_LEVEL[s.blindSpeed] ? s.blindSpeed : 'normal',
+        handNo: 0,
+        dealerIdx: players.length - 1,
+        chips,
+        out: {},
+        rebuys: {},
+        handsWon: {},
+        level: 0, sb: POKER_BLIND_LEVELS[0][0], bb: POKER_BLIND_LEVELS[0][1],
+        deck: [], board: [], hands: {}, bets: {}, total: {}, folded: {}, allIn: {}, acted: {}, lastActions: {},
+        currentBet: 0, minRaise: POKER_BLIND_LEVELS[0][1], street: 'preflop', currentTurnIdx: -1,
+        lastEvent: '', result: null, over: null, turnStartedAt: Date.now()
+      });
+    }
+
+    // Nowe rozdanie: przesuwamy dealera, wpłacamy ciemne, rozdajemy po 2 karty.
+    function pokerStartHand(players, prev) {
+      const n = players.length;
+      const chips = { ...prev.chips };
+      const out = { ...prev.out };
+      const rebuys = { ...prev.rebuys };
+      const rebought = [];
+      players.forEach(p => {
+        if (chips[p.id] == null) chips[p.id] = prev.startChips;
+        if (chips[p.id] <= 0) {
+          if (prev.mode === 'cash') {
+            chips[p.id] = prev.startChips;
+            rebuys[p.id] = (rebuys[p.id] || 0) + 1;
+            out[p.id] = false;
+            rebought.push(p.name);
+          } else {
+            out[p.id] = true;
+          }
+        }
+      });
+      const alive = players.filter(p => !out[p.id]);
+      if (alive.length < 2) {
+        return { ...prev, chips, out, rebuys, over: alive[0] ? alive[0].id : null, street: 'over', currentTurnIdx: -1 };
+      }
+      const handNo = (prev.handNo || 0) + 1;
+      let level = 0;
+      if (prev.mode === 'tournament') level = Math.min(POKER_BLIND_LEVELS.length - 1, Math.floor((handNo - 1) / POKER_HANDS_PER_LEVEL[prev.blindSpeed || 'normal']));
+      const [sb, bb] = POKER_BLIND_LEVELS[level];
+      const nextAlive = from => {
+        for (let k = 1; k <= n; k++) {
+          const i = (((from + k) % n) + n) % n;
+          if (!out[players[i].id]) return i;
+        }
+        return from;
+      };
+      const dealerIdx = nextAlive(prev.dealerIdx == null ? -1 : prev.dealerIdx);
+      const headsUp = alive.length === 2;
+      const sbIdx = headsUp ? dealerIdx : nextAlive(dealerIdx);
+      const bbIdx = nextAlive(sbIdx);
+      const deck = createStandardDeck({ includeJokers: false, numDecks: 1 });
+      const hands = {};
+      const folded = {};
+      players.forEach(p => { if (out[p.id]) folded[p.id] = true; });
+      for (let k = 1; k <= n; k++) {
+        const p = players[(dealerIdx + k) % n];
+        if (!out[p.id]) hands[p.id] = [deck.pop(), deck.pop()];
+      }
+      const bets = {}, total = {}, allIn = {};
+      const post = (idx, amt) => {
+        const id = players[idx].id;
+        const x = Math.min(amt, chips[id]);
+        chips[id] -= x;
+        bets[id] = (bets[id] || 0) + x;
+        total[id] = (total[id] || 0) + x;
+        if (chips[id] === 0) allIn[id] = true;
+      };
+      post(sbIdx, sb);
+      post(bbIdx, bb);
+      const levelUp = prev.mode === 'tournament' && level > (prev.level || 0);
+      let st = {
+        ...prev,
+        chips, out, rebuys,
+        handNo, level, sb, bb,
+        dealerIdx, sbIdx, bbIdx,
+        deck, board: [], hands, bets, total, folded, allIn,
+        acted: {}, lastActions: { [players[sbIdx].id]: `Mała ciemna ${bets[players[sbIdx].id]}`, [players[bbIdx].id]: `Duża ciemna ${bets[players[bbIdx].id]}` },
+        currentBet: bb, minRaise: bb, street: 'preflop',
+        result: null, over: null,
+        lastEvent: `Rozdanie ${handNo}: ciemne ${sb}/${bb}${levelUp ? ' — ciemne rosną!' : ''}${rebought.length ? ` · nowe żetony: ${rebought.join(', ')}` : ''}`
+      };
+      return pokerProgress(players, st, bbIdx);
+    }
+
+    // Kto teraz mówi? Gdy ulica jest zamknięta — kolejna karta albo sprawdzenie kart.
+    function pokerProgress(players, st, fromIdx) {
+      const n = players.length;
+      const live = pokerLive(players, st);
+      if (live.length === 1) return pokerAwardUncontested(players, st, live[0].id);
+      const actors = live.filter(p => !st.allIn[p.id]);
+      const roundDone = actors.every(p => (st.bets[p.id] || 0) >= st.currentBet && (st.acted[p.id] || actors.length <= 1));
+      if (!roundDone) {
+        for (let k = 1; k <= n; k++) {
+          const i = (fromIdx + k) % n;
+          const id = players[i].id;
+          if (pokerCanAct(st, id) && (!st.acted[id] || (st.bets[id] || 0) < st.currentBet)) {
+            return { ...st, currentTurnIdx: i, turnStartedAt: Date.now() };
+          }
+        }
+      }
+      return pokerNextStreet(players, st);
+    }
+
+    function pokerNextStreet(players, st) {
+      const order = ['preflop', 'flop', 'turn', 'river'];
+      const at = order.indexOf(st.street);
+      if (at === -1 || st.street === 'river') return pokerShowdown(players, st);
+      const deck = st.deck.slice();
+      const board = st.board.slice();
+      const next = order[at + 1];
+      if (next === 'flop') board.push(deck.pop(), deck.pop(), deck.pop());
+      else board.push(deck.pop());
+      const label = { flop: 'Flop', turn: 'Turn', river: 'River' }[next];
+      let s = {
+        ...st, deck, board, street: next,
+        bets: {}, currentBet: 0, minRaise: st.bb, acted: {}, lastActions: {},
+        lastEvent: `${label}: ${board.slice(next === 'flop' ? 0 : -1).map(c => `${c.rank}${SUIT_META[c.suit].symbol}`).join(' ')}`
+      };
+      const actors = pokerLive(players, s).filter(p => !s.allIn[p.id]);
+      if (actors.length <= 1) return pokerNextStreet(players, { ...s, runout: true });
+      // Po flopie zaczyna pierwszy aktywny gracz po dealerze.
+      const n = players.length;
+      for (let k = 1; k <= n; k++) {
+        const i = (s.dealerIdx + k) % n;
+        if (pokerCanAct(s, players[i].id)) return { ...s, currentTurnIdx: i, turnStartedAt: Date.now() };
+      }
+      return pokerShowdown(players, s);
+    }
+
+    // Pule: główna i boczne, liczone z wkładów graczy (spasowani dokładają, ale nie wygrywają).
+    function pokerPots(players, st) {
+      const contrib = players
+        .map(p => ({ id: p.id, amt: st.total[p.id] || 0, live: !st.folded[p.id] && !st.out[p.id] }))
+        .filter(x => x.amt > 0);
+      const levels = [...new Set(contrib.map(x => x.amt))].sort((a, b) => a - b);
+      const pots = [];
+      let prevLv = 0;
+      levels.forEach(lv => {
+        const amount = contrib.reduce((s, x) => s + Math.max(0, Math.min(x.amt, lv) - prevLv), 0);
+        const eligible = contrib.filter(x => x.live && x.amt >= lv).map(x => x.id);
+        prevLv = lv;
+        if (amount <= 0) return;
+        const last = pots[pots.length - 1];
+        if (eligible.length === 0) {
+          if (last) last.amount += amount;
+          else pots.push({ amount, eligible: pokerLive(players, st).map(p => p.id) });
+          return;
+        }
+        if (last && last.eligible.length === eligible.length && last.eligible.every(id => eligible.includes(id))) last.amount += amount;
+        else pots.push({ amount, eligible });
+      });
+      return pots;
+    }
+
+    function pokerFinishHand(players, st, chips, winnings, result) {
+      const handsWon = { ...(st.handsWon || {}) };
+      Object.keys(winnings).forEach(id => { if (winnings[id] > 0) handsWon[id] = (handsWon[id] || 0) + 1; });
+      let s = { ...st, chips, handsWon, bets: {}, currentBet: 0, street: 'handEnd', currentTurnIdx: -1, result };
+      return { ...s, over: pokerCheckOver(players, s) };
+    }
+
+    // Koniec turnieju: został jeden gracz z żetonami albo wszyscy ludzie odpadli (wtedy wygrywa lider).
+    function pokerCheckOver(players, st) {
+      if (st.mode !== 'tournament') return null;
+      const withChips = players.filter(p => (st.chips[p.id] || 0) > 0);
+      if (withChips.length <= 1) return withChips[0] ? withChips[0].id : null;
+      const humans = players.filter(p => !p.isBot);
+      if (humans.length > 0 && humans.every(p => (st.chips[p.id] || 0) <= 0)) {
+        return withChips.slice().sort((a, b) => st.chips[b.id] - st.chips[a.id])[0].id;
+      }
+      return null;
+    }
+
+    function pokerAwardUncontested(players, st, winnerId) {
+      const pot = pokerPotTotal(st);
+      const chips = { ...st.chips, [winnerId]: st.chips[winnerId] + pot };
+      const name = players.find(p => p.id === winnerId)?.name || 'Gracz';
+      const winnings = { [winnerId]: pot };
+      return pokerFinishHand(players, { ...st, lastEvent: `${name} zgarnia ${pot} — reszta spasowała` }, chips, winnings, {
+        kind: 'fold', winnings, pots: [{ amount: pot, winners: [winnerId], hand: null }], shown: {}, handNames: {}, best: {}
+      });
+    }
+
+    function pokerShowdown(players, st) {
+      const live = pokerLive(players, st);
+      const evals = {}, handNames = {}, best = {};
+      live.forEach(p => {
+        const cards = [...st.hands[p.id], ...st.board];
+        evals[p.id] = pokerEval(cards);
+        handNames[p.id] = pokerHandName(evals[p.id]);
+        best[p.id] = pokerBestFive(cards).map(c => c.id);
+      });
+      const pots = pokerPots(players, st);
+      const chips = { ...st.chips };
+      const winnings = {};
+      const n = players.length;
+      const seatOrder = id => (players.findIndex(p => p.id === id) - st.dealerIdx - 1 + n) % n;
+      const potResults = pots.map(pot => {
+        const top = Math.max(...pot.eligible.map(id => evals[id] ? evals[id].score : -1));
+        const winners = pot.eligible.filter(id => evals[id] && evals[id].score === top).sort((a, b) => seatOrder(a) - seatOrder(b));
+        const share = Math.floor(pot.amount / winners.length);
+        let rest = pot.amount - share * winners.length;
+        winners.forEach(id => {
+          const add = share + (rest > 0 ? 1 : 0);
+          if (rest > 0) rest--;
+          chips[id] += add;
+          winnings[id] = (winnings[id] || 0) + add;
+        });
+        return { amount: pot.amount, winners, hand: winners[0] ? handNames[winners[0]] : null };
+      });
+      const shown = {};
+      live.forEach(p => { shown[p.id] = true; });
+      const main = potResults[0];
+      const names = main ? main.winners.map(id => players.find(p => p.id === id)?.name || 'Gracz') : [];
+      const event = main
+        ? (main.winners.length > 1 ? `Remis: ${names.join(' i ')} dzielą pulę (${main.hand})` : `${names[0]} wygrywa: ${main.hand}`)
+        : 'Koniec rozdania';
+      return pokerFinishHand(players, { ...st, lastEvent: event }, chips, winnings, {
+        kind: 'showdown', winnings, pots: potResults, shown, handNames, best
+      });
+    }
+
+    // Co wolno zrobić graczowi, który ma ruch.
+    function pokerLegal(players, st, id) {
+      if (!st || !['preflop', 'flop', 'turn', 'river'].includes(st.street)) return null;
+      const idx = players.findIndex(p => p.id === id);
+      if (idx === -1 || idx !== st.currentTurnIdx || !pokerCanAct(st, id)) return null;
+      const bet = st.bets[id] || 0;
+      const stack = st.chips[id];
+      const toCall = Math.max(0, st.currentBet - bet);
+      const maxTo = bet + stack;
+      const minTo = Math.min(maxTo, st.currentBet + st.minRaise);
+      return {
+        toCall,
+        callAmt: Math.min(toCall, stack),
+        canCheck: toCall === 0,
+        canRaise: maxTo > st.currentBet,
+        minTo, maxTo, bet, stack,
+        pot: pokerPotTotal(st)
+      };
+    }
+
+    // action: { type: 'fold' | 'check' | 'call' | 'raise' | 'allin', to? } — to = łączna stawka gracza na tej ulicy.
+    function applyPokerAction(players, st, id, action) {
+      const L = pokerLegal(players, st, id);
+      if (!L || !action) return null;
+      const idx = st.currentTurnIdx;
+      const name = players[idx].name;
+      const s = {
+        ...st,
+        chips: { ...st.chips }, bets: { ...st.bets }, total: { ...st.total },
+        folded: { ...st.folded }, allIn: { ...st.allIn }, acted: { ...st.acted }, lastActions: { ...st.lastActions }
+      };
+      const put = amt => {
+        s.chips[id] -= amt;
+        s.bets[id] = (s.bets[id] || 0) + amt;
+        s.total[id] = (s.total[id] || 0) + amt;
+        if (s.chips[id] === 0) s.allIn[id] = true;
+      };
+      let type = action.type;
+      let label;
+      if (type === 'allin') type = L.maxTo > st.currentBet ? 'raise' : 'call';
+      if (type === 'call' && L.toCall === 0) type = 'check';
+      if (type === 'fold') {
+        s.folded[id] = true;
+        label = 'Pas';
+      } else if (type === 'check') {
+        if (L.toCall > 0) return null;
+        label = 'Czeka';
+      } else if (type === 'call') {
+        put(L.callAmt);
+        label = s.allIn[id] ? `Va banque ${s.bets[id]}` : `Sprawdza ${L.callAmt}`;
+      } else if (type === 'raise') {
+        if (!L.canRaise) return null;
+        let to = action.type === 'allin' ? L.maxTo : Math.round(Number(action.to) || 0);
+        if (to > L.maxTo) to = L.maxTo;
+        if (to < L.minTo) to = L.minTo;
+        if (to <= st.currentBet) return null;
+        put(to - L.bet);
+        const raiseSize = to - st.currentBet;
+        if (raiseSize >= st.minRaise) s.minRaise = raiseSize;
+        s.currentBet = to;
+        // Podbicie otwiera licytację na nowo dla pozostałych.
+        Object.keys(s.acted).forEach(k => { if (k !== id) s.acted[k] = false; });
+        label = s.allIn[id] ? `Va banque ${to}` : st.currentBet === 0 ? `Stawia ${to}` : `Podbija do ${to}`;
+      } else {
+        return null;
+      }
+      s.acted[id] = true;
+      s.lastActions[id] = label;
+      s.lastEvent = `${name}: ${label}`;
+      return pokerProgress(players, s, idx);
+    }
+
+    // Kolejne rozdanie po pokazaniu wyniku (albo koniec turnieju — wtedy zwraca stan z over).
+    function pokerNextHand(players, st) {
+      if (!st || st.street !== 'handEnd') return null;
+      if (st.over) return { ...st, street: 'over' };
+      return pokerStartHand(players, { ...st, runout: false });
+    }
+
+    // ---- Pomocnik: szanse, outy, opłacalność ----
+    function pokerUnseen(known) {
+      const seen = new Set(known.map(c => c.rank + c.suit));
+      const out = [];
+      for (const suit of SUITS) for (const rank of RANKS) if (!seen.has(rank + suit)) out.push({ rank, suit });
+      return out;
+    }
+
+    // Monte Carlo: losujemy brakujące karty stołu i ręce rywali. Zwraca szansę wygranej, remisu,
+    // udział w puli (equity) i szanse na każdy układ do końca rozdania.
+    function pokerSimulate(hole, board, nOpp, iters = 1200) {
+      const arr = pokerUnseen([...hole, ...board]);
+      const need = 5 - board.length;
+      const k = need + 2 * nOpp;
+      let win = 0, tie = 0, equity = 0;
+      const cats = new Array(9).fill(0);
+      if (nOpp < 1 || arr.length < k) return { win: 1, tie: 0, equity: 1, cats: cats.map((_, i) => (i === pokerEval([...hole, ...board]).cat ? 1 : 0)), iters: 0 };
+      for (let it = 0; it < iters; it++) {
+        for (let i = 0; i < k; i++) {
+          const j = i + Math.floor(Math.random() * (arr.length - i));
+          const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+        }
+        const full = need ? board.concat(arr.slice(0, need)) : board;
+        const me = pokerEval(hole.concat(full));
+        cats[me.cat]++;
+        let lose = false, ties = 0;
+        for (let o = 0; o < nOpp; o++) {
+          const sc = pokerEval([arr[need + 2 * o], arr[need + 2 * o + 1], ...full]).score;
+          if (sc > me.score) { lose = true; break; }
+          if (sc === me.score) ties++;
+        }
+        if (!lose) {
+          if (ties === 0) { win++; equity += 1; } else { tie++; equity += 1 / (ties + 1); }
+        }
+      }
+      return { win: win / iters, tie: tie / iters, equity: equity / iters, cats: cats.map(c => c / iters), iters };
+    }
+
+    // Outy: karty, które na następnej ulicy poprawią Twój układ (a nie tylko stół, wspólny dla wszystkich).
+    function pokerOuts(hole, board) {
+      if (board.length < 3 || board.length > 4) return null;
+      const cur = pokerEval([...hole, ...board]);
+      const rest = pokerUnseen([...hole, ...board]);
+      const byCat = {};
+      let count = 0;
+      rest.forEach(c => {
+        const nb = [...board, c];
+        const mine = pokerEval([...hole, ...nb]);
+        if (mine.cat <= cur.cat) return;
+        if (pokerEval(nb).cat >= mine.cat) return;
+        count++;
+        byCat[mine.cat] = (byCat[mine.cat] || 0) + 1;
+      });
+      const unseen = rest.length;
+      const nextP = count / unseen;
+      const riverP = board.length === 3 ? 1 - ((unseen - count) / unseen) * ((unseen - 1 - count) / (unseen - 1)) : nextP;
+      return { count, nextP, riverP, byCat, curCat: cur.cat, unseen };
+    }
+
+    // Siła ręki startowej (wzór Chena): 20 = para asów, poniżej 5 — zwykle pas.
+    function pokerChen(hole) {
+      const v = hole.map(c => POKER_RANK_VALUE[c.rank]).sort((x, y) => y - x);
+      const [a, b] = v;
+      const base = x => (x === 14 ? 10 : x === 13 ? 8 : x === 12 ? 7 : x === 11 ? 6 : x / 2);
+      let s = base(a);
+      if (a === b) s = Math.max(5, s * 2);
+      if (hole[0].suit === hole[1].suit) s += 2;
+      if (a !== b) {
+        const gap = a - b - 1;
+        s -= gap <= 0 ? 0 : gap === 1 ? 1 : gap === 2 ? 2 : gap === 3 ? 4 : 5;
+        if (gap <= 1 && a < 12) s += 1;
+      }
+      return Math.ceil(s);
+    }
+    function pokerChenLabel(score) {
+      if (score >= 12) return { tone: 'top', text: 'bardzo mocna — graj ją agresywnie' };
+      if (score >= 9) return { tone: 'good', text: 'mocna — warto wejść, także podbiciem' };
+      if (score >= 7) return { tone: 'ok', text: 'grywalna — sprawdzaj tanio, uważaj na podbicia' };
+      if (score >= 5) return { tone: 'weak', text: 'słaba — tylko gdy wejście jest tanie' };
+      return { tone: 'bad', text: 'bardzo słaba — zwykle pas' };
+    }
+
+    const pokerPct = x => `${Math.round(x * 100)}%`;
+
+    // Sugerowany ruch: porównanie szansy wygranej z ceną sprawdzenia (pot odds).
+    function pokerAdvice({ equity, toCall, pot, nOpp, canRaise, minTo, maxTo, currentBet, bb }) {
+      const potOdds = toCall > 0 ? toCall / (pot + toCall) : 0;
+      const fair = 1 / (nOpp + 1);
+      const sizeTo = Math.max(minTo, Math.min(maxTo, currentBet + Math.max(bb, Math.round((pot + toCall) * 0.66 / 5) * 5)));
+      if (toCall === 0) {
+        if (canRaise && equity >= Math.min(0.75, fair * 1.6)) {
+          return { action: 'raise', to: sizeTo, potOdds, fair, reason: `Masz ${pokerPct(equity)} szans, a przeciętnie przy tym stole wypada ${pokerPct(fair)} — postaw ok. ${sizeTo}, żeby rywale płacili za oglądanie kart.` };
+        }
+        return { action: 'check', potOdds, fair, reason: `Czekanie nic nie kosztuje. ${pokerPct(equity)} szans to za mało, żeby samemu stawiać.` };
+      }
+      if (canRaise && equity >= Math.max(potOdds + 0.2, Math.min(0.75, fair * 1.8))) {
+        return { action: 'raise', to: sizeTo, potOdds, fair, reason: `Masz ${pokerPct(equity)} szans przy wymaganych ${pokerPct(potOdds)} — jesteś faworytem, podbij do ok. ${sizeTo}.` };
+      }
+      if (equity >= potOdds) {
+        return { action: 'call', potOdds, fair, reason: `Sprawdzenie kosztuje ${toCall}, więc potrzebujesz ${pokerPct(potOdds)} szans — masz ${pokerPct(equity)}. Na dłuższą metę to się opłaca.` };
+      }
+      return { action: 'fold', potOdds, fair, reason: `Sprawdzenie (${toCall}) wymaga ${pokerPct(potOdds)} szans, a masz tylko ${pokerPct(equity)}. Pas oszczędza żetony.` };
+    }
+
+    // Pełna analiza dla gracza: używa tylko jego kart i stołu (bez podglądania rywali).
+    function pokerAnalysis(players, st, id, iters = 1500) {
+      const hole = st.hands && st.hands[id];
+      if (!hole || hole.length < 2 || st.folded[id] || st.out[id]) return null;
+      const nOpp = Math.max(1, pokerLive(players, st).filter(p => p.id !== id).length);
+      const sim = pokerSimulate(hole, st.board, nOpp, iters);
+      const cur = pokerEval([...hole, ...st.board]);
+      const bet = st.bets[id] || 0;
+      const toCall = Math.max(0, Math.min(st.currentBet - bet, st.chips[id]));
+      const pot = pokerPotTotal(st);
+      const maxTo = bet + (st.chips[id] || 0);
+      const minTo = Math.min(maxTo, st.currentBet + st.minRaise);
+      const advice = pokerAdvice({ equity: sim.equity, toCall, pot, nOpp, canRaise: maxTo > st.currentBet, minTo, maxTo, currentBet: st.currentBet, bb: st.bb });
+      const chen = pokerChen(hole);
+      return {
+        nOpp, sim, cur, handName: st.board.length ? pokerHandName(cur) : (hole[0].rank === hole[1].rank ? `Para: ${POKER_RANK_NOM_PL[POKER_RANK_VALUE[hole[0].rank]]}` : `${hole[0].rank}${SUIT_META[hole[0].suit].symbol} ${hole[1].rank}${SUIT_META[hole[1].suit].symbol}${hole[0].suit === hole[1].suit ? ' w kolorze' : ''}`),
+        best: st.board.length >= 3 ? pokerBestFive([...hole, ...st.board]).map(c => c.id) : [],
+        outs: pokerOuts(hole, st.board),
+        toCall, pot, potOdds: advice.potOdds, advice,
+        chen, chenLabel: pokerChenLabel(chen)
+      };
+    }
+
+    // Bot: ta sama symulacja, mniej losowań, szum zależny od poziomu i czasem blef.
+    const POKER_BOT_STYLE = {
+      easy: { iters: 150, noise: 0.16, bluff: 0.03, loose: 0.12 },
+      normal: { iters: 300, noise: 0.07, bluff: 0.07, loose: 0.04 },
+      hard: { iters: 600, noise: 0.03, bluff: 0.11, loose: 0 }
+    };
+    function choosePokerBotAction(players, st, botId, level = 'normal') {
+      const L = pokerLegal(players, st, botId);
+      if (!L) return null;
+      const style = POKER_BOT_STYLE[level] || POKER_BOT_STYLE.normal;
+      const hole = st.hands[botId];
+      const nOpp = Math.max(1, pokerLive(players, st).filter(p => p.id !== botId).length);
+      let eq = pokerSimulate(hole, st.board, nOpp, style.iters).equity;
+      eq = Math.max(0, Math.min(1, eq + (Math.random() - 0.5) * 2 * style.noise));
+      const pot = L.pot;
+      const potOdds = L.toCall > 0 ? L.toCall / (pot + L.toCall) : 0;
+      const fair = 1 / (nOpp + 1);
+      const r = Math.random();
+      const roundTo = x => Math.max(L.minTo, Math.min(L.maxTo, Math.round(x / 5) * 5));
+      if (L.canRaise) {
+        if (eq > Math.min(0.85, fair * 2.4) && (eq > 0.8 || L.stack <= pot)) return { type: 'allin' };
+        if (eq > Math.min(0.72, fair * 1.9)) return { type: 'raise', to: roundTo(st.currentBet + (pot + L.toCall) * (0.5 + r * 0.4)) };
+        if (L.toCall === 0 && r < style.bluff) return { type: 'raise', to: roundTo(st.currentBet + pot * 0.5) };
+      }
+      if (L.toCall === 0) return { type: 'check' };
+      if (eq + style.loose >= potOdds) return { type: 'call' };
+      if (L.toCall <= st.bb && r < 0.25) return { type: 'call' };
+      return { type: 'fold' };
     }
 
     // --- KOCIA EKIPA VS PSY (SABOTEUR) LOGIC & DETAILED INSPECT INFO ---
@@ -5753,8 +6438,272 @@
     const GAME_STYLE = {
       makao: { a: '#C2412D', b: '#E5573F', glow: '#FFB59F', bg: 'linear-gradient(160deg, #FFE7E1 0%, #FFD2C4 100%)', nbg: 'radial-gradient(130% 90% at 90% 100%, rgba(255,107,74,0.34) 0%, transparent 58%), linear-gradient(160deg, #24201F 0%, #17181B 100%)' },
       saboteur: { a: '#8A5A00', b: '#E0A030', glow: '#FFD68A', bg: 'linear-gradient(160deg, #FFF3D9 0%, #FCE0A6 100%)', nbg: 'radial-gradient(130% 90% at 90% 100%, rgba(255,200,97,0.28) 0%, transparent 58%), linear-gradient(160deg, #23211B 0%, #17181B 100%)' },
+      poker: { a: '#5B3FD6', b: '#7C5CFF', glow: '#C4B5FD', bg: 'linear-gradient(160deg, #EEE9FF 0%, #D9CFFF 100%)', nbg: 'radial-gradient(130% 90% at 90% 100%, rgba(124,92,255,0.32) 0%, transparent 58%), linear-gradient(160deg, #1F1D2A 0%, #17181B 100%)' },
       rummy: { a: '#0A5C44', b: '#0F7A5A', glow: '#8BEBC0', bg: 'linear-gradient(160deg, #E2F4EB 0%, #BCE3D0 100%)', nbg: 'radial-gradient(130% 90% at 90% 100%, rgba(61,214,140,0.24) 0%, transparent 58%), linear-gradient(160deg, #1B2220 0%, #17181B 100%)' }
     };
+
+    // ======================= POKER: widok stołu, licytacja i pomocnik =======================
+    const POKER_STREET_LABEL = { preflop: 'Przed flopem', flop: 'Flop', turn: 'Turn', river: 'River', handEnd: 'Koniec rozdania', over: 'Koniec' };
+
+    function PokerCardText({ card }) {
+      const red = card.suit === 'hearts' || card.suit === 'diamonds';
+      return <span className={`poker-ct ${red ? 'red' : ''}`}>{card.rank}{SUIT_META[card.suit].symbol}</span>;
+    }
+
+    function PokerHelperPanel({ an, isMyTurn, open, onToggle, street }) {
+      if (!an) return null;
+      const eq = an.sim.equity;
+      const tone = eq >= Math.min(0.75, an.advice.fair * 1.6) ? 'good' : eq >= an.advice.fair * 0.8 ? 'mid' : 'low';
+      const outsByCat = an.outs ? Object.entries(an.outs.byCat).sort((a, b) => b[0] - a[0]) : [];
+      const catRows = an.sim.cats
+        .map((p, cat) => ({ cat, p }))
+        .filter(x => x.p >= 0.01 && x.cat >= 1)
+        .sort((a, b) => a.cat - b.cat);
+      const actionWord = { fold: 'Pas', check: 'Czekaj', call: 'Sprawdź', raise: an.toCall > 0 ? 'Podbij' : 'Postaw' }[an.advice.action];
+      return (
+        <section className={`poker-helper ${open ? 'open' : ''}`} aria-label="Pomocnik pokerowy">
+          <button type="button" className="poker-helper-head" onClick={onToggle} aria-expanded={open}>
+            <span className="flex items-center gap-2 min-w-0">
+              <span aria-hidden="true">🧠</span>
+              <span className="font-extrabold text-xs">Pomocnik</span>
+              <span className={`poker-eq-pill tone-${tone}`}>{pokerPct(eq)} szans</span>
+              {isMyTurn && <span className="text-[11px] font-bold truncate opacity-80">💡 {actionWord}</span>}
+            </span>
+            <span className="text-[11px] font-extrabold opacity-70">{open ? 'zwiń ▲' : 'pokaż ▼'}</span>
+          </button>
+          {open && (
+            <div className="poker-helper-body">
+              <div className="poker-row">
+                <span className="poker-k">{street === 'preflop' ? 'Ręka startowa' : 'Twój układ'}</span>
+                <span className="poker-v">{an.handName}</span>
+              </div>
+              {street === 'preflop' && (
+                <p className={`poker-note tone-${an.chenLabel.tone}`}>
+                  Siła ręki {an.chen}/20 — {an.chenLabel.text}.
+                </p>
+              )}
+              <div>
+                <div className="flex justify-between text-[11px] font-bold">
+                  <span>Szansa wygranej (przeciw {an.nOpp} {an.nOpp === 1 ? 'rywalowi' : 'rywalom'})</span>
+                  <span className="font-mono-code">{pokerPct(an.sim.win)}{an.sim.tie >= 0.005 ? ` + remis ${pokerPct(an.sim.tie)}` : ''}</span>
+                </div>
+                <div className="poker-bar" aria-hidden="true">
+                  <i className={`tone-${tone}`} style={{ width: `${Math.round(an.sim.win * 100)}%` }} />
+                  <i className="tie" style={{ width: `${Math.round(an.sim.tie * 100)}%` }} />
+                  <b style={{ left: `${Math.round(an.advice.fair * 100)}%` }} title="średnia na gracza" />
+                </div>
+                <p className="poker-note">Kreska = średnio {pokerPct(an.advice.fair)} na gracza przy tym stole. Wynik z {an.sim.iters} symulowanych rozdań.</p>
+              </div>
+              {an.toCall > 0 && (
+                <div className={`poker-odds ${eq >= an.potOdds ? 'ok' : 'bad'}`}>
+                  <span>Do sprawdzenia <b>{an.toCall}</b>, w puli <b>{an.pot}</b> → potrzebujesz <b>{pokerPct(an.potOdds)}</b> szans</span>
+                  <span className="font-black">{eq >= an.potOdds ? '✔ opłaca się' : '✖ za drogo'}</span>
+                </div>
+              )}
+              {an.outs && an.outs.count > 0 && (
+                <div className="poker-row poker-outs">
+                  <span className="poker-k">Outy</span>
+                  <span className="poker-v">
+                    {outsByCat.map(([cat, n]) => `${n} na ${POKER_CATEGORY_ACC[cat]}`).join(', ')}
+                    <span className="block text-[11px] font-semibold opacity-80">
+                      {pokerPct(an.outs.nextP)} na następnej karcie{an.outs.riverP !== an.outs.nextP ? ` · ${pokerPct(an.outs.riverP)} do river` : ''}
+                    </span>
+                  </span>
+                </div>
+              )}
+              {street !== 'river' && catRows.length > 0 && (
+                <div>
+                  <span className="poker-k block mb-1">Na koniec rozdania będziesz mieć</span>
+                  <div className="poker-cats">
+                    {catRows.map(x => (
+                      <div key={x.cat} className="poker-cat">
+                        <span>{POKER_CATEGORY_SHORT[x.cat]}</span>
+                        <span className="poker-cat-bar"><i style={{ width: `${Math.max(3, Math.round(x.p * 100))}%` }} /></span>
+                        <span className="font-mono-code">{pokerPct(x.p)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <div className={`poker-advice act-${an.advice.action}`}>
+                <b>💡 {isMyTurn ? `Sugestia: ${actionWord}${an.advice.action === 'raise' && an.advice.to ? ` do ${an.advice.to}` : ''}` : 'Gdy przyjdzie Twój ruch'}</b>
+                <span>{an.advice.reason}</span>
+              </div>
+            </div>
+          )}
+        </section>
+      );
+    }
+
+    function PokerGameView({ room, me, canAdvance, helpOn, setHelpOn, onAction, onNext, onEndCash }) {
+      const ps = room.poker;
+      const players = room.players;
+      const myHole = (ps.hands && ps.hands[me]) || [];
+      const turnPlayer = players[ps.currentTurnIdx];
+      const isMyTurn = Boolean(turnPlayer && turnPlayer.id === me && room.status === 'playing');
+      const L = isMyTurn ? pokerLegal(players, ps, me) : null;
+      const pot = pokerPotTotal(ps);
+      const handEnd = ps.street === 'handEnd';
+      const res = ps.result;
+      const iAmOut = Boolean(ps.out && ps.out[me]);
+      const iFolded = Boolean(ps.folded && ps.folded[me]) && !iAmOut;
+      const liveCount = players.filter(p => !ps.out[p.id] && !ps.folded[p.id]).length;
+      const [raiseOpen, setRaiseOpen] = useState(false);
+      const [raiseTo, setRaiseTo] = useState(0);
+      const [countdown, setCountdown] = useState(0);
+
+      const anKey = `${ps.handNo}|${ps.street}|${ps.board.length}|${ps.currentBet}|${pot}|${liveCount}|${me}|${myHole.map(c => c.id).join(',')}`;
+      const an = useMemo(() => {
+        if (!myHole.length || iAmOut || iFolded || handEnd || ps.street === 'over') return null;
+        try { return pokerAnalysis(players, ps, me, 2500); } catch (e) { return null; }
+      }, [anKey]);
+
+      useEffect(() => { setRaiseOpen(false); }, [ps.handNo, ps.street, ps.currentTurnIdx]);
+      useEffect(() => {
+        if (L) setRaiseTo(an && an.advice.action === 'raise' && an.advice.to ? an.advice.to : L.minTo);
+      }, [anKey, isMyTurn]);
+      useEffect(() => {
+        if (!handEnd) return;
+        setCountdown(ps.over ? 4 : 6);
+        const iv = setInterval(() => setCountdown(c => Math.max(0, c - 1)), 1000);
+        return () => clearInterval(iv);
+      }, [handEnd, ps.handNo]);
+
+      const highlight = new Set(handEnd && res && res.best && res.best[me] ? res.best[me] : an ? an.best : []);
+      const suggested = isMyTurn && helpOn && an ? an.advice.action : null;
+      const presets = [];
+      if (L && L.canRaise) {
+        const clamp = x => Math.max(L.minTo, Math.min(L.maxTo, Math.round(x / 5) * 5));
+        const add = (label, to) => { const v = clamp(to); if (!presets.some(p => p.to === v)) presets.push({ label, to: v }); };
+        add('Min', L.minTo);
+        add('½ puli', ps.currentBet + (pot + L.toCall) * 0.5);
+        add('Pula', ps.currentBet + pot + L.toCall);
+        add('Va banque', L.maxTo);
+      }
+      const raiseWord = ps.currentBet === 0 ? 'Postaw' : 'Podbij do';
+      const myStack = ps.chips[me] ?? 0;
+      const myWin = res && res.winnings ? res.winnings[me] || 0 : 0;
+
+      const hint = iAmOut ? 'Odpadłeś — oglądasz turniej'
+        : handEnd ? (myWin > 0 ? `Wygrywasz ${myWin} żetonów!` : 'Koniec rozdania')
+        : iFolded ? 'Spasowałeś — czekasz na kolejne rozdanie'
+        : isMyTurn ? (L.toCall > 0 ? `Twój ruch — do sprawdzenia ${L.callAmt}` : 'Twój ruch — możesz czekać')
+        : `Ruch: ${turnPlayer ? turnPlayer.name : '…'}`;
+
+      return (
+        <div className="flex-1 flex flex-col justify-between gap-2.5">
+          <div className="emerald-table poker-table p-3 flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="px-2.5 py-1 rounded-full bg-black/25 font-bold text-[#F7F5F0] truncate" aria-live="polite">{ps.lastEvent}</span>
+              <span className="poker-blinds">{ps.mode === 'cash' ? 'Gra ciągła' : `Poziom ${ps.level + 1}`} · {ps.sb}/{ps.bb}</span>
+            </div>
+
+            <div className="poker-board" aria-label="Karty na stole">
+              {Array.from({ length: 5 }).map((_, i) => {
+                const c = ps.board[i];
+                return c
+                  ? <PlayingCardView key={c.id} card={c} small className={`inspect-modal-anim ${highlight.has(c.id) ? 'poker-best' : ''}`} />
+                  : <span key={`e${i}`} className="poker-slot" aria-hidden="true" />;
+              })}
+            </div>
+
+            <div className="flex items-center justify-center gap-2">
+              <span className="poker-pot">
+                <span className="poker-chip" aria-hidden="true" />
+                {handEnd ? 'Pula rozdana' : `Pula: ${pot}`}
+              </span>
+              <span className="poker-street">{POKER_STREET_LABEL[ps.street] || ''}</span>
+            </div>
+
+            {handEnd && res && (
+              <div className="poker-result">
+                {res.pots.map((pt, i) => (
+                  <div key={i} className="poker-result-row">
+                    <span className="opacity-75">{res.pots.length > 1 ? (i === 0 ? 'Pula główna' : `Pula boczna ${i}`) : 'Pula'} {pt.amount}</span>
+                    <span className="font-extrabold">
+                      → {pt.winners.map(id => (id === me ? 'Ty' : players.find(p => p.id === id)?.name)).join(' i ')}
+                      {pt.hand ? ` · ${pt.hand}` : ''}
+                    </span>
+                  </div>
+                ))}
+                {canAdvance && (
+                  <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                    <button onClick={onNext} className="tactile-btn btn-coral px-5 text-sm">
+                      {ps.over ? 'Koniec turnieju ▶' : 'Następne rozdanie ▶'} <span className="opacity-70 font-mono-code">{countdown}s</span>
+                    </button>
+                    {ps.mode === 'cash' && (
+                      <button onClick={onEndCash} className="tactile-btn btn-paper px-4 text-sm">Zakończ i podsumuj</button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="bento-card px-2.5 pt-2.5 pb-2.5 space-y-2.5">
+            <div className="flex items-center justify-between gap-2 px-1">
+              <span className={`text-xs font-extrabold truncate ${isMyTurn ? 'text-[#0B463C]' : 'text-[#586560]'}`}>{isMyTurn ? '● ' : ''}{hint}</span>
+              <span className="poker-stack"><span className="poker-chip" aria-hidden="true" />{myStack}</span>
+            </div>
+
+            <div className="flex items-end justify-center gap-3 pt-1">
+              {myHole.length ? myHole.map(c => (
+                <PlayingCardView key={c.id} card={c} dimmed={iFolded} className={highlight.has(c.id) ? 'poker-best' : ''} />
+              )) : <span className="text-xs font-bold text-[#586560] py-6">{iAmOut ? 'Brak żetonów' : 'Czekasz na rozdanie'}</span>}
+            </div>
+            {myHole.length > 0 && (an || (res && res.handNames && res.handNames[me])) && (
+              <p className="text-center text-xs font-extrabold text-[#141A18]">{handEnd && res.handNames[me] ? res.handNames[me] : an ? an.handName : ''}</p>
+            )}
+
+            {isMyTurn && L && (
+              <div className="space-y-2">
+                <div className="poker-actions">
+                  <button onClick={() => onAction({ type: 'fold' })} className={`tactile-btn btn-paper ${suggested === 'fold' ? 'is-suggested' : ''}`}>Pas</button>
+                  {L.canCheck
+                    ? <button onClick={() => onAction({ type: 'check' })} className={`tactile-btn btn-paper ${suggested === 'check' ? 'is-suggested' : ''}`}>Czekam</button>
+                    : <button onClick={() => onAction({ type: 'call' })} className={`tactile-btn btn-emerald ${suggested === 'call' ? 'is-suggested' : ''}`}>{L.callAmt >= myStack ? `Va banque ${L.callAmt}` : `Sprawdzam ${L.callAmt}`}</button>}
+                  {L.canRaise && (
+                    <button onClick={() => setRaiseOpen(o => !o)} className={`tactile-btn btn-gold ${suggested === 'raise' ? 'is-suggested' : ''}`} aria-expanded={raiseOpen}>
+                      {ps.currentBet === 0 ? 'Postaw…' : 'Podbij…'}
+                    </button>
+                  )}
+                </div>
+                {raiseOpen && L.canRaise && (
+                  <div className="poker-raise">
+                    <div className="flex flex-wrap gap-1.5">
+                      {presets.map(p => (
+                        <button key={p.label} onClick={() => setRaiseTo(p.to)} className={`shout-chip ${raiseTo === p.to ? 'on' : ''}`}>{p.label} · {p.to}</button>
+                      ))}
+                    </div>
+                    {L.maxTo > L.minTo && (
+                      <input
+                        type="range"
+                        min={L.minTo}
+                        max={L.maxTo}
+                        step={Math.max(1, Math.round(ps.bb / 2))}
+                        value={Math.max(L.minTo, Math.min(L.maxTo, raiseTo))}
+                        onChange={e => setRaiseTo(Number(e.target.value))}
+                        aria-label="Wysokość zakładu"
+                        className="w-full accent-[#0B463C]"
+                      />
+                    )}
+                    <button onClick={() => onAction(raiseTo >= L.maxTo ? { type: 'allin' } : { type: 'raise', to: raiseTo })} className="tactile-btn btn-coral w-full text-sm">
+                      {raiseTo >= L.maxTo ? `Va banque ${L.maxTo}` : `${raiseWord} ${Math.max(L.minTo, raiseTo)}`}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {an && (
+              helpOn
+                ? <PokerHelperPanel an={an} isMyTurn={isMyTurn} open={true} onToggle={() => setHelpOn(false)} street={ps.street} />
+                : <button type="button" onClick={() => setHelpOn(true)} className="poker-helper-off">🧠 Pokaż pomocnika — szanse, outy i sugestia ruchu</button>
+            )}
+          </div>
+        </div>
+      );
+    }
 
     function App() {
       const [fbReady, setFbReady] = useState(false);
@@ -5841,6 +6790,16 @@
 
       // UI Modals & Drawers
       const [profileOpen, setProfileOpen] = useState(false);
+      const [pokerSettings, setPokerSettings] = useState(() => {
+        try { return { ...DEFAULT_POKER_SETTINGS, ...(JSON.parse(localStorage.getItem('asy_wasy_poker_v1') || '{}') || {}) }; } catch (e) { return { ...DEFAULT_POKER_SETTINGS }; }
+      });
+      const [pokerHelp, setPokerHelp] = useState(() => { try { return localStorage.getItem('asy_wasy_poker_help') !== '0'; } catch (e) { return true; } });
+      useEffect(() => {
+        try {
+          localStorage.setItem('asy_wasy_poker_v1', JSON.stringify(pokerSettings));
+          localStorage.setItem('asy_wasy_poker_help', pokerHelp ? '1' : '0');
+        } catch (e) {}
+      }, [pokerSettings, pokerHelp]);
       const [profileTab, setProfileTab] = useState('profil');
       const [motto, setMotto] = useState(() => { try { return localStorage.getItem('paw_deck_motto') || ''; } catch (e) { return ''; } });
       const [cardBack, setCardBack] = useState(() => { try { const v = localStorage.getItem('paw_deck_back'); return CARD_BACKS[v] ? v : 'theme'; } catch (e) { return 'theme'; } });
@@ -6333,7 +7292,7 @@
       const activePlayerId = useMemo(() => {
         if (!room) return playerId;
         if (!room.isPassAndPlay) return playerId;
-        const gState = room.gameType === 'makao' ? room.makao : room.gameType === 'saboteur' ? room.saboteur : room.rummy;
+        const gState = gameStateOf(room);
         const currentTurnPlayer = room.players[gState?.currentTurnIdx || 0];
         return currentTurnPlayer && !currentTurnPlayer.isBot ? currentTurnPlayer.id : playerId;
       }, [room, playerId]);
@@ -6345,7 +7304,8 @@
         SoundFX.play();
         const me = buildHumanPlayer();
         const bot = buildBotPlayer(1);
-        const players = [me, bot];
+        // Poker we dwoje bywa nudny — przy szybkiej grze siadają trzy boty.
+        const players = gameType === 'poker' ? [me, bot, buildBotPlayer(2), buildBotPlayer(3)] : [me, bot];
         const mRules = { ...makaoRules };
         const sSettings = { ...DEFAULT_SAB_SETTINGS };
 
@@ -6364,6 +7324,8 @@
           makao: gameType === 'makao' ? initMakaoState(players, mRules) : null,
           saboteur: gameType === 'saboteur' ? initSaboteurState(players, sSettings, 1) : null,
           rummy: gameType === 'rummy' ? initRummyState(players) : null,
+          pokerSettings: { ...pokerSettings },
+          poker: gameType === 'poker' ? initPokerState(players, pokerSettings) : null,
           winnerInfo: null
         };
 
@@ -6376,6 +7338,10 @@
       };
 
       const startPassAndPlayGame = (gameType = selectedGame) => {
+        if (gameType === 'poker') {
+          showToast('Poker gramy z botami albo online — na jednym telefonie rywale widzieliby Twoje karty', 'info');
+          return;
+        }
         SoundFX.play();
         const p1 = buildHumanPlayer();
         const p2 = {
@@ -6406,6 +7372,8 @@
           makao: gameType === 'makao' ? initMakaoState(players, mRules) : null,
           saboteur: gameType === 'saboteur' ? initSaboteurState(players, sSettings, 1) : null,
           rummy: gameType === 'rummy' ? initRummyState(players) : null,
+          pokerSettings: { ...pokerSettings },
+          poker: gameType === 'poker' ? initPokerState(players, pokerSettings) : null,
           winnerInfo: null
         };
 
@@ -6440,6 +7408,8 @@
           makao: null,
           saboteur: null,
           rummy: null,
+          pokerSettings: { ...pokerSettings },
+          poker: null,
           winnerInfo: null
         };
 
@@ -6538,7 +7508,8 @@
           winnerInfo: null,
           makao: prev.gameType === 'makao' ? initMakaoState(players, prev.makaoRules) : null,
           saboteur: prev.gameType === 'saboteur' ? initSaboteurState(players, prev.sabSettings, prev.round || 1) : null,
-          rummy: prev.gameType === 'rummy' ? initRummyState(players) : null
+          rummy: prev.gameType === 'rummy' ? initRummyState(players) : null,
+          poker: prev.gameType === 'poker' ? initPokerState(players, prev.pokerSettings || DEFAULT_POKER_SETTINGS) : null
         }));
         setScreen('game');
       };
@@ -6588,7 +7559,8 @@
             winnerInfo: null,
             makao: prev.gameType === 'makao' ? initMakaoState(players, prev.makaoRules) : null,
             saboteur: prev.gameType === 'saboteur' ? initSaboteurState(players, prev.sabSettings, nextRound) : null,
-            rummy: prev.gameType === 'rummy' ? initRummyState(players) : null
+            rummy: prev.gameType === 'rummy' ? initRummyState(players) : null,
+            poker: prev.gameType === 'poker' ? initPokerState(players, prev.pokerSettings || DEFAULT_POKER_SETTINGS) : null
           };
         });
       };
@@ -7125,6 +8097,86 @@
       };
 
       // =======================================================================
+      // 9b. POKER (TEXAS HOLD'EM) ACTIONS
+      // =======================================================================
+      const executePokerAction = (actorId, action) => {
+        const curr = roomRef.current;
+        if (!curr || curr.status !== 'playing' || !curr.poker) return;
+        const next = applyPokerAction(curr.players, curr.poker, actorId, action);
+        if (!next) {
+          if (actorId === activePlayerId) { SoundFX.error(); showToast('Ten ruch nie jest teraz możliwy', 'error'); }
+          return;
+        }
+        commitRoomState(prev => ({ ...prev, poker: next }));
+        if (actorId === activePlayerId) {
+          if (action.type === 'fold') SoundFX.draw();
+          else SoundFX.play();
+        }
+      };
+
+      // Po pokazaniu wyniku: kolejne rozdanie albo koniec turnieju (online robi to gospodarz).
+      const pokerAdvanceHand = () => {
+        const curr = roomRef.current;
+        if (!curr || curr.status !== 'playing' || !curr.poker || curr.poker.street !== 'handEnd') return;
+        if (curr.isOnline && curr.hostId !== playerId) return;
+        const next = pokerNextHand(curr.players, curr.poker);
+        if (!next) return;
+        if (next.street === 'over') {
+          const winner = curr.players.find(p => p.id === next.over);
+          const humans = curr.players.filter(p => !p.isBot);
+          const humansOut = humans.length > 0 && humans.every(p => (next.chips[p.id] || 0) <= 0) && !humans.some(p => p.id === next.over);
+          commitRoomState(prev => ({
+            ...prev,
+            poker: next,
+            status: 'finished',
+            winnerInfo: {
+              winnerId: next.over,
+              winnerIds: next.over ? [next.over] : [],
+              winnerName: winner ? winner.name : 'Zwycięzca',
+              reason: humansOut
+                ? `Odpadasz z turnieju po ${next.handNo} rozdaniach — prowadzi ${winner ? winner.name : 'bot'}`
+                : `Zebrał wszystkie żetony po ${next.handNo} rozdaniach`
+            }
+          }));
+          if (next.over === playerId) SoundFX.win();
+          return;
+        }
+        commitRoomState(prev => ({ ...prev, poker: next }));
+        SoundFX.draw();
+      };
+      const pokerAdvanceRef = useRef(null);
+      pokerAdvanceRef.current = pokerAdvanceHand;
+
+      // Gra ciągła kończy się na życzenie: podsumowanie bez wpisu do statystyk turniejów.
+      const pokerEndCash = () => {
+        const curr = roomRef.current;
+        if (!curr || !curr.poker || curr.poker.mode !== 'cash') return;
+        if (curr.isOnline && curr.hostId !== playerId) return;
+        const ps = curr.poker;
+        const net = id => (ps.chips[id] || 0) - ps.startChips * (1 + ((ps.rebuys || {})[id] || 0));
+        const leader = curr.players.slice().sort((a, b) => net(b.id) - net(a.id))[0];
+        const mine = net(playerId);
+        commitRoomState(prev => ({
+          ...prev,
+          status: 'finished',
+          winnerInfo: {
+            winnerId: leader.id,
+            winnerIds: [leader.id],
+            winnerName: leader.name,
+            cash: true,
+            reason: `Koniec gry po ${ps.handNo} rozdaniach. Twój bilans: ${mine >= 0 ? '+' : ''}${mine} żetonów`
+          }
+        }));
+      };
+
+      useEffect(() => {
+        if (screen !== 'game' || room?.gameType !== 'poker' || room?.status !== 'playing' || room?.poker?.street !== 'handEnd') return;
+        if (room.isOnline && room.hostId !== playerId) return;
+        const t = setTimeout(() => pokerAdvanceRef.current && pokerAdvanceRef.current(), room.poker.over ? 4000 : 6000);
+        return () => clearTimeout(t);
+      }, [screen, room?.version, room?.status, room?.poker?.street, room?.poker?.handNo]);
+
+      // =======================================================================
       // 10. RELIABLE AI BOT ENGINE + WATCHDOG & CHAT
       // =======================================================================
       const botStepImpl = () => {
@@ -7132,7 +8184,7 @@
         if (!curr || curr.status !== 'playing') return;
         if (curr.isOnline && curr.hostId !== playerId) return;
 
-        const gState = curr.gameType === 'makao' ? curr.makao : curr.gameType === 'saboteur' ? curr.saboteur : curr.rummy;
+        const gState = gameStateOf(curr);
         if (!gState) return;
         const turnPlayer = curr.players[gState.currentTurnIdx];
         if (!turnPlayer || !turnPlayer.isBot) return;
@@ -7153,6 +8205,12 @@
           }
           if (move.type === 'play') executeMakaoPlayCard(turnPlayer.id, move.items, move.demand);
           else executeMakaoDrawOrPass(turnPlayer.id);
+          return;
+        }
+
+        if (curr.gameType === 'poker') {
+          const mv = choosePokerBotAction(curr.players, gState, turnPlayer.id, botLevel);
+          if (mv) executePokerAction(turnPlayer.id, mv);
           return;
         }
 
@@ -7194,7 +8252,7 @@
 
       useEffect(() => {
         if (screen !== 'game' || room?.status !== 'playing') return;
-        const gState = room.gameType === 'makao' ? room.makao : room.gameType === 'saboteur' ? room.saboteur : room.rummy;
+        const gState = gameStateOf(room);
         const turnPlayer = room.players[gState?.currentTurnIdx || 0];
         if (!turnPlayer?.isBot) return;
 
@@ -7398,6 +8456,25 @@
           artSvg: (
             <svg viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="gRm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A7F3D0"/><stop offset="1" stop-color="#1E9A74"/></linearGradient></defs><rect x="8" y="30" width="24" height="36" rx="7" fill="#6EE7B7" opacity="0.7"/><rect x="26" y="22" width="24" height="36" rx="7" fill="#34C79A"/><rect x="44" y="14" width="26" height="40" rx="7" fill="url(#gRm)"/><circle cx="57" cy="34" r="3" fill="#0C1C18"/><circle cx="57" cy="45" r="3" fill="#0C1C18"/><circle cx="51" cy="40" r="3" fill="#0C1C18"/><path d="M66 60l10 10M76 60L66 70" stroke="#6EE7B7" stroke-width="2.6" stroke-linecap="round" opacity="0.8"/></svg>
           )
+        },
+        {
+          id: 'poker',
+          letter: 'P',
+          suit: '♠',
+          inkColor: '#5B3FD6',
+          title: "Poker Texas Hold'em",
+          badge: '2–6 graczy • żetony i szanse %',
+          icon: '💰',
+          accent: '#5B3FD6',
+          cardBg: 'linear-gradient(155deg, #F6F3FF 0%, #E9E2FF 100%)',
+          borderColor: '#C9BCFF',
+          shadowColor: '#B3A3F5',
+          pillBg: '#EDE9FE',
+          pillText: '#5B21B6',
+          desc: 'Dwie karty w ręce, pięć na stole, blef i va banque. Pomocnik liczy szanse wygranej, outy i podpowiada, czy sprawdzić.',
+          artSvg: (
+            <svg viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="gPk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C4B5FD"/><stop offset="1" stop-color="#6D4AFF"/></linearGradient></defs><rect x="16" y="14" width="36" height="52" rx="8" fill="#FFFFFF" stroke="#D8CCFF" stroke-width="2" transform="rotate(-12 34 40)"/><rect x="34" y="12" width="36" height="52" rx="8" fill="url(#gPk)" transform="rotate(8 52 38)"/><path d="M52 26c-4 6-10 8-10 13a5 5 0 0 0 8 3l-2 6h8l-2-6a5 5 0 0 0 8-3c0-5-6-7-10-13z" fill="#FFFFFF" transform="rotate(8 52 38)"/><circle cx="30" cy="74" r="12" fill="#FF6B4A"/><circle cx="30" cy="74" r="8" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-dasharray="3 3"/><circle cx="52" cy="80" r="10" fill="#FFC861"/><circle cx="52" cy="80" r="6.5" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="3 3"/></svg>
+          )
         }
       ];
 
@@ -7526,7 +8603,7 @@
                   <span className="play-arrow" aria-hidden="true">→</span>
                 </button>
                 <div className="play-alt">
-                  <button onClick={() => dealThen(() => startPassAndPlayGame(selectedGame))}>
+                  <button onClick={() => (selectedGame === 'poker' ? startPassAndPlayGame('poker') : dealThen(() => startPassAndPlayGame(selectedGame)))}>
                     <span className="play-alt-icon" aria-hidden="true">🛋️</span>
                     <span>
                       Jeden telefon
@@ -7700,6 +8777,17 @@
                   </div>
                 )}
 
+                {room.gameType === 'poker' && (() => {
+                  const ps = { ...DEFAULT_POKER_SETTINGS, ...(room.pokerSettings || {}) };
+                  return (
+                    <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
+                      <span className="px-2.5 py-1 rounded-full bg-[#F3E8FF] text-[#6B21A8]">{ps.mode === 'cash' ? 'Gra ciągła (dokupienie żetonów)' : 'Turniej do ostatniego'}</span>
+                      <span className="px-2.5 py-1 rounded-full bg-[#F7F5F0] border border-[#E5E2DC]">{ps.startChips} żetonów na start</span>
+                      {ps.mode !== 'cash' && <span className="px-2.5 py-1 rounded-full bg-[#F7F5F0] border border-[#E5E2DC]">Ciemne rosną co {POKER_HANDS_PER_LEVEL[ps.blindSpeed] || 6} rozdań</span>}
+                    </div>
+                  );
+                })()}
+
                 {room.gameType === 'rummy' && (
                   <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
                     <span className="px-2.5 py-1 rounded-full bg-[#F7F5F0] border border-[#E5E2DC]">2 talie (104 karty + 4 Jokery)</span>
@@ -7734,7 +8822,7 @@
                     {gamesCatalog.find(g => g.id === room.gameType)?.title}
                   </div>
                   <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#586560] truncate">
-                    Runda {room.round || 1} • {room.isOnline ? `Stół ${room.code}` : room.isPassAndPlay ? 'Jeden telefon' : 'Gra z botem'}
+                    {room.gameType === 'poker' && room.poker ? `Rozdanie ${room.poker.handNo || 1}` : `Runda ${room.round || 1}`} • {room.isOnline ? `Stół ${room.code}` : room.isPassAndPlay ? 'Jeden telefon' : 'Gra z botem'}
                   </div>
                 </div>
 
@@ -7758,7 +8846,7 @@
               {/* Miejsca przy stole: rywale w siatce (bez przewijania), z kółkiem, nickiem i liczbą kart */}
               <div className={`seats seats-${Math.min(room.players.length, 10)}`}>
                 {room.players.map((p, idx) => {
-                  const gState = room.gameType === 'makao' ? room.makao : room.gameType === 'saboteur' ? room.saboteur : room.rummy;
+                  const gState = gameStateOf(room);
                   const isTurn = gState?.currentTurnIdx === idx && room.status === 'playing';
                   const cardsCount = gState?.hands?.[p.id]?.length ?? 0;
                   const bubble = floatingBubbles[p.id];
@@ -7797,6 +8885,9 @@
                           <span className="seat-badge">{isBrokenClaw ? '🩹' : '🤖'}</span>
                         )}
                         {isTurn && <span className="seat-pulse" aria-hidden="true" />}
+                        {room.gameType === 'poker' && room.poker && room.poker.dealerIdx === idx && room.status === 'playing' && (
+                          <span className="dealer-btn" title="Dealer">D</span>
+                        )}
                       </div>
                       <div className="seat-name">
                         {room.gameType === 'makao' && room.makaoRules?.teams && room.players.length === 4 && (
@@ -7804,6 +8895,29 @@
                         )}
                         {isMe ? 'Ty' : p.name}
                       </div>
+                      {room.gameType === 'poker' && room.poker ? (() => {
+                        const ps = room.poker;
+                        const stack = ps.chips[p.id] ?? 0;
+                        const bet = (ps.bets || {})[p.id] || 0;
+                        const won = ps.street === 'handEnd' && ps.result ? (ps.result.winnings[p.id] || 0) : 0;
+                        const reveal = !isMe && ps.result && ps.result.shown && ps.result.shown[p.id] ? ps.hands[p.id] : null;
+                        const status = ps.out[p.id] ? 'odpadł' : won ? `+${won}` : ps.folded[p.id] ? 'pas' : ps.allIn[p.id] ? 'va banque' : isTurn ? 'myśli…' : ((ps.lastActions || {})[p.id] || '');
+                        return (
+                          <>
+                            <div className={`seat-cards poker-seat ${ps.out[p.id] ? 'is-out' : ''}`} aria-label={`${stack} żetonów`}>
+                              <span className="poker-chip" aria-hidden="true" />
+                              <span key={stack} className="seat-count">{stack}</span>
+                              {bet > 0 && ps.street !== 'handEnd' && <span className="poker-bet">{bet}</span>}
+                            </div>
+                            {reveal ? (
+                              <div className="seat-status poker-reveal">{reveal.map(c => <PokerCardText key={c.id} card={c} />)}</div>
+                            ) : (
+                              <div className={`seat-status ${won ? 'poker-won' : ''}`}>{status}</div>
+                            )}
+                          </>
+                        );
+                      })() : (
+                      <>
                       <div className={`seat-cards tone-${tone}`} aria-label={`${cardsCount} ${plCards(cardsCount)} w ręce`}>
                         <span className="seat-stack" aria-hidden="true">
                           {Array.from({ length: Math.min(cardsCount, 3) }).map((_, i) => (
@@ -7819,10 +8933,28 @@
                         if (room.gameType === 'makao' && room.makaoRules?.pointsMode) return <div className="seat-status">{p.penalty || 0} pkt karnych</div>;
                         return null;
                       })()}
+                      </>
+                      )}
                     </div>
                   );
                 })}
               </div>
+
+              {/* ===============================================================
+                  GAME VIEW P: POKER (TEXAS HOLD'EM)
+              ================================================================ */}
+              {room.gameType === 'poker' && room.poker && (
+                <PokerGameView
+                  room={room}
+                  me={activePlayerId}
+                  canAdvance={!room.isOnline || room.hostId === playerId}
+                  helpOn={pokerHelp}
+                  setHelpOn={setPokerHelp}
+                  onAction={action => executePokerAction(activePlayerId, action)}
+                  onNext={() => pokerAdvanceRef.current && pokerAdvanceRef.current()}
+                  onEndCash={pokerEndCash}
+                />
+              )}
 
               {/* ===============================================================
                   GAME VIEW A: KLASYCZNE MAKAO
@@ -8609,7 +9741,7 @@
                   {!room.isPassAndPlay && roundResult(room, playerId).result === 'win' ? '🏆' : room.isPassAndPlay || roundResult(room, playerId).result === null ? '🏁' : roundResult(room, playerId).result === 'draw' ? '🤝' : '🥈'}
                 </div>
                 <div>
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-[#D99B26]">{room.winnerInfo.matchOver ? 'Koniec meczu!' : 'Koniec rundy!'}</span>
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-[#D99B26]">{room.gameType === 'poker' ? (room.winnerInfo.cash ? 'Koniec gry!' : 'Koniec turnieju!') : room.winnerInfo.matchOver ? 'Koniec meczu!' : 'Koniec rundy!'}</span>
                   <h2 className="text-2xl font-black text-[#18221F] mt-1">{!room.isPassAndPlay && roundResult(room, playerId).result === 'win' ? 'Wygrywasz!' : room.winnerInfo.winnerName}</h2>
                   {!room.isPassAndPlay && roundResult(room, playerId).result === 'win' && winShout && (
                     <p className="win-shout">„{winShout}”</p>
@@ -8629,7 +9761,7 @@
                         <PlayerAvatar avatarId={p.avatarId} frameId={p.frameId} size={24} />
                         <span>{p.name}</span>
                       </span>
-                      <span className="font-black text-[#0F3D36]">{room.gameType === 'makao' && room.makaoRules?.pointsMode ? `${p.penalty || 0} karnych` : `${p.score || 0} pkt`}</span>
+                      <span className="font-black text-[#0F3D36]">{room.gameType === 'poker' && room.poker ? `${room.poker.chips[p.id] ?? 0} żetonów` : room.gameType === 'makao' && room.makaoRules?.pointsMode ? `${p.penalty || 0} karnych` : `${p.score || 0} pkt`}</span>
                     </div>
                   ))}
                 </div>
@@ -8860,8 +9992,8 @@
                     ))}
                   </div>
                   <div className="mt-2.5 space-y-1.5">
-                    {[['makao', '🃏 Makao'], ['saboteur', '🐱 Kocia Ekipa'], ['rummy', '♠️ Remik']].map(([id, label]) => {
-                      const g = progress.games[id];
+                    {[['makao', '🃏 Makao'], ['saboteur', '🐱 Kocia Ekipa'], ['rummy', '♠️ Remik'], ['poker', '💰 Poker (turnieje)']].map(([id, label]) => {
+                      const g = progress.games[id] || { played: 0, won: 0 };
                       const pct = g.played ? Math.round(100 * g.won / g.played) : 0;
                       return (
                         <div key={id} className="text-[11px] font-bold text-[#18221F]">
@@ -8887,7 +10019,7 @@
                       {history.slice(0, 12).map(h => {
                         const label = h.result === 'win' ? 'Wygrana' : h.result === 'loss' ? 'Przegrana' : h.result === 'draw' ? 'Remis' : 'Runda';
                         const tone = h.result === 'win' ? 'bg-[#DCFCE7] text-[#065F46]' : h.result === 'loss' ? 'bg-[#FEE2E2] text-[#991B1B]' : 'bg-[#EFECE3] text-[#586560]';
-                        const gameName = { makao: 'Makao', saboteur: 'Kocia Ekipa', rummy: 'Remik' }[h.game] || h.game;
+                        const gameName = { makao: 'Makao', saboteur: 'Kocia Ekipa', rummy: 'Remik', poker: 'Poker' }[h.game] || h.game;
                         return (
                           <li key={h.id} className="p-2.5 rounded-2xl bg-[#F7F5F0] border border-[#E5E2DC]">
                             <div className="flex items-center justify-between gap-2">
@@ -9339,6 +10471,89 @@
                       </div>
                     </>
                   )}
+
+                  {game === 'poker' && (() => {
+                    const ps = { ...DEFAULT_POKER_SETTINGS, ...(room?.pokerSettings || pokerSettings) };
+                    const setPk = (key, value) => {
+                      if (!canEdit) return;
+                      if (room) commitRoomState(prev => ({ ...prev, pokerSettings: { ...DEFAULT_POKER_SETTINGS, ...(prev.pokerSettings || {}), [key]: value } }));
+                      setPokerSettings(prev => ({ ...prev, [key]: value }));
+                      SoundFX.draw();
+                    };
+                    const opt = (on, label, onClick, key) => (
+                      <button key={key || label} type="button" disabled={!canEdit} onClick={onClick}
+                        className={`py-2 px-2 rounded-xl text-xs font-extrabold border ${on ? 'bg-[#0F3D36] text-white border-[#0F3D36]' : 'bg-white border-[#E5E2DC] text-[#18221F]'} ${canEdit ? '' : 'opacity-60'}`}>{label}</button>
+                    );
+                    const ranking = [
+                      ['Poker królewski', 'A♥ K♥ Q♥ J♥ 10♥', 'strit w jednym kolorze od asa'],
+                      ['Poker', '9♠ 8♠ 7♠ 6♠ 5♠', 'strit w jednym kolorze'],
+                      ['Kareta', 'Q♣ Q♦ Q♥ Q♠ 4♦', 'cztery takie same figury'],
+                      ['Full', 'K♣ K♦ K♥ 7♠ 7♣', 'trójka i para'],
+                      ['Kolor', 'A♦ J♦ 9♦ 6♦ 3♦', 'pięć kart w jednym kolorze'],
+                      ['Strit', '10♣ 9♦ 8♥ 7♠ 6♣', 'pięć kolejnych figur (A–5 też)'],
+                      ['Trójka', '8♣ 8♦ 8♥ K♠ 2♦', 'trzy takie same figury'],
+                      ['Dwie pary', 'J♣ J♦ 4♥ 4♠ A♦', ''],
+                      ['Para', '10♣ 10♦ A♥ 7♠ 3♦', ''],
+                      ['Wysoka karta', 'A♣ J♦ 8♥ 5♠ 2♦', 'nic z powyższych']
+                    ];
+                    return (
+                      <>
+                        <ul className="p-3.5 rounded-2xl bg-[#F6F3EC] border border-[#E2DDD2] space-y-1.5 text-xs text-[#141A18] font-semibold list-disc pl-7">
+                          <li>Dostajesz <strong>2 karty</strong>, na stół trafia <strong>5 wspólnych</strong>: flop (3), turn (1), river (1). Liczy się najlepszy układ z 5 kart z tych 7.</li>
+                          <li>Dwaj gracze za dealerem (<strong>D</strong>) wpłacają małą i dużą ciemną. Potem w każdej rundzie licytacji: <strong>pas</strong>, <strong>czekam</strong> (gdy nikt nie postawił), <strong>sprawdzam</strong>, <strong>postaw / podbij</strong> albo <strong>va banque</strong>.</li>
+                          <li>Podbicie musi być co najmniej tak duże jak poprzednie. Kto zagra va banque za mniej, walczy tylko o tę część puli, którą pokrył (pula boczna).</li>
+                          <li>Wygrywa najlepszy układ przy sprawdzeniu kart albo ostatni gracz, który nie spasował. Remis dzieli pulę.</li>
+                          <li><strong>Pomocnik</strong> liczy Twoją szansę wygranej (symulacja tysięcy rozdań), outy i opłacalność sprawdzenia: jeśli szansa jest większa niż cena sprawdzenia w stosunku do puli — sprawdzanie się opłaca.</li>
+                        </ul>
+                        <div className="space-y-1">
+                          <span className="section-label">Układy — od najmocniejszego</span>
+                          <div className="rounded-2xl border border-[#E2DDD2] divide-y divide-[#E2DDD2] bg-white">
+                            {ranking.map(([name, cards, note], i) => (
+                              <div key={name} className="flex items-center gap-2 px-3 py-1.5 text-xs">
+                                <span className="w-5 text-[#586560] font-mono-code font-bold">{i + 1}.</span>
+                                <span className="flex-1 font-extrabold text-[#141A18]">{name}{note && <span className="block text-[10px] font-semibold text-[#586560]">{note}</span>}</span>
+                                <span className="font-mono-code font-bold text-[11px] whitespace-nowrap">
+                                  {cards.split(' ').map((c, j) => <span key={j} className="ml-1" style={{ color: /[♥♦]/.test(c) ? suitInk('hearts') : suitInk('spades') }}>{c}</span>)}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <span className="section-label">Ustawienia stołu</span>
+                          {!canEdit && <p className="text-[11px] font-bold text-[#586560]">{room?.status === 'playing' ? 'Zmiany zadziałają od następnej gry (Rewanż).' : 'Ustawienia wybiera gospodarz stołu.'}</p>}
+                          <div className="grid grid-cols-2 gap-1.5">
+                            {opt(ps.mode === 'tournament', '🏆 Turniej do ostatniego', () => setPk('mode', 'tournament'))}
+                            {opt(ps.mode === 'cash', '♾️ Gra ciągła', () => setPk('mode', 'cash'))}
+                          </div>
+                          <p className="text-[11px] font-semibold text-[#586560] leading-snug">
+                            {ps.mode === 'cash'
+                              ? 'Stałe ciemne, a kto straci żetony, dostaje nowe. Grasz, ile chcesz — po rozdaniu możesz zakończyć i zobaczyć bilans.'
+                              : 'Ciemne rosną co kilka rozdań, kto straci żetony — odpada. Wygrywa ten, kto zbierze wszystko (wynik trafia do statystyk).'}
+                          </p>
+                          <span className="text-[11px] font-extrabold text-[#66736E] block">Żetony na start</span>
+                          <div className="grid grid-cols-4 gap-1.5">
+                            {[500, 1000, 2000, 5000].map(v => opt(ps.startChips === v, String(v), () => setPk('startChips', v), `c${v}`))}
+                          </div>
+                          {ps.mode !== 'cash' && (
+                            <>
+                              <span className="text-[11px] font-extrabold text-[#66736E] block">Tempo ciemnych</span>
+                              <div className="grid grid-cols-3 gap-1.5">
+                                {[['slow', 'Wolno (co 10)'], ['normal', 'Normalnie (co 6)'], ['fast', 'Szybko (co 3)']].map(([id, label]) => opt(ps.blindSpeed === id, label, () => setPk('blindSpeed', id), id))}
+                              </div>
+                            </>
+                          )}
+                          <div className="flex items-center justify-between p-3 rounded-2xl bg-[#F7F5F0] border border-[#E5E2DC]">
+                            <span>
+                              <span className="block text-xs font-extrabold text-[#18221F]">Pomocnik z szansami</span>
+                              <span className="block text-[10px] font-semibold text-[#586560]">Tylko u Ciebie — rywale go nie widzą</span>
+                            </span>
+                            <button role="switch" aria-checked={pokerHelp} onClick={() => setPokerHelp(v => !v)} className={`switch ${pokerHelp ? 'on' : ''}`} aria-label="Pomocnik z szansami" />
+                          </div>
+                        </div>
+                      </>
+                    );
+                  })()}
 
                   {game === 'rummy' && (
                     <ul className="p-3.5 rounded-2xl bg-[#F6F3EC] border border-[#E2DDD2] space-y-1.5 text-xs text-[#141A18] font-semibold list-disc pl-7">

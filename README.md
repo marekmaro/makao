@@ -1,7 +1,7 @@
 # Asy & Wąsy — gry karciane (PWA)
 
-Makao, Kocia Ekipa vs Psy i Remik w jednej aplikacji. Trzy sposoby gry: z botem, we dwoje na jednym
-telefonie albo online ze znajomymi (z czatem przy stole).
+Makao, Kocia Ekipa vs Psy, Remik i Poker Texas Hold'em w jednej aplikacji. Trzy sposoby gry: z botem, we dwoje na jednym
+telefonie albo online ze znajomymi (z czatem przy stole). Poker gra się z botami albo online.
 
 ## Co jest w repozytorium
 
@@ -13,6 +13,8 @@ telefonie albo online ze znajomymi (z czatem przy stole).
 | `icons/` | Ikony aplikacji |
 | `tests/engine-test.js` | Testy zasad Makao (`node tests/engine-test.js`) |
 | `tests/bots-test.js` | Symulacje botów w Kociej Ekipie i Remiku (`node tests/bots-test.js`) |
+| `tests/poker-test.js` | Testy Pokera: układy, pule boczne, licytacja, szanse, 400 turniejów botów (`node tests/poker-test.js`) |
+| `tests/browser/` | Testy w przeglądarce (Playwright): wszystkie gry do końca, funkcje Makao, profil, gra online z atrapą Firebase, Poker. Uruchom: `cd tests/browser && npm install && bash run-all.sh` |
 
 ## Instalacja na telefonie
 
@@ -41,7 +43,7 @@ wszystkie pliki z tego repozytorium.
 
 ### Aktualizacja gry
 
-Po każdej zmianie plików podbij numer w `sw.js` (`const VERSION = 'paw-deck-v6.4.1'`). Telefony pobiorą
+Po każdej zmianie plików podbij numer w `sw.js` (`const VERSION = 'paw-deck-v6.5.0'`). Telefony pobiorą
 nową wersję przy następnym otwarciu aplikacji z internetem.
 
 ## Gra online i czat (Firebase)
@@ -221,6 +223,22 @@ Aktywny wariant lub odmianę wyłącza się drugim dotknięciem — jej ustawien
 - **💡 Podpowiedź:** w Twojej turze przycisk zaznacza w ręce najlepszy zestaw kart — najdłuższy ciąg, jaki da się teraz zagrać,
   z jokerami ustawionymi na najlepszą wartość. Wystarczy potwierdzić „Zagraj”, zmienić wybór albo anulować.
   Gdy nic nie pasuje, podpowiedź mówi, czy dobrać, spasować czy przyjąć karę.
+
+## Poker Texas Hold'em
+
+- **Rozgrywka:** każdy dostaje 2 karty, na stół trafia 5 wspólnych (flop 3, turn 1, river 1); liczy się najlepszy
+  układ z 5 kart. Licytacja: pas, czekam, sprawdzam, postaw / podbij (gotowe kwoty: min, ½ puli, pula, va banque albo suwak).
+  Podbicie musi być co najmniej tak duże jak poprzednie. Przy va banque powstają pule boczne, remis dzieli pulę.
+- **Tryby** (w „Zasady” przy Pokerze): **Turniej do ostatniego** — 500–5000 żetonów na start, ciemne rosną co 10, 6
+  albo 3 rozdania, kto straci żetony, odpada; wynik trafia do statystyk (tytuł „Rekin Pokera” za 3 wygrane).
+  **Gra ciągła** — stałe ciemne 10/20, bankrut dostaje nowe żetony, a po rozdaniu można zakończyć i zobaczyć bilans.
+- **Pomocnik** (przełącznik, widzi go tylko gracz): szansa wygranej z kilku tysięcy symulowanych rozdań (przeciw
+  liczbie rywali w grze), siła ręki startowej, opłacalność sprawdzenia (potrzebna szansa = do sprawdzenia ÷ (pula +
+  do sprawdzenia)), outy z rozbiciem na układy i szansą na następnej karcie / do river, szanse na każdy układ na koniec
+  rozdania oraz sugerowany ruch z wyjaśnieniem — podpowiadany przycisk ma 💡. Pomocnik liczy tylko z Twoich kart i stołu.
+- **Boty** grają tą samą symulacją (Łatwy / Normalny / Trudny różnią się dokładnością, luźnością i blefem).
+- **Online:** gospodarz zakłada stół z Pokerem, goście dołączają kodem, można dosadzić boty. Kolejne rozdanie startuje
+  samo po kilku sekundach (albo przyciskiem gospodarza). Na jednym telefonie Pokera nie ma — rywale widzieliby karty.
 
 ## Znane ograniczenia
 

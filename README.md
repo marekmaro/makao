@@ -12,9 +12,10 @@ telefonie albo online ze znajomymi (z czatem przy stole). Poker gra się z botam
 | `sw.js` | Service worker — dzięki niemu gra się instaluje i działa bez internetu |
 | `icons/` | Ikony aplikacji |
 | `tests/engine-test.js` | Testy zasad Makao (`node tests/engine-test.js`) |
-| `tests/bots-test.js` | Symulacje botów w Kociej Ekipie i Remiku (`node tests/bots-test.js`) |
+| `tests/bots-test.js` | Symulacje botów w Kociej Ekipie (`node tests/bots-test.js`) |
+| `tests/rummy-test.js` | Testy Remika: układy, punkty, dokładanie, podmiana jokera, cofanie, tysiące partii botów (`node tests/rummy-test.js`) |
 | `tests/poker-test.js` | Testy Pokera: układy, pule boczne, licytacja, szanse, jakość podpowiedzi, turnieje botów (`node tests/poker-test.js`) |
-| `tests/browser/` | Testy w przeglądarce (Playwright, równolegle): wszystkie gry do końca, funkcje Makao, profil, gra online z atrapą Firebase, Poker, układ na ekranie telefonu. Uruchom: `cd tests/browser && npm install && bash run-all.sh` |
+| `tests/browser/` | Testy w przeglądarce (Playwright, równolegle): wszystkie gry do końca, funkcje Makao, profil, gra online z atrapą Firebase, Poker, Remik, układ na ekranie telefonu. Uruchom: `cd tests/browser && npm install && bash run-all.sh` |
 
 ## Instalacja na telefonie
 
@@ -43,7 +44,7 @@ wszystkie pliki z tego repozytorium.
 
 ### Aktualizacja gry
 
-Po każdej zmianie plików podbij numer w `sw.js` (`const VERSION = 'paw-deck-v6.6.0'`). Telefony pobiorą
+Po każdej zmianie plików podbij numer w `sw.js` (`const VERSION = 'paw-deck-v6.7.0'`). Telefony pobiorą
 nową wersję przy następnym otwarciu aplikacji z internetem.
 
 ## Gra online i czat (Firebase)
@@ -247,14 +248,32 @@ Aktywny wariant lub odmianę wyłącza się drugim dotknięciem — jej ustawien
   gracz czeka albo pasuje automatycznie, także gdy zamknął aplikację. Kolejne rozdanie startuje samo po kilku sekundach.
   Na jednym telefonie Pokera nie ma — rywale widzieliby karty.
 
+## Remik Klubowy
+
+- **Tura:** dobierasz kartę z talii albo wierzchnią ze stosu, wykładasz, ile chcesz, i odrzucasz jedną kartę.
+  Karty wziętej ze stosu nie można odrzucić w tej samej turze (chyba że to ostatnia karta w ręce).
+- **Układy:** grupa (3–4 takie same figury w różnych kolorach) i sekwens (co najmniej 3 kolejne karty w kolorze).
+  As stoi przed dwójką albo po królu, nigdy w środku. Joker zastępuje brakującą kartę; musi ich być mniej niż zwykłych kart.
+- **Otwarcie:** pierwsze wyłożenie musi mieć 30 punktów, licząc razem wszystkie układy wyłożone naraz.
+- **Po otwarciu** dokładasz karty do każdego układu na stole, także cudzego: zaznacz kartę i dotknij zielonego układu.
+- **Podmiana jokera:** kładziesz kartę, którą joker zastępuje, i zabierasz jokera. Musi wrócić na stół w tej samej turze.
+- **Cofnij** przywraca rękę i stół sprzed wyłożeń w tej turze (do chwili odrzucenia karty).
+- **Punkty:** 2–10 według oczek, walet, dama i król po 10, as 11 (w sekwensie A-2-3 tylko 1), joker w układzie tyle, co karta,
+  którą zastępuje, a w ręce na koniec 25. Otwarcie i wyjście w tej samej turze samymi własnymi układami
+  („Remik z ręki”) podwaja punkty rywali.
+- **Koniec:** wygrywa, kto pierwszy pozbędzie się kart. Gdy talia skończy się drugi raz, wygrywa najmniej punktów w ręce.
+- **Ustawienia** (w „Zasady” przy Remiku): gotowe zestawy **Szybki** (10 kart, otwarcie 30, domyślny) i **Klasyczny 51** (13 kart,
+  otwarcie 51 z sekwensem bez jokera) albo własne: próg otwarcia, czysty sekwens, liczba kart, jedna runda lub mecz do 100 / 200
+  punktów karnych, czas na ruch online (domyślnie 60 s).
+- **Pomoc:** sortowanie „Układy” stawia gotowe układy na początku ręki (zielona kreska), licznik pokazuje, ile punktów brakuje
+  do otwarcia, a 💡 zaznacza najlepszy ruch i mówi dlaczego. Podpowiedź widzi tylko Twoją rękę i odkryte karty.
+  Pomiar na tysiącach partii z 3 botami (25% to przypadek): kto zawsze słucha podpowiedzi, wygrywa ok. 39% z łatwymi
+  i 28% z normalnymi botami, a z trudnymi po równo, bo grają tą samą logiką. W Remiku dużo zależy od kart.
+
 ## Znane ograniczenia
 
-- Remik jest uproszczony: pierwsze wyłożenie to jeden układ za min. 30 pkt, nie ma dokładania kart do
-  wyłożonych układów ani podmiany jokerów. Gdy talia skończy się drugi raz, rundę wygrywa gracz
-  z najmniejszą liczbą punktów w ręce.
 - Kocia Ekipa, wariant „Kot kontra Chytry Pies” (do wyboru zamiast Pojedynku) sprzyja psu: bot-kot wygrywa
   ok. 1 na 3 partie z botem-psem.
-
 - Gra online ufa graczom: cały stan stołu (także karty rywali) jest w jednym dokumencie Firestore.
   Do gry ze znajomymi to wystarcza; do gry z obcymi potrzebny byłby serwer rozstrzygający ruchy.
 - Dwa ruchy wysłane w tej samej chwili z dwóch telefonów — wygrywa późniejszy zapis.

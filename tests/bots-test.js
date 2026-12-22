@@ -1,4 +1,4 @@
-// Symulacje bot-kontra-bot dla Kociej Ekipy i Remika: każda partia musi się skończyć,
+// Symulacje bot-kontra-bot dla Kociej Ekipy (Remik ma osobny plik rummy-test.js): każda partia musi się skończyć,
 // boty nie mogą wykonywać nielegalnych ruchów, a karty nie mogą znikać ani się mnożyć.
 const fs = require('fs');
 const assert = require('assert');
@@ -6,7 +6,7 @@ const html = fs.readFileSync(require('path').join(__dirname, '..', 'index.html')
 const a = html.indexOf("    const SUITS = ['hearts'");
 const b = html.indexOf('    // 4. UI COMPONENTS');
 const names = ['createStandardDeck', 'initSaboteurState', 'applySabPath', 'applySabAction', 'applySabDiscard', 'applySabHeal', 'sabStartKey', 'sabTouchedGoals', 'chooseSabBotMove', 'checkSaboteurGoalReached', 'getReachableCells', 'canPlaceSabTile',
-  'initRummyState', 'applyRummyDraw', 'applyRummyMeld', 'applyRummyDiscard', 'chooseRummyBotMove', 'validateRummyMeld', 'findBestRummyMeld', 'rummyHandPoints', 'GOAL_COL', 'GOAL_ROWS', 'DEFAULT_SAB_SETTINGS'];
+  'GOAL_COL', 'GOAL_ROWS', 'DEFAULT_SAB_SETTINGS'];
 const E = new Function('localStorage', html.slice(a, b) + `\nreturn { ${names.join(', ')} };`)({ getItem: () => null, setItem() {} });
 const P = n => Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'P' + i, isBot: true, score: 0 }));
 const N = Number(process.env.GAMES || 1500);
@@ -99,42 +99,4 @@ t('saboteur duel: own start, claiming goals, 3-round match, heal by discarding t
   res = E.applySabHeal(room, 'p0', ['x1', 'x2']); assert(res.room, res.error); assert.strictEqual(res.room.saboteur.brokenClaws.p0, false); assert.strictEqual(res.room.saboteur.hands.p0.length, 2, '3 cards - 2 discarded + 1 drawn');
 });
 
-t('rummy: melds are validated', () => {
-  const c = (rank, suit) => ({ id: rank + suit + Math.random(), rank, suit });
-  assert.strictEqual(E.validateRummyMeld([c('7', 'hearts'), c('7', 'spades'), c('7', 'clubs')]).type, 'group');
-  assert.strictEqual(E.validateRummyMeld([c('7', 'hearts'), c('7', 'hearts'), c('7', 'clubs')]), null);
-  assert.strictEqual(E.validateRummyMeld([c('Q', 'hearts'), c('K', 'hearts'), c('A', 'hearts')]).type, 'run');
-  assert.strictEqual(E.validateRummyMeld([c('K', 'hearts'), c('A', 'hearts'), c('2', 'hearts')]), null);
-  assert.strictEqual(E.validateRummyMeld([c('5', 'hearts'), c('JOKER', 'joker'), c('7', 'hearts')]).points, 37);
-  assert.strictEqual(E.validateRummyMeld([c('5', 'hearts'), c('6', 'spades'), c('7', 'hearts')]), null);
-});
-
-t(`rummy: ${N} bot games per table size finish with legal moves`, () => {
-  for (const np of [2, 3, 4]) {
-    const st = { out: 0, stock: 0, turns: 0, max: 0, opened: 0, seats: {}, melds: 0, fromDiscard: 0 };
-    for (let g = 0; g < N; g++) {
-      const pl = P(np);
-      let room = { status: 'playing', players: pl, gameType: 'rummy', rummy: E.initRummyState(pl) };
-      let steps = 0;
-      while (room.status === 'playing') {
-        assert(++steps < 3000, 'rummy game stalled');
-        const rs = room.rummy; const cur = pl[rs.currentTurnIdx];
-        const mv = E.chooseRummyBotMove(room, cur.id);
-        const res = mv.type === 'draw' ? E.applyRummyDraw(room, cur.id, mv.fromDiscard) : mv.type === 'meld' ? E.applyRummyMeld(room, cur.id, mv.cardIds) : E.applyRummyDiscard(room, cur.id, mv.cardId);
-        assert(res.room, `bot made an illegal move: ${JSON.stringify(mv)} -> ${res.error}`);
-        if (mv.type === 'meld') st.melds++; if (mv.type === 'draw' && mv.fromDiscard) st.fromDiscard++;
-        if (mv.type === 'discard') assert(rs.hands[cur.id].length === 1 || rs.hands[cur.id].find(c => c.id === mv.cardId).rank !== 'JOKER' || rs.hands[cur.id].every(c => c.rank === 'JOKER'), 'bot threw away a joker');
-        room = res.room;
-        const n = room.rummy; const all = [...n.deck, ...n.discardPile, ...Object.values(n.hands).flat(), ...n.melds.flatMap(m => m.cards)];
-        assert.strictEqual(all.length, 108, 'card count drifted'); assert.strictEqual(new Set(all.map(x => x.id)).size, 108, 'duplicate card');
-      }
-      if (/Talia/.test(room.winnerInfo.reason)) st.stock++; else st.out++;
-      st.opened += Object.values(room.rummy.opened).filter(Boolean).length;
-      st.seats[room.winnerInfo.winnerId] = (st.seats[room.winnerInfo.winnerId] || 0) + 1;
-      st.turns += steps; st.max = Math.max(st.max, steps);
-    }
-    console.log(`     ${np} graczy: ktoś wyszedł z kart ${pct(st.out, N)}, koniec talii ${pct(st.stock, N)} | śr. ${(st.turns / N / 2).toFixed(0)} tur, maks. ${Math.round(st.max / 2)} | otworzyło ${(st.opened / N).toFixed(1)} z ${np} graczy, układów/partię ${(st.melds / N).toFixed(1)}, wzięć ze stosu/partię ${(st.fromDiscard / N).toFixed(1)}`);
-    assert(st.out > N * 0.5, 'bots should usually finish a rummy round by going out');
-  }
-});
 console.log(`\n${groups} test groups passed`);

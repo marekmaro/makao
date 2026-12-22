@@ -2474,6 +2474,7 @@
       .seats.seats-3:not(.seats-poker) .seat-avatar, .seats.seats-4:not(.seats-poker) .seat-avatar, .seats.seats-5:not(.seats-poker) .seat-avatar, .seats.seats-6:not(.seats-poker) .seat-avatar { width: 32px; height: 32px; }
       .seats.seats-3:not(.seats-poker) .seat-avatar > *:first-child, .seats.seats-4:not(.seats-poker) .seat-avatar > *:first-child, .seats.seats-5:not(.seats-poker) .seat-avatar > *:first-child, .seats.seats-6:not(.seats-poker) .seat-avatar > *:first-child { transform: scale(0.72); }
       .seats.seats-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .seats.seats-3 .st-word, .seats.seats-5 .st-word, .seats.seats-6 .st-word { display: none; }
       .sab-cell { aspect-ratio: 3 / 3.5; }
       /* 7–10 osób: zostaje siatka pionowa, 5 w rzędzie */
       .seats.seats-7 .seat, .seats.seats-8 .seat, .seats.seats-9 .seat, .seats.seats-10 .seat { display: flex !important; padding: 4px 2px 3px !important; }
@@ -2509,6 +2510,59 @@
     .seats.seats-poker.seats-3 .seat-avatar, .seats.seats-poker.seats-5 .seat-avatar, .seats.seats-poker.seats-6 .seat-avatar { width: 32px; height: 32px; }
     .seats.seats-poker.seats-3 .seat-avatar > *:first-child, .seats.seats-poker.seats-5 .seat-avatar > *:first-child, .seats.seats-poker.seats-6 .seat-avatar > *:first-child { transform: scale(0.72); }
     .seats.seats-poker.seats-3 .poker-bet, .seats.seats-poker.seats-5 .poker-bet, .seats.seats-poker.seats-6 .poker-bet { display: none; }
+
+    /* ---------- Remik ---------- */
+    .rummy-top { display: flex; align-items: stretch; gap: 10px; }
+    .rummy-pile { display: flex; flex-direction: column; align-items: center; gap: 3px; flex-shrink: 0; font-size: 10.5px; font-weight: 800; color: var(--ink-muted); }
+    .rummy-pile .playing-card.playable:hover { transform: none; }
+    .rummy-actions { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+    .rummy-actions .tactile-btn { min-height: 41px; padding: 0 10px; }
+    .rummy-tip { font-size: 11.5px; font-weight: 700; line-height: 1.35; color: var(--ink-muted); }
+    .rummy-tip.ok { color: #0A5C44; }
+    .rummy-tip.warn { color: #8A5A00; }
+    html.theme-night .rummy-tip.ok { color: #5BE3A0; }
+    html.theme-night .rummy-tip.warn { color: #FFC861; }
+    .rummy-melds { flex: 1 1 96px; min-height: 96px; max-height: 340px; overflow-y: auto; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; padding: 7px; border-radius: 16px; background: rgba(27, 31, 29, 0.06); }
+    html.theme-night .rummy-melds { background: rgba(0, 0, 0, 0.26); }
+    .rummy-empty { margin: auto; max-width: 250px; text-align: center; font-size: 11.5px; font-weight: 600; line-height: 1.4; color: var(--ink-muted); }
+    .rummy-meld { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 3px 5px 5px; border-radius: 11px; border: 1.5px solid transparent; text-align: left; max-width: 100%; }
+    .rummy-meld.fits { border-color: #0F7A5A; background: rgba(15, 122, 90, 0.12); cursor: pointer; }
+    html.theme-night .rummy-meld.fits { border-color: #3DD68C; background: rgba(61, 214, 140, 0.12); }
+    .rummy-meld.chosen { border-color: var(--gold-accent); }
+    .rummy-owner { font-size: 9.5px; font-weight: 800; color: var(--ink-muted); line-height: 1.2; }
+    .rummy-meld.fits .rummy-owner { color: #0A5C44; }
+    html.theme-night .rummy-meld.fits .rummy-owner { color: #5BE3A0; }
+    .rummy-cards { display: flex; flex-wrap: wrap; gap: 2px; }
+    .rummy-mini { position: relative; width: 25px; height: 34px; border-radius: 6px; background: #FFFDF8; border: 1px solid #D9D3C7; color: #18221F; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; font-size: 11px; }
+    .rummy-mini b { font-family: 'Playfair Display', Georgia, serif; font-weight: 900; font-size: 13px; letter-spacing: -0.04em; }
+    .rummy-mini.red { color: #D1452F; }
+    .rummy-mini.joker { background: #FFF0C9; border-color: #D99B26; }
+    .rummy-mini.joker i { position: absolute; top: -5px; right: -4px; font-style: normal; font-size: 10px; line-height: 1; width: 13px; height: 13px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #D99B26; color: #FFFFFF; }
+    /* Dużo układów: mniejsze karty, żeby więcej było widać bez przewijania */
+    .rummy-melds.dense { gap: 4px; padding: 5px; }
+    .rummy-melds.dense .rummy-meld { padding: 2px 4px 4px; gap: 1px; }
+    .rummy-melds.dense .rummy-mini { width: 22px; height: 28px; font-size: 9.5px; border-radius: 5px; }
+    .rummy-melds.dense .rummy-mini b { font-size: 11.5px; }
+    .rummy-open { flex-shrink: 0; font-size: 11px; font-weight: 800; color: var(--ink-muted); }
+    .rummy-open.ok { color: #0A5C44; }
+    html.theme-night .rummy-open.ok { color: #5BE3A0; }
+    .rummy-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 2px 0; }
+    .rummy-bar .hand-sort { padding: 0; gap: 4px; }
+    .rummy-bar .hand-sort-btn { padding: 4px 9px; white-space: nowrap; }
+    .rummy-hand { padding: 16px 0 6px; }
+    .rummy-row { display: flex; justify-content: center; }
+    /* Każda karta to osobna warstwa: rogi nie prześwitują, a zaznaczona nie zasłania sąsiedniej */
+    .playing-card { isolation: isolate; }
+    .rummy-slot { flex-shrink: 0; position: relative; isolation: isolate; }
+    .rummy-slot + .rummy-slot { margin-left: var(--gap, -30px); }
+    .rummy-hand.two .rummy-row + .rummy-row { margin-top: -52px; position: relative; }
+    .rummy-hand .playing-card.selected { transform: translateY(-13px); }
+    .rummy-hand.two .rummy-row:first-child .playing-card.selected { transform: translateY(-11px); }
+    /* Karta należąca do gotowego układu: zielona kreska u góry */
+    .playing-card.in-meld::after { content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: 4px; border-radius: 0 0 5px 5px; background: #1E9A74; z-index: 3; }
+    html.theme-night .playing-card.in-meld::after { background: #3DD68C; }
+    .playing-card.fresh { border-color: var(--gold-accent); }
+    .playing-card.must-use { box-shadow: 0 0 0 3px var(--gold-accent), 0 0 18px rgba(255, 200, 97, 0.5) !important; }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -2801,11 +2855,11 @@
     // Kopia zapasowa: statystyki, historia, ustawienia i profil w jednym pliku JSON.
     const BACKUP_KEYS = [
       'paw_deck_name', 'paw_deck_av', 'paw_deck_fr', 'paw_deck_title', 'paw_deck_muted',
-      'paw_deck_motto', 'paw_deck_back', 'paw_deck_shout', 'paw_deck_theme', 'paw_deck_wear', 'asy_wasy_poker_v1', 'asy_wasy_poker_help',
+      'paw_deck_motto', 'paw_deck_back', 'paw_deck_shout', 'paw_deck_theme', 'paw_deck_wear', 'asy_wasy_poker_v1', 'asy_wasy_poker_help', 'asy_wasy_rummy_v1',
       'paw_deck_makao_rules_v2', 'asy_wasy_progress_v1', 'asy_wasy_history_v1',
       'asy_wasy_difficulty_v1', 'asy_wasy_table_v1', 'asy_wasy_audio_v1'
     ];
-    const BACKUP_JSON_KEYS = ['paw_deck_makao_rules_v2', 'asy_wasy_progress_v1', 'asy_wasy_history_v1', 'asy_wasy_audio_v1', 'asy_wasy_poker_v1'];
+    const BACKUP_JSON_KEYS = ['paw_deck_makao_rules_v2', 'asy_wasy_progress_v1', 'asy_wasy_history_v1', 'asy_wasy_audio_v1', 'asy_wasy_poker_v1', 'asy_wasy_rummy_v1'];
 
     function exportBackup() {
       const data = {};
@@ -3219,6 +3273,7 @@
       lose: ['Gratulacje… chyba', 'Dałem Ci wygrać. Serio.', 'Rewanż! Natychmiast!', 'To przez te karty'],
       sabotage: ['Przepraszam. (Nie przepraszam)', 'Ups, łapka mi się omsknęła', 'To dla dobra drużyny'],
       mouse: ['Mysz moja! 🐭', 'Mniam.', 'Czuję ser z daleka 🧀'],
+      joker: ['Joker wraca do mnie 🃏', 'Pożyczam na wieczne nieoddanie', 'Dziękuję, przyda się ✨'],
       meld: ['Wykładam i się nie chwalę', 'Patrz i ucz się ✨'],
       thrown: ['Ej!', 'Za co?!', 'Zapamiętam to.', 'To się zemści', 'Zgłaszam to sędziemu'],
       gift: ['Ooo, dziękuję 🥰', 'Rumienię się', 'Wreszcie ktoś mnie docenia']
@@ -3251,7 +3306,8 @@
       if (/żąda:/.test(eventText)) return actor && actor.isBot ? say(actor, 'demand') : null;
       if (/łamie pazur|burzy fragment/.test(eventText)) return actor && actor.isBot ? say(actor, 'sabotage') : say(anyBot(), 'ouch');
       if (/łapie 🐭/.test(eventText)) return byActor('mouse', 'gloat');
-      if (/wykłada układ/.test(eventText)) return actor && actor.isBot ? say(actor, 'meld') : null;
+      if (/podmienia jokera/.test(eventText)) return byActor('joker', 'gloat');
+      if (/wykłada układ|dokłada /.test(eventText)) return actor && actor.isBot ? say(actor, 'meld') : null;
       return null;
     }
 
@@ -5377,75 +5433,6 @@
       return { updatedGoals, mouseFound, newlyRevealed };
     }
 
-    // --- REMIK KLUBOWY (RUMMY) LOGIC ---
-    function getRummyCardPoints(card) {
-      if (!card) return 0;
-      if (card.rank === 'JOKER') return 25;
-      if (card.rank === 'A') return 11;
-      if (['K', 'Q', 'J', '10'].includes(card.rank)) return 10;
-      return parseInt(card.rank, 10) || 5;
-    }
-
-    function validateRummyMeld(cards) {
-      if (!cards || cards.length < 3) return null;
-      const jokers = cards.filter(c => c.rank === 'JOKER');
-      const regulars = cards.filter(c => c.rank !== 'JOKER');
-      if (regulars.length === 0) return null;
-
-      const points = cards.reduce((acc, c) => acc + getRummyCardPoints(c), 0);
-
-      // Check Group (same rank, distinct suits)
-      const sameRank = regulars.every(c => c.rank === regulars[0].rank);
-      if (sameRank && cards.length <= 4) {
-        const uniqueSuits = new Set(regulars.map(c => c.suit));
-        if (uniqueSuits.size === regulars.length) {
-          return { type: 'group', rank: regulars[0].rank, points };
-        }
-      }
-
-      // Check Sequence / Run (same suit, consecutive ranks)
-      const sameSuit = regulars.every(c => c.suit === regulars[0].suit);
-      if (sameSuit && cards.length <= 13) {
-        const orderLow = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-        const orderHigh = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
-        for (const order of [orderLow, orderHigh]) {
-          const indices = regulars.map(c => order.indexOf(c.rank)).sort((a, b) => a - b);
-          const uniqueIdx = new Set(indices);
-          if (uniqueIdx.size !== indices.length) continue;
-          let gaps = 0;
-          for (let i = 1; i < indices.length; i++) {
-            gaps += indices[i] - indices[i - 1] - 1;
-          }
-          if (gaps <= jokers.length) {
-            return { type: 'run', suit: regulars[0].suit, points };
-          }
-        }
-      }
-      return null;
-    }
-
-    function initRummyState(players) {
-      let deck = createStandardDeck({ includeJokers: true, numDecks: 2 });
-      const hands = {};
-      const opened = {};
-      players.forEach(p => {
-        hands[p.id] = deck.splice(0, 10);
-        opened[p.id] = false;
-      });
-      const firstDiscard = deck.pop();
-      return {
-        deck,
-        discardPile: [firstDiscard],
-        hands,
-        melds: [],
-        opened,
-        currentTurnIdx: 0,
-        hasDrawn: false,
-        reshuffles: 0,
-        lastEvent: 'Dobierz kartę ze stosu lub odkrytą kartę, wyłóż układy (min. 30 pkt na otwarcie) i odrzuć 1 kartę.'
-      };
-    }
-
     // =========================================================================
     // 3b. KOCIA EKIPA I REMIK — czyste funkcje tury (stan stołu -> nowy stan) + decyzje botów
     // Każda funkcja apply* zwraca { room } albo { error: 'komunikat' }.
@@ -5846,10 +5833,227 @@
     }
 
     // ---- REMIK ----
-    const RUMMY_OPENING_POINTS = 30;
+    // Układy: grupa (3–4 takie same figury w różnych kolorach) i sekwens (3–13 kolejnych kart w kolorze).
+    // Joker zastępuje kartę, której brakuje, i liczy się jak ona (pole `as` zapamiętuje, którą); jokerów musi być mniej niż
+    // zwykłych kart. As: 11 pkt w grupie i po królu, 1 pkt przed dwójką. W ręce na koniec: joker 25, as 11, figury 10.
+    // Po otwarciu można dokładać do każdego układu na stole i podmieniać jokery — odzyskany joker wraca na stół w tej samej turze.
+    const DEFAULT_RUMMY_SETTINGS = { opening: 30, cleanRun: false, handSize: 10, mode: 'round', limit: 200, turnTime: 60 };
+    const RUMMY_PRESETS = [
+      { id: 'quick', name: 'Szybki', desc: 'Po 10 kart, otwarcie za 30 pkt, dowolnymi układami.', patch: { opening: 30, cleanRun: false, handSize: 10 } },
+      { id: 'classic', name: 'Klasyczny 51', desc: 'Po 13 kart, otwarcie za 51 pkt i musi w nim być sekwens bez jokera.', patch: { opening: 51, cleanRun: true, handSize: 13 } }
+    ];
+    // Pozycje w sekwensie: 1 = as przed dwójką, 11 walet, 12 dama, 13 król, 14 = as po królu.
+    const RUMMY_POS = { '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, J: 11, Q: 12, K: 13, A: 14 };
+    const RUMMY_RANK_AT = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+    const rummyPosPoints = pos => (pos === 1 ? 1 : pos === 14 ? 11 : Math.min(10, pos));
+    const rummyIsJoker = c => c.rank === 'JOKER';
+    const rummyPlain = c => { const x = { ...c }; delete x.as; return x; };
+    const rummyCardName = c => (rummyIsJoker(c) ? (c.as ? `★${c.as.rank}${SUIT_META[c.as.suit].symbol}` : 'Joker') : `${c.rank}${SUIT_META[c.suit].symbol}`);
+    const rummyNames = cards => cards.map(rummyCardName).join(' ');
 
+    function rummySettingsOf(room) {
+      return { ...DEFAULT_RUMMY_SETTINGS, ...((room && room.rummySettings) || {}) };
+    }
+    function getRummyCardPoints(card) {
+      if (!card) return 0;
+      if (rummyIsJoker(card)) return 25;
+      return rummyPosPoints(RUMMY_POS[card.rank]);
+    }
     function rummyHandPoints(hand) {
       return (hand || []).reduce((acc, c) => acc + getRummyCardPoints(c), 0);
+    }
+
+    // Sekwens z kart o ustalonych pozycjach (at: pozycja -> karta) i wolnych jokerów: jokery wypełniają dziury,
+    // a nadmiarowe wydłużają sekwens w górę, potem w dół. Zwraca układ albo null.
+    function rummyBuildRun(suit, at, freeJokers) {
+      const ps = Object.keys(at).map(Number);
+      let lo = Math.min(...ps), hi = Math.max(...ps);
+      const pool = freeJokers.map(rummyPlain);
+      const natural = ps.filter(p => !rummyIsJoker(at[p])).length;
+      const total = ps.length + pool.length;
+      if (total > 13 || total - natural >= natural) return null;
+      let extra = pool.length - (hi - lo + 1 - ps.length);
+      if (extra < 0) return null;
+      while (extra > 0 && hi < 14) { hi++; extra--; }
+      while (extra > 0 && lo > 1) { lo--; extra--; }
+      if (extra > 0 || hi - lo + 1 > 13 || hi - lo + 1 < 3) return null;
+      const cards = [];
+      let points = 0;
+      for (let p = lo; p <= hi; p++) {
+        const c = at[p] || pool.shift();
+        cards.push(rummyIsJoker(c) ? { ...rummyPlain(c), as: { rank: RUMMY_RANK_AT[p], suit } } : c);
+        points += rummyPosPoints(p);
+      }
+      return { type: 'run', suit, lo, cards, points, clean: natural === cards.length };
+    }
+    function rummyBuildGroup(cards) {
+      const jokers = cards.filter(rummyIsJoker), nat = cards.filter(c => !rummyIsJoker(c));
+      if (cards.length < 3 || cards.length > 4 || jokers.length >= nat.length) return null;
+      const rank = nat[0].rank;
+      if (nat.some(c => c.rank !== rank) || new Set(nat.map(c => c.suit)).size !== nat.length) return null;
+      const missing = SUITS.filter(s => !nat.some(c => c.suit === s));
+      return {
+        type: 'group', rank, points: rummyPosPoints(RUMMY_POS[rank]) * cards.length, clean: jokers.length === 0,
+        cards: [...nat, ...jokers.map((j, i) => ({ ...rummyPlain(j), as: { rank, suit: missing[i] } }))]
+      };
+    }
+    // Jeden układ ze wszystkich podanych kart (kolejność dowolna); przy kilku możliwościach — ten za więcej punktów.
+    function rummyArrange(cards) {
+      if (!cards || cards.length < 3) return null;
+      const jokers = cards.filter(rummyIsJoker), nat = cards.filter(c => !rummyIsJoker(c));
+      if (nat.length === 0) return null;
+      const options = [rummyBuildGroup(cards)];
+      if (nat.every(c => c.suit === nat[0].suit)) {
+        for (const ace of nat.some(c => c.rank === 'A') ? [14, 1] : [14]) {
+          const at = {};
+          nat.forEach(c => { at[c.rank === 'A' ? ace : RUMMY_POS[c.rank]] = c; });
+          if (Object.keys(at).length === nat.length) options.push(rummyBuildRun(nat[0].suit, at, jokers));
+        }
+      }
+      return options.filter(Boolean).sort((a, b) => b.points - a.points)[0] || null;
+    }
+
+    // Dokładanie: czy wszystkie podane karty można dołożyć do układu na stole? Zwraca nowy układ albo null.
+    function rummyExtend(meld, cards) {
+      if (!meld || !meld.type || !cards || cards.length === 0) return null;
+      if (meld.type === 'group') {
+        if (cards.some(c => !rummyIsJoker(c) && c.rank !== meld.rank)) return null;
+        const next = rummyBuildGroup([...meld.cards.map(rummyPlain), ...cards]);
+        return next ? { ...meld, ...next } : null;
+      }
+      const nat = cards.filter(c => !rummyIsJoker(c));
+      if (nat.some(c => c.suit !== meld.suit)) return null;
+      const options = [];
+      for (const ace of nat.some(c => c.rank === 'A') ? [14, 1] : [14]) {
+        const at = {};
+        meld.cards.forEach((c, i) => { at[meld.lo + i] = c; });
+        const before = Object.keys(at).length;
+        nat.forEach(c => { const p = c.rank === 'A' ? ace : RUMMY_POS[c.rank]; if (!at[p]) at[p] = c; });
+        if (Object.keys(at).length !== before + nat.length) continue;
+        const next = rummyBuildRun(meld.suit, at, cards.filter(rummyIsJoker));
+        if (next) options.push(next);
+      }
+      const best = options.sort((a, b) => b.points - a.points)[0];
+      return best ? { ...meld, ...best } : null;
+    }
+    // Podmiana: miejsce jokera, którego zastępuje ta karta, albo -1.
+    function rummyJokerSlot(meld, card) {
+      if (!meld || !meld.type || !card || rummyIsJoker(card)) return -1;
+      if (meld.type === 'run') return meld.cards.findIndex(c => rummyIsJoker(c) && c.as && c.as.rank === card.rank && c.as.suit === card.suit);
+      if (card.rank !== meld.rank || meld.cards.some(c => !rummyIsJoker(c) && c.suit === card.suit)) return -1;
+      return meld.cards.findIndex(rummyIsJoker);
+    }
+
+    // Wszystkie układy możliwe z podanych kart. Zwykłe karty jako maska bitowa, jokery jako liczba.
+    function rummyAllMelds(cards) {
+      const nat = cards.filter(c => !rummyIsJoker(c)), J = cards.length - nat.length;
+      const found = new Map();
+      const put = (mask, j, points, size, type) => {
+        const key = mask * 8 + j, old = found.get(key);
+        if (!old || points > old.points) found.set(key, { mask, j, points, size, clean: j === 0, type });
+      };
+      const idx = (rank, suit) => nat.reduce((a, c, i) => { if (c.rank === rank && c.suit === suit) a.push(i); return a; }, []);
+      RANKS.forEach(rank => {
+        const has = SUITS.map(s => idx(rank, s)).filter(l => l.length);
+        for (let sub = 1; sub < 1 << has.length; sub++) {
+          const lists = has.filter((_, i) => sub & (1 << i));
+          for (let j = 0; j <= J && lists.length + j <= 4; j++) {
+            if (lists.length + j < 3 || j >= lists.length) continue;
+            const size = lists.length + j;
+            // dwie talie: ta sama karta bywa podwójna, więc każdy egzemplarz to osobna możliwość
+            lists.reduce((masks, list) => masks.flatMap(m => list.map(i => m | (1 << i))), [0]).forEach(mask => put(mask, j, rummyPosPoints(RUMMY_POS[rank]) * size, size, 'group'));
+          }
+        }
+      });
+      SUITS.forEach(suit => {
+        const at = RUMMY_RANK_AT.map(r => (r ? idx(r, suit) : []));
+        // Na każdej pozycji karta z ręki albo joker — także wtedy, gdy taka karta jest w ręce, bo może być potrzebna w innym układzie.
+        const walk = (lo, pos, mask, n, j, points) => {
+          const step = (m, n2, j2) => {
+            const pts = points + rummyPosPoints(pos), size = pos - lo + 1;
+            if (size >= 3 && j2 < n2) put(m, j2, pts, size, 'run');
+            if (pos < 14 && size < 13) walk(lo, pos + 1, m, n2, j2, pts);
+          };
+          at[pos].forEach(i => step(mask | (1 << i), n + 1, j));
+          if (j < J) step(mask, n, j + 1);
+        };
+        for (let lo = 1; lo <= 12; lo++) walk(lo, lo, 0, 0, 0, 0);
+      });
+      return { nat, jokers: cards.filter(rummyIsJoker), melds: [...found.values()] };
+    }
+
+    // Najlepszy podział ręki na układy (dokładny, z zapamiętywaniem). value(m): ile wart jest układ.
+    // all: trzeba użyć każdej karty; clean: wśród układów musi być sekwens bez jokera.
+    function rummyPlan(cards, { value = m => m.points, all = false, clean = false } = {}) {
+      const { nat, jokers, melds } = rummyAllMelds(cards);
+      const byLow = nat.map(() => []);
+      melds.forEach(m => byLow[31 - Math.clz32(m.mask & -m.mask)].push({ ...m, v: value(m) }));
+      const memo = new Map();
+      const solve = (mask, j, need) => {
+        if (!mask) return need || (all && j > 0) ? null : { v: 0 };
+        const key = (mask * 8 + j) * 2 + (need ? 1 : 0);
+        if (memo.has(key)) return memo.get(key);
+        const i = 31 - Math.clz32(mask & -mask);
+        let best = all ? null : solve(mask & ~(1 << i), j, need);
+        for (const m of byLow[i]) {
+          if ((m.mask & mask) !== m.mask || m.j > j) continue;
+          const rest = solve(mask & ~m.mask, j - m.j, need && !(m.type === 'run' && m.clean));
+          if (rest && (!best || rest.v + m.v > best.v)) best = { v: rest.v + m.v, m, rest };
+        }
+        memo.set(key, best);
+        return best;
+      };
+      let node = solve((1 << nat.length) - 1, jokers.length, clean);
+      if (!node) return null;
+      const out = [], spare = jokers.slice();
+      while (node && node.rest) {
+        const mask = node.m.mask;
+        out.push(rummyArrange([...nat.filter((_, i) => mask & (1 << i)), ...spare.splice(0, node.m.j)]));
+        node = node.rest;
+      }
+      const used = new Set(out.flatMap(m => m.cards.map(c => c.id)));
+      return { melds: out, points: out.reduce((s, m) => s + m.points, 0), used, left: cards.filter(c => !used.has(c.id)) };
+    }
+    // Czy zaznaczone karty dzielą się bez reszty na układy? (kilka układów naraz)
+    function rummySplit(cards, wantClean = false) {
+      if (!cards || cards.length < 3) return null;
+      return (wantClean && rummyPlan(cards, { all: true, clean: true })) || rummyPlan(cards, { all: true });
+    }
+    // Najlepsze otwarcie z tej ręki przy obowiązujących zasadach (albo null).
+    function rummyOpening(hand, settings) {
+      const ok = p => p && p.melds.length > 0 && p.points >= settings.opening;
+      const nice = rummyPlan(hand, { value: m => m.points + 4 * m.size - 14 * m.j, clean: settings.cleanRun });
+      if (ok(nice)) return nice;
+      const max = rummyPlan(hand, { clean: settings.cleanRun });
+      return ok(max) ? max : null;
+    }
+
+    function initRummyState(players, settings = DEFAULT_RUMMY_SETTINGS, round = 1) {
+      const s = { ...DEFAULT_RUMMY_SETTINGS, ...(settings || {}) };
+      const deck = createStandardDeck({ includeJokers: true, numDecks: 2 });
+      const hands = {};
+      const opened = {};
+      players.forEach(p => {
+        hands[p.id] = deck.splice(0, Number(s.handSize) || 10);
+        opened[p.id] = false;
+      });
+      const starter = ((round || 1) - 1) % players.length; // co rundę zaczyna kolejny gracz
+      return {
+        deck,
+        discardPile: [deck.pop()],
+        hands,
+        melds: [],
+        opened,
+        currentTurnIdx: starter,
+        hasDrawn: false,
+        tookId: null,       // karta wzięta w tej turze ze stosu (nie można jej od razu odrzucić)
+        mustUse: [],        // odzyskane jokery, które trzeba wyłożyć w tej turze
+        openedNow: false,   // otwarcie w tej turze i same własne układy (wyjście „z ręki” liczy się podwójnie)
+        undo: null,         // stan z początku tury, do cofnięcia wyłożeń
+        reshuffles: 0,
+        turnNo: 1,
+        lastEvent: `Zaczyna ${players[starter].name}. Otwarcie: ${s.opening} pkt${s.cleanRun ? ' z czystym sekwensem' : ''}.`
+      };
     }
 
     function rummyTurnGuard(room, actorId) {
@@ -5858,14 +6062,29 @@
       return { rs: room.rummy, actor: room.players.find(p => p.id === actorId) };
     }
 
-    function rummyFinish(room, rs, winnerId, reason, eventText) {
-      const winner = room.players.find(p => p.id === winnerId);
+    // Koniec rundy: punkty w rękach, a w grze na punkty także suma karna i ewentualny koniec meczu.
+    function rummyFinish(room, rs, winnerId, reason, eventText, { fromHand = false, exhausted = false } = {}) {
+      const s = rummySettingsOf(room);
+      const handPoints = {};
+      room.players.forEach(p => { handPoints[p.id] = !exhausted && p.id === winnerId ? 0 : rummyHandPoints(rs.hands[p.id]) * (fromHand ? 2 : 1); });
+      let players = room.players, winner = players.find(p => p.id === winnerId), matchOver = null;
+      let text = reason, name = winner?.name || 'Zwycięzca', topId = winnerId;
+      if (s.mode === 'points') {
+        players = players.map(p => ({ ...p, penalty: (p.penalty || 0) + handPoints[p.id] }));
+        matchOver = players.some(p => p.penalty >= s.limit);
+        if (matchOver) {
+          const best = [...players].sort((a, b) => a.penalty - b.penalty)[0];
+          topId = best.id;
+          name = `${best.name} wygrywa mecz!`;
+          text = `Najmniej punktów karnych w grze do ${s.limit}.`;
+        }
+      }
       return {
         ...room,
         status: 'finished',
-        players: room.players.map(p => p.id === winnerId ? { ...p, score: (p.score || 0) + 1 } : p),
-        winnerInfo: { winnerId, winnerName: winner?.name || 'Zwycięzca', reason },
-        rummy: { ...rs, lastEvent: eventText }
+        players: players.map(p => (p.id === topId ? { ...p, score: (p.score || 0) + 1 } : p)),
+        winnerInfo: { winnerId: topId, winnerIds: [topId], winnerName: name, reason: text, handPoints, fromHand, ...(matchOver === null ? {} : { matchOver }) },
+        rummy: { ...rs, undo: null, lastEvent: eventText }
       };
     }
 
@@ -5890,7 +6109,7 @@
             return {
               room: rummyFinish(room, rs, ranked[0].id,
                 `Talia się skończyła — najmniej punktów w ręce (${rummyHandPoints(rs.hands[ranked[0].id])}).`,
-                '🃏 Talia wyczerpana — koniec rundy.')
+                '🃏 Talia wyczerpana — koniec rundy.', { exhausted: true })
             };
           }
           const top = discardPile.pop();
@@ -5899,51 +6118,132 @@
           reshuffles += 1;
         }
         drawn = deck.pop();
+        fromDiscard = false;
       }
 
+      const hand = [...(rs.hands[actorId] || []), drawn];
       return {
         room: {
           ...room,
           rummy: {
-            ...rs,
-            deck,
-            discardPile,
-            reshuffles,
-            hands: { ...rs.hands, [actorId]: [...(rs.hands[actorId] || []), drawn] },
+            ...rs, deck, discardPile, reshuffles,
+            hands: { ...rs.hands, [actorId]: hand },
             hasDrawn: true,
-            lastEvent: `${actor.name} dobiera kartę ${fromDiscard ? 'ze stosu odkrytego' : 'z talii'}.`
+            tookId: fromDiscard ? drawn.id : null,
+            mustUse: [],
+            openedNow: false,
+            undo: { hand, melds: rs.melds, opened: Boolean(rs.opened[actorId]), moves: 0, drawnId: drawn.id },
+            lastEvent: fromDiscard ? `${actor.name} bierze ze stosu ${rummyCardName(drawn)}.` : `${actor.name} dobiera kartę z talii.`
           }
         }
       };
     }
 
+    // Wspólne domknięcie wyłożenia, dołożenia i podmiany: nowa ręka, nowy stół, ewentualny koniec rundy.
+    function rummyAfterTable(room, rs, actor, hand, melds, eventText, extra = {}) {
+      const next = {
+        ...rs, ...extra, melds,
+        hands: { ...rs.hands, [actor.id]: hand },
+        undo: rs.undo ? { ...rs.undo, moves: (rs.undo.moves || 0) + 1 } : null,
+        lastEvent: eventText
+      };
+      next.mustUse = (next.mustUse || []).filter(id => hand.some(c => c.id === id));
+      if (hand.length > 0) return { room: { ...room, rummy: next } };
+      return {
+        room: rummyFinish(room, next, actor.id, next.openedNow ? 'Remik z ręki — same własne układy w jednej turze! Punkty rywali liczą się podwójnie.' : 'Wyłożył wszystkie karty!',
+          `🏆 ${actor.name} kończy Remika wyłożeniem!`, { fromHand: next.openedNow })
+      };
+    }
+
+    // Wyłożenie: zaznaczone karty mogą tworzyć kilka układów naraz (przy otwarciu liczy się ich suma).
     function applyRummyMeld(room, actorId, cardIds) {
       const g = rummyTurnGuard(room, actorId);
       if (g.error) return g;
       const { rs, actor } = g;
       if (!rs.hasDrawn) return { error: 'Najpierw dobierz kartę' };
+      const s = rummySettingsOf(room);
       const hand = rs.hands[actorId] || [];
       const ids = new Set(cardIds);
       const selected = hand.filter(c => ids.has(c.id));
       if (selected.length !== ids.size) return { error: 'Nie masz tych kart' };
-      const meld = validateRummyMeld(selected);
-      if (!meld) return { error: 'Zaznaczone karty nie tworzą trójki ani sekwensu' };
-      if (!rs.opened[actorId] && meld.points < RUMMY_OPENING_POINTS) {
-        return { error: `Pierwsze wyłożenie wymaga min. ${RUMMY_OPENING_POINTS} pkt (masz ${meld.points})` };
-      }
+      if (selected.length < 3) return { error: 'Układ ma co najmniej 3 karty' };
+      const opening = !rs.opened[actorId];
+      const plan = rummySplit(selected, opening && s.cleanRun);
+      if (!plan) return { error: 'Zaznaczone karty nie dzielą się na same grupy i sekwensy' };
+      if (opening && plan.points < s.opening) return { error: `Na otwarcie trzeba ${s.opening} pkt, a te układy mają ${plan.points}` };
+      if (opening && s.cleanRun && !plan.melds.some(m => m.type === 'run' && m.clean)) return { error: 'W otwarciu musi być sekwens bez jokera' };
+      const added = plan.melds.map(m => ({ id: uid('meld'), ownerId: actor.id, ownerName: actor.name, ...m }));
+      return rummyAfterTable(room, rs, actor, hand.filter(c => !ids.has(c.id)), [...rs.melds, ...added],
+        `${actor.name} ${opening ? 'otwiera i ' : ''}wykłada układ${added.length > 1 ? 'y' : ''} (${plan.points} pkt)!`,
+        { opened: { ...rs.opened, [actorId]: true }, openedNow: rs.openedNow || opening });
+    }
 
-      const remaining = hand.filter(c => !ids.has(c.id));
-      const nextRs = {
-        ...rs,
-        hands: { ...rs.hands, [actorId]: remaining },
-        melds: [...rs.melds, { id: uid('meld'), ownerName: actor.name, cards: selected }],
-        opened: { ...rs.opened, [actorId]: true },
-        lastEvent: `${actor.name} wykłada układ (${meld.points} pkt)!`
+    function rummyTableGuard(room, actorId, meldId, cardIds) {
+      const g = rummyTurnGuard(room, actorId);
+      if (g.error) return g;
+      const { rs } = g;
+      if (!rs.hasDrawn) return { error: 'Najpierw dobierz kartę' };
+      if (!rs.opened[actorId]) return { error: 'Najpierw się otwórz — potem możesz dokładać do układów' };
+      const at = rs.melds.findIndex(m => m.id === meldId);
+      const hand = rs.hands[actorId] || [];
+      const cards = cardIds.map(id => hand.find(c => c.id === id));
+      if (at === -1 || cards.length === 0 || cards.some(c => !c)) return { error: 'Nie ma takiego układu albo karty' };
+      return { ...g, at, hand, cards, meld: rs.melds[at] };
+    }
+
+    // Dołożenie kart do dowolnego układu na stole.
+    function applyRummyLayoff(room, actorId, meldId, cardIds) {
+      const g = rummyTableGuard(room, actorId, meldId, cardIds);
+      if (g.error) return g;
+      const next = rummyExtend(g.meld, g.cards);
+      if (!next) return { error: `${rummyNames(g.cards)} nie pasuje do tego układu` };
+      const ids = new Set(cardIds);
+      return rummyAfterTable(room, g.rs, g.actor, g.hand.filter(c => !ids.has(c.id)), g.rs.melds.map((m, i) => (i === g.at ? next : m)),
+        `${g.actor.name} dokłada ${rummyNames(g.cards)} do układu.`, { openedNow: false });
+    }
+
+    // Czy tego jokera da się jeszcze gdzieś wyłożyć (do układu na stole albo w nowym układzie z ręki)?
+    function rummyCanPlaceJoker(melds, hand, jokerId) {
+      const joker = hand.find(c => c.id === jokerId);
+      if (!joker) return false;
+      if (melds.some(m => rummyExtend(m, [joker]))) return true;
+      return rummyAllMelds([joker, ...hand.filter(c => !rummyIsJoker(c))]).melds.some(m => m.j > 0);
+    }
+
+    // Podmiana jokera kartą, którą zastępuje. Joker trafia do ręki i musi wrócić na stół w tej samej turze.
+    function applyRummySwap(room, actorId, meldId, cardId) {
+      const g = rummyTableGuard(room, actorId, meldId, [cardId]);
+      if (g.error) return g;
+      const slot = rummyJokerSlot(g.meld, g.cards[0]);
+      if (slot === -1) return { error: 'Ta karta nie zastępuje jokera w tym układzie' };
+      const joker = rummyPlain(g.meld.cards[slot]);
+      const cards = g.meld.cards.map((c, i) => (i === slot ? g.cards[0] : c));
+      const next = { ...g.meld, cards, clean: !cards.some(rummyIsJoker) };
+      const hand = [...g.hand.filter(c => c.id !== cardId), joker];
+      const melds = g.rs.melds.map((m, i) => (i === g.at ? next : m));
+      if (!rummyCanPlaceJoker(melds, hand, joker.id)) return { error: 'Nie masz gdzie wyłożyć odzyskanego jokera' };
+      return rummyAfterTable(room, g.rs, g.actor, hand, melds, `${g.actor.name} podmienia jokera kartą ${rummyCardName(g.cards[0])}!`,
+        { mustUse: [...(g.rs.mustUse || []), joker.id], openedNow: false });
+    }
+
+    // Cofnięcie wszystkich wyłożeń z tej tury (dobrana karta zostaje).
+    function applyRummyUndo(room, actorId) {
+      const g = rummyTurnGuard(room, actorId);
+      if (g.error) return g;
+      const { rs, actor } = g;
+      if (!rs.undo || !rs.undo.moves) return { error: 'Nie ma czego cofać' };
+      return {
+        room: {
+          ...room,
+          rummy: {
+            ...rs, melds: rs.undo.melds, mustUse: [], openedNow: false,
+            hands: { ...rs.hands, [actorId]: rs.undo.hand },
+            opened: { ...rs.opened, [actorId]: rs.undo.opened },
+            undo: { ...rs.undo, moves: 0 },
+            lastEvent: `${actor.name} cofa wyłożenie i układa od nowa.`
+          }
+        }
       };
-      if (remaining.length === 0) {
-        return { room: rummyFinish(room, nextRs, actorId, 'Wyłożył wszystkie karty!', `🏆 ${actor.name} kończy Remika wyłożeniem!`) };
-      }
-      return { room: { ...room, rummy: nextRs } };
     }
 
     function applyRummyDiscard(room, actorId, cardId) {
@@ -5954,86 +6254,154 @@
       const hand = rs.hands[actorId] || [];
       const card = hand.find(c => c.id === cardId);
       if (!card) return { error: 'Nie masz tej karty' };
+      if ((rs.mustUse || []).some(id => rummyCanPlaceJoker(rs.melds, hand, id))) return { error: 'Odzyskanego jokera trzeba wyłożyć w tej turze (albo cofnij ruchy)' };
+      if (rs.tookId === cardId && hand.length > 1) return { error: 'Karty wziętej ze stosu nie można od razu odrzucić' };
 
       const remaining = hand.filter(c => c.id !== cardId);
       const nextRs = {
         ...rs,
         hands: { ...rs.hands, [actorId]: remaining },
         discardPile: [...rs.discardPile, card],
-        hasDrawn: false,
-        lastEvent: `${actor.name} odrzuca ${card.rank === 'JOKER' ? 'Jokera' : `${card.rank}${SUIT_META[card.suit]?.symbol}`}.`
+        hasDrawn: false, tookId: null, mustUse: [], openedNow: false, undo: null, turnNo: (rs.turnNo || 1) + 1,
+        lastEvent: `${actor.name} odrzuca ${rummyIsJoker(card) ? 'Jokera' : rummyCardName(card)}.`
       };
       if (remaining.length === 0) {
-        return { room: rummyFinish(room, nextRs, actorId, 'Zamknął rundę, odrzucając ostatnią kartę!', `🏆 ${actor.name} zamyka Remika!`) };
+        return { room: rummyFinish(room, nextRs, actorId, rs.openedNow ? 'Remik z ręki — same własne układy w jednej turze! Punkty rywali liczą się podwójnie.' : 'Zamknął rundę, odrzucając ostatnią kartę!',
+          `🏆 ${actor.name} zamyka Remika!`, { fromHand: rs.openedNow }) };
       }
       return { room: { ...room, rummy: { ...nextRs, currentTurnIdx: (rs.currentTurnIdx + 1) % room.players.length } } };
     }
 
-    // Najlepszy układ (3–5 kart) możliwy do wyłożenia z podanych kart.
-    function findBestRummyMeld(cards, minPoints = 0) {
-      let best = null;
-      const n = cards.length;
-      const consider = (combo) => {
-        const meld = validateRummyMeld(combo);
-        if (!meld || meld.points < minPoints) return;
-        // Wolimy dłuższe układy, a przy tej samej długości — bez marnowania jokerów.
-        const jokers = combo.filter(c => c.rank === 'JOKER').length;
-        const value = combo.length * 100 - jokers * 40 + meld.points;
-        if (!best || value > best.value) best = { cards: combo, points: meld.points, value };
-      };
-      for (let a = 0; a < n - 2; a++) {
-        for (let b = a + 1; b < n - 1; b++) {
-          for (let c = b + 1; c < n; c++) {
-            consider([cards[a], cards[b], cards[c]]);
-            for (let d = c + 1; d < n; d++) {
-              consider([cards[a], cards[b], cards[c], cards[d]]);
-              for (let e = d + 1; e < n; e++) {
-                consider([cards[a], cards[b], cards[c], cards[d], cards[e]]);
-              }
-            }
-          }
+    // Ile szans na dokończenie układu daje karta trzymana w ręce: liczymy brakujące karty, których jeszcze nie widzieliśmy.
+    function rummyLinks(card, hand, seen) {
+      const free = (rank, suit) => Math.max(0, 2 - (seen.get(rank + suit) || 0));
+      let score = 0;
+      hand.forEach(o => {
+        if (o.id === card.id || rummyIsJoker(o)) return;
+        if (o.rank === card.rank && o.suit !== card.suit) {
+          score += SUITS.filter(s => s !== o.suit && s !== card.suit).reduce((a, s) => a + free(card.rank, s), 0);
+        } else if (o.suit === card.suit && o.rank !== card.rank) {
+          const spots = c => (c.rank === 'A' ? [1, 14] : [RUMMY_POS[c.rank]]);
+          let best = 0;
+          spots(card).forEach(a => spots(o).forEach(b => {
+            const lo = Math.min(a, b), hi = Math.max(a, b);
+            if (hi - lo === 1) best = Math.max(best, (lo > 1 ? free(RUMMY_RANK_AT[lo - 1], card.suit) : 0) + (hi < 14 ? free(RUMMY_RANK_AT[hi + 1], card.suit) : 0));
+            else if (hi - lo === 2) best = Math.max(best, free(RUMMY_RANK_AT[lo + 1], card.suit));
+          }));
+          score += best;
         }
-      }
-      return best;
+      });
+      return score;
     }
 
-    // Bot w Remiku: zbiera pary pod układy, trzyma jokery, przed otwarciem pilnuje wysokich kart.
-    function chooseRummyBotMove(room, botId) {
-      const rs = room.rummy;
+    // Decyzja w Remiku — ta sama dla botów i podpowiedzi. style.links: ile warta jest jedna szansa na układ,
+    // style.heavy: jak bardzo ciążą punkty w ręce po otwarciu, style.table: czy korzysta z układów na stole,
+    // style.feed: jak bardzo unika odrzucania kart, które rywal od razu dołoży do stołu.
+    const RUMMY_STYLE = { links: 4, heavy: 1, early: 0.3, table: true, feed: 20 };
+    function chooseRummyBotMove(room, botId, style = RUMMY_STYLE) {
+      const rs = room.rummy, s = rummySettingsOf(room);
       const hand = rs.hands[botId] || [];
       const opened = Boolean(rs.opened[botId]);
-      const minPoints = opened ? 0 : RUMMY_OPENING_POINTS;
+      const value = m => m.size * 10 + m.points - m.j * 12;
+      const fits = c => (style.table ? rs.melds.find(m => rummyExtend(m, [c])) : null);
+      const swaps = c => (style.table ? rs.melds.find(m => rummyJokerSlot(m, c) !== -1) : null);
 
       if (!rs.hasDrawn) {
-        // Odkrytą kartę bierzemy tylko wtedy, gdy od razu domyka układ.
         const top = rs.discardPile[rs.discardPile.length - 1];
         if (top) {
-          const withTop = findBestRummyMeld([...hand, top], minPoints);
-          if (withTop && withTop.cards.some(c => c.id === top.id)) return { type: 'draw', fromDiscard: true };
+          const all = [...hand, top];
+          if (rummyIsJoker(top)) return { type: 'draw', fromDiscard: true, why: 'joker' };
+          if (!opened) {
+            const open = rummyOpening(all, s);
+            if (open && open.used.has(top.id) && !rummyOpening(hand, s)) return { type: 'draw', fromDiscard: true, why: 'open' };
+          } else {
+            if (swaps(top)) return { type: 'draw', fromDiscard: true, why: 'swap' };
+            if (fits(top)) return { type: 'draw', fromDiscard: true, why: 'layoff' };
+          }
+          const before = rummyPlan(hand, { value }), after = rummyPlan(all, { value });
+          if (after.used.has(top.id) && after.used.size > before.used.size) return { type: 'draw', fromDiscard: true, why: 'meld', cards: after.melds.find(m => m.cards.some(c => c.id === top.id)).cards };
         }
         return { type: 'draw', fromDiscard: false };
       }
 
-      const meld = findBestRummyMeld(hand, minPoints);
-      if (meld) return { type: 'meld', cardIds: meld.cards.map(c => c.id) };
+      if (style.onlyDiscard) { /* tylko odrzut */ } else if (!opened) {
+        const open = rummyOpening(hand, s);
+        if (open) return { type: 'meld', cardIds: [...open.used], melds: open.melds, points: open.points, opening: true };
+      } else {
+        const plan = rummyPlan(hand, { value });
+        if (plan.melds.length) return { type: 'meld', cardIds: [...plan.used], melds: plan.melds, points: plan.points };
+        if (style.table) {
+          for (const c of hand) {
+            const m = !rummyIsJoker(c) && swaps(c);
+            if (m && applyRummySwap(room, botId, m.id, c.id).room) return { type: 'swap', meldId: m.id, cardId: c.id };
+          }
+          for (const c of hand) {
+            const m = !rummyIsJoker(c) && fits(c);
+            if (m) return { type: 'layoff', meldId: m.id, cardIds: [c.id] };
+          }
+          // Joker: odzyskany musi wejść na stół; własnego dokładamy, gdy już nie ma na co czekać (mało kart w ręce).
+          const joker = hand.find(c => rummyIsJoker(c) && ((rs.mustUse || []).includes(c.id) || hand.length <= 3));
+          const m = joker && fits(joker);
+          if (m) return { type: 'layoff', meldId: m.id, cardIds: [joker.id] };
+        }
+      }
 
-      // Odrzut: karta, która ma najmniej „partnerów” do przyszłego układu.
-      const order = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
-      const partners = (card) => hand.filter(o => {
-        if (o.id === card.id || o.rank === 'JOKER') return false;
-        if (o.rank === card.rank) return o.suit !== card.suit;
-        if (o.suit !== card.suit) return false;
-        const diffs = [];
-        order.forEach((r1, i) => order.forEach((r2, j) => { if (r1 === card.rank && r2 === o.rank) diffs.push(Math.abs(i - j)); }));
-        return Math.min(...diffs) <= 2;
-      }).length;
-      const scored = hand.filter(c => c.rank !== 'JOKER').map(c => ({
-        c,
-        // Przed otwarciem wysokie karty są cenne (30 pkt), po otwarciu — to balast.
-        key: partners(c) * 100 + (opened ? -getRummyCardPoints(c) : getRummyCardPoints(c))
-      })).sort((a, b) => a.key - b.key);
-      const pick = scored[0]?.c || hand[0];
-      return { type: 'discard', cardId: pick.id };
+      // Odrzut: karta spoza gotowych układów, która daje najmniej szans, a waży najwięcej.
+      const seen = new Map();
+      [...hand, ...rs.discardPile, ...rs.melds.flatMap(m => m.cards)].forEach(c => { if (!rummyIsJoker(c)) seen.set(c.rank + c.suit, (seen.get(c.rank + c.suit) || 0) + 1); });
+      const ready = rummyPlan(hand, { value }).used;
+      const legal = hand.filter(c => c.id !== rs.tookId || hand.length === 1);
+      const scored = legal.map(c => ({
+        c, links: rummyIsJoker(c) ? 99 : rummyLinks(c, hand, seen),
+        key: (rummyIsJoker(c) ? 1000 : 0) + (ready.has(c.id) ? 300 : 0) + (rummyIsJoker(c) ? 0 : rummyLinks(c, hand, seen) * style.links - getRummyCardPoints(c) * (opened ? style.heavy : style.early))
+      })).map(x => ({ ...x, key: x.key + (style.feed && !rummyIsJoker(x.c) && rs.melds.some(m => rummyExtend(m, [x.c]) || rummyJokerSlot(m, x.c) !== -1) ? style.feed : 0) })).sort((a, b) => a.key - b.key);
+      return { type: 'discard', cardId: scored[0].c.id, links: scored[0].links };
+    }
+
+    function applyRummyMove(room, actorId, mv) {
+      if (!mv) return { error: 'Brak ruchu' };
+      if (mv.type === 'draw') return applyRummyDraw(room, actorId, mv.fromDiscard);
+      if (mv.type === 'meld') return applyRummyMeld(room, actorId, mv.cardIds);
+      if (mv.type === 'layoff') return applyRummyLayoff(room, actorId, mv.meldId, mv.cardIds);
+      if (mv.type === 'swap') return applyRummySwap(room, actorId, mv.meldId, mv.cardId);
+      return applyRummyDiscard(room, actorId, mv.cardId);
+    }
+
+    // Czas na ruch minął: dobranie z talii (jeśli trzeba) i odrzucenie najmniej potrzebnej karty, bez wykładania.
+    function applyRummyTimeout(room, actorId) {
+      let r = room;
+      if (r.rummy.undo && r.rummy.undo.moves && (r.rummy.mustUse || []).length) r = applyRummyUndo(r, actorId).room || r;
+      if (!r.rummy.hasDrawn) {
+        const d = applyRummyDraw(r, actorId, false);
+        if (d.error || d.room.status !== 'playing') return d;
+        r = d.room;
+      }
+      return applyRummyDiscard(r, actorId, chooseRummyBotMove(r, actorId, { ...RUMMY_STYLE, onlyDiscard: true }).cardId);
+    }
+
+    // Podpowiedź dla gracza: ruch najlepszego bota wraz z uzasadnieniem i kartami do zaznaczenia.
+    function rummyHint(room, id) {
+      const mv = chooseRummyBotMove(room, id);
+      const rs = room.rummy, hand = rs.hands[id] || [];
+      const card = cid => hand.find(c => c.id === cid);
+      const meldOf = mid => rs.melds.find(m => m.id === mid);
+      if (mv.type === 'draw') {
+        const top = rs.discardPile[rs.discardPile.length - 1];
+        if (!mv.fromDiscard) return { mv, ids: [], text: `Dobierz z talii — ${top ? rummyCardName(top) : 'odkryta karta'} nic Ci teraz nie domyka.` };
+        const why = { joker: 'jokera zawsze warto', open: 'domyka Ci otwarcie', swap: 'odzyskasz nią jokera', layoff: 'dołożysz ją do układu na stole', meld: 'domyka układ' }[mv.why];
+        return { mv, ids: [], text: `Weź ze stosu ${rummyCardName(top)} — ${why}${mv.cards ? ` ${rummyNames(mv.cards)}` : ''}.` };
+      }
+      if (mv.type === 'meld') return { mv, ids: mv.cardIds, text: `${mv.opening ? 'Możesz się otworzyć' : 'Wyłóż'}: ${mv.melds.map(m => rummyNames(m.cards)).join(' + ')} (${mv.points} pkt).` };
+      if (mv.type === 'swap') return { mv, ids: [mv.cardId], meldId: mv.meldId, text: `Podmień jokera kartą ${rummyCardName(card(mv.cardId))} — joker wróci do Ciebie i wyłożysz go w tej turze.` };
+      if (mv.type === 'layoff') return { mv, ids: mv.cardIds, meldId: mv.meldId, text: `Dołóż ${rummyNames(mv.cardIds.map(card))} do układu ${rummyNames(meldOf(mv.meldId).cards)}.` };
+      const c = card(mv.cardId);
+      return { mv, ids: [mv.cardId], text: `Odrzuć ${rummyCardName(c)} — ${mv.links === 0 ? 'z niczym się nie łączy' : 'daje najmniej szans na układ'}${getRummyCardPoints(c) >= 10 ? `, a zostając w ręce kosztuje ${getRummyCardPoints(c)} pkt` : ''}.` };
+    }
+
+    // Ręka ułożona układami: gotowe układy na początku, reszta kolorami.
+    function rummySortByMelds(hand) {
+      const plan = rummyPlan(hand, { value: m => m.size * 10 + m.points - m.j * 12 });
+      return [...plan.melds.flatMap(m => m.cards.map(rummyPlain)), ...sortHand(plan.left, 'suit')];
     }
 
     // =========================================================================
@@ -6136,11 +6504,11 @@
       return list;
     }
 
-    function HandSortBar({ value, onChange }) {
+    function HandSortBar({ value, onChange, options = HAND_SORT_OPTIONS, label = 'Sortuj' }) {
       return (
         <div className="hand-sort" role="group" aria-label="Sortowanie ręki">
-          <span className="hand-sort-label">Sortuj</span>
-          {HAND_SORT_OPTIONS.map(o => (
+          {label && <span className="hand-sort-label">{label}</span>}
+          {options.map(o => (
             <button
               key={o.id}
               type="button"
@@ -6790,6 +7158,199 @@
       rummy: { a: '#0A5C44', b: '#0F7A5A', glow: '#8BEBC0', bg: 'linear-gradient(160deg, #E2F4EB 0%, #BCE3D0 100%)', nbg: 'radial-gradient(130% 90% at 90% 100%, rgba(61,214,140,0.24) 0%, transparent 58%), linear-gradient(160deg, #1B2220 0%, #17181B 100%)' }
     };
 
+    // ======================= REMIK: układy na stole, ręka w dwóch rzędach, podpowiedzi =======================
+    const RUMMY_SORTS = [{ id: 'meld', label: 'Układy' }, { id: 'suit', label: 'Kolor' }, { id: 'rank', label: 'Figura' }];
+
+    // Mała karta w układzie na stole. Joker pokazuje kartę, którą zastępuje (z gwiazdką).
+    function RummyMini({ card }) {
+      const joker = card.rank === 'JOKER';
+      const face = joker ? card.as : card;
+      const red = face && (face.suit === 'hearts' || face.suit === 'diamonds');
+      return (
+        <span className={`rummy-mini inspect-modal-anim ${red ? 'red' : ''} ${joker ? 'joker' : ''}`} title={joker && face ? `Joker jako ${face.rank}${SUIT_META[face.suit].symbol}` : undefined}>
+          {joker && <i aria-hidden="true">★</i>}
+          {face ? <><b>{face.rank}</b><span>{SUIT_META[face.suit].symbol}</span></> : <b>★</b>}
+        </span>
+      );
+    }
+
+    // Ręka: na telefonie przy ponad 8 kartach dwa rzędy — w każdą kartę da się trafić palcem.
+    function RummyHand({ cards, renderCard }) {
+      const ref = useRef(null);
+      const [width, setWidth] = useState(0);
+      useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        const measure = () => setWidth(el.clientWidth);
+        measure();
+        if (!window.ResizeObserver) return;
+        const ro = new ResizeObserver(measure);
+        ro.observe(el);
+        return () => ro.disconnect();
+      }, []);
+      const wide = window.innerWidth >= 640;
+      const cw = wide ? 90 : 74;
+      const split = !wide && cards.length > 8 ? Math.ceil(cards.length / 2) : cards.length;
+      const rows = [cards.slice(0, split), cards.slice(split)].filter(r => r.length);
+      return (
+        <div ref={ref} className={`rummy-hand ${rows.length > 1 ? 'two' : ''}`}>
+          {rows.map((row, ri) => {
+            const longest = rows[0].length;
+            const gap = longest > 1 && width ? Math.min(8, (width - 12 - cw) / (longest - 1) - cw) : -30;
+            return (
+              <div key={ri} className="rummy-row" style={{ '--gap': `${gap}px` }}>
+                {row.map(c => <div key={c.id} className="rummy-slot">{renderCard(c)}</div>)}
+              </div>
+            );
+          })}
+        </div>
+      );
+    }
+
+    function RummyGameView({ room, me, selected, setSelected, onMove, onUndo, onHint, timeLeft }) {
+      const rs = room.rummy, s = rummySettingsOf(room);
+      const hand = rs.hands[me] || [];
+      const [sort, setSort] = useState(() => { try { const v = localStorage.getItem('asy_wasy_rummy_sort'); return RUMMY_SORTS.some(o => o.id === v) ? v : 'meld'; } catch (e) { return 'meld'; } });
+      const changeSort = v => { setSort(v); try { localStorage.setItem('asy_wasy_rummy_sort', v); } catch (e) {} };
+      const [choice, setChoice] = useState(null); // układ, do którego karta pasuje na dwa sposoby
+      const handKey = hand.map(c => c.id).join();
+      const ready = useMemo(() => rummyPlan(hand, { value: m => m.size * 10 + m.points - m.j * 12 }), [handKey]);
+      const cards = useMemo(() => (sort === 'meld' ? rummySortByMelds(hand) : sortHand(hand, sort)), [handKey, sort]);
+      const opened = Boolean(rs.opened[me]);
+      const opening = useMemo(() => (opened ? null : rummyOpening(hand, s)), [handKey, opened, s.opening, s.cleanRun]);
+      const turnPlayer = room.players[rs.currentTurnIdx];
+      const isMyTurn = Boolean(turnPlayer && turnPlayer.id === me && room.status === 'playing');
+      const acting = isMyTurn && rs.hasDrawn;
+      const top = rs.discardPile[rs.discardPile.length - 1];
+      const picked = hand.filter(c => selected.includes(c.id));
+      const pickKey = picked.map(c => c.id).join();
+      useEffect(() => { setChoice(null); }, [pickKey, rs.currentTurnIdx, rs.lastEvent]);
+      const split = useMemo(() => (picked.length >= 3 ? rummySplit(picked, !opened && s.cleanRun) : null), [pickKey, opened]);
+      const mustUse = acting ? (rs.mustUse || []).filter(id => hand.some(c => c.id === id)) : [];
+
+      const fitOf = m => {
+        if (!acting || !opened || picked.length === 0) return null;
+        const add = Boolean(rummyExtend(m, picked));
+        const swap = picked.length === 1 && rummyJokerSlot(m, picked[0]) !== -1;
+        return add || swap ? { add, swap } : null;
+      };
+      const fits = {};
+      rs.melds.forEach(m => { const f = fitOf(m); if (f) fits[m.id] = f; });
+      const nFits = Object.keys(fits).length;
+      // Pasujący układ może być poniżej widocznej części stołu — przewijamy do pierwszego.
+      const meldsRef = useRef(null);
+      const fitKey = Object.keys(fits).join();
+      useEffect(() => {
+        const box = meldsRef.current, el = fitKey && box && box.querySelector('.rummy-meld.fits');
+        if (!el) return;
+        const a = box.getBoundingClientRect(), b = el.getBoundingClientRect();
+        if (b.top < a.top || b.bottom > a.bottom) box.scrollTop += b.top - a.top - 6;
+      }, [fitKey]);
+      const tapMeld = m => {
+        const f = fits[m.id];
+        if (!f) return;
+        if (f.add && f.swap) setChoice(m.id);
+        else onMove(f.swap ? { type: 'swap', meldId: m.id, cardId: picked[0].id } : { type: 'layoff', meldId: m.id, cardIds: picked.map(c => c.id) });
+      };
+      const plan = opened ? (ready.melds.length ? ready : null) : opening;
+      const short = split && !opened && split.points < s.opening;
+      const noClean = split && !opened && s.cleanRun && !split.melds.some(m => m.type === 'run' && m.clean);
+
+      const hint = !isMyTurn ? `Ruch: ${turnPlayer ? turnPlayer.name : '…'}`
+        : !rs.hasDrawn ? 'Twój ruch — dobierz kartę'
+        : mustUse.length ? 'Wyłóż jokera ★'
+        : 'Twój ruch — wyłóż lub odrzuć';
+
+      const actions = !isMyTurn ? <div className="poker-wait flex-1">{turnPlayer ? `${turnPlayer.name} gra…` : 'Chwila…'}</div>
+        : !rs.hasDrawn ? (
+          <>
+            <button onClick={() => onMove({ type: 'draw', fromDiscard: false })} className="tactile-btn btn-gold text-sm w-full">Dobierz z talii</button>
+            {top && <button onClick={() => onMove({ type: 'draw', fromDiscard: true })} className="tactile-btn btn-paper text-sm w-full">Weź {top.rank === 'JOKER' ? 'Jokera' : `${top.rank}${SUIT_META[top.suit].symbol}`} ze stosu</button>}
+          </>
+        ) : choice ? (
+          <>
+            <button onClick={() => onMove({ type: 'swap', meldId: choice, cardId: picked[0].id })} className="tactile-btn btn-gold text-sm w-full">Podmień jokera ★</button>
+            <button onClick={() => onMove({ type: 'layoff', meldId: choice, cardIds: picked.map(c => c.id) })} className="tactile-btn btn-paper text-sm w-full">Dołóż do układu</button>
+          </>
+        ) : picked.length === 0 ? (
+          plan
+            ? <button onClick={() => onMove({ type: 'meld', cardIds: [...plan.used] })} className="tactile-btn btn-emerald text-sm w-full">{opened ? 'Wyłóż gotowe' : 'Otwórz się'} · {plan.points} pkt</button>
+            : <p className="rummy-tip">Zaznacz karty: jedną do odrzucenia albo cały układ do wyłożenia.</p>
+        ) : (
+          <>
+            {split && !short && !noClean && <button onClick={() => onMove({ type: 'meld', cardIds: selected })} className="tactile-btn btn-emerald text-sm w-full">Wyłóż · {split.points} pkt</button>}
+            {split && (short || noClean) && <p className="rummy-tip warn">{short ? `Te układy mają ${split.points} z ${s.opening} pkt na otwarcie.` : 'Na otwarcie potrzebny jest sekwens bez jokera.'}</p>}
+            {picked.length === 1 && <button onClick={() => onMove({ type: 'discard', cardId: picked[0].id })} className="tactile-btn btn-coral text-sm w-full">Odrzuć {rummyCardName(picked[0])}</button>}
+            {nFits > 0 && <p className="rummy-tip ok">{nFits === 1 ? 'Dotknij zielonego układu' : 'Dotknij jednego z zielonych układów'}, żeby {Object.values(fits).every(f => f.swap && !f.add) ? 'wziąć jokera' : 'dołożyć'}.</p>}
+            {!split && picked.length !== 1 && nFits === 0 && <p className="rummy-tip">{picked.length === 2 ? 'Układ ma co najmniej 3 karty.' : 'Te karty nie dzielą się na same układy.'}</p>}
+          </>
+        );
+
+      return (
+        <div className="flex-1 flex flex-col gap-2">
+          <div className="emerald-table rummy-table p-2.5 flex-1 flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="px-2.5 py-1 rounded-full bg-black/25 font-bold text-[#F7F5F0] truncate" aria-live="polite">{rs.lastEvent}</span>
+              {timeLeft != null && isMyTurn && <span className={`poker-clock ${timeLeft <= 10 ? 'low' : ''}`}>⏱ {timeLeft}s</span>}
+            </div>
+
+            <div className="rummy-top">
+              <button type="button" className="rummy-pile" disabled={!isMyTurn || rs.hasDrawn} onClick={() => onMove({ type: 'draw', fromDiscard: false })} aria-label={`Talia, ${rs.deck.length} kart`}>
+                <PlayingCardView faceDown small className={isMyTurn && !rs.hasDrawn ? 'playable' : ''} />
+                <span>Talia {rs.deck.length}</span>
+              </button>
+              <button type="button" className="rummy-pile" disabled={!isMyTurn || rs.hasDrawn || !top} onClick={() => onMove({ type: 'draw', fromDiscard: true })} aria-label={top ? `Stos, na wierzchu ${rummyCardName(top)}` : 'Stos pusty'}>
+                {top ? <PlayingCardView key={top.id} card={top} small playable={isMyTurn && !rs.hasDrawn} className="inspect-modal-anim" /> : <span className="poker-slot" style={{ width: 48, height: 70 }} />}
+                <span>Stos</span>
+              </button>
+              <div className="rummy-actions">{actions}</div>
+            </div>
+
+            <div ref={meldsRef} className={`rummy-melds custom-scroll ${rs.melds.length > 4 ? 'dense' : ''}`} aria-label="Układy na stole">
+              {rs.melds.length === 0
+                ? <p className="rummy-empty">Tu pojawią się wyłożone układy. Po otwarciu dołożysz do każdego z nich, także do cudzych.</p>
+                : rs.melds.map(m => {
+                  const f = fits[m.id];
+                  return (
+                    <button key={m.id} type="button" onClick={() => tapMeld(m)} disabled={!f} className={`rummy-meld ${f ? 'fits' : ''} ${choice === m.id ? 'chosen' : ''}`}
+                      aria-label={`Układ gracza ${m.ownerId === me ? 'Ty' : m.ownerName}: ${rummyNames(m.cards)}${f ? (f.swap && !f.add ? ' — podmień jokera' : ' — dołóż') : ''}`}>
+                      <span className="rummy-owner">{m.ownerId === me ? 'Ty' : m.ownerName}{f ? (f.swap ? ' · weź ★' : ' · dołóż') : ''}</span>
+                      <span className="rummy-cards">{m.cards.map(c => <RummyMini key={c.id} card={c} />)}</span>
+                    </button>
+                  );
+                })}
+            </div>
+          </div>
+
+          <div className="bento-card px-2 pt-2 pb-1.5">
+            <div className="flex items-center justify-between gap-2 px-1">
+              <span className={`text-xs font-extrabold truncate ${isMyTurn ? 'text-[#0B463C]' : 'text-[#586560]'}`}>{isMyTurn ? '● ' : ''}{hint}</span>
+              <span className={`rummy-open ${opened || opening ? 'ok' : ''}`}>{opened ? `✓ w ręce ${rummyHandPoints(hand)} pkt` : `układy ${ready.points} z ${s.opening} pkt`}</span>
+            </div>
+            <div className="rummy-bar">
+              <HandSortBar value={sort} onChange={changeSort} options={RUMMY_SORTS} label={null} />
+              <span className="flex items-center gap-1.5">
+                {acting && rs.undo && rs.undo.moves > 0 && <button type="button" onClick={onUndo} className="hand-sort-btn" aria-label="Cofnij wyłożenia z tej tury">Cofnij</button>}
+                {picked.length > 0 && <button type="button" onClick={() => setSelected([])} className="hand-sort-btn" aria-label="Odznacz karty">✕ {picked.length}</button>}
+                {isMyTurn && <button type="button" onClick={onHint} className="hand-sort-btn" aria-label="Podpowiedź">💡{picked.length === 0 && !(rs.undo && rs.undo.moves > 0) ? ' Podpowiedź' : ''}</button>}
+              </span>
+            </div>
+            <RummyHand
+              cards={cards}
+              renderCard={card => (
+                <PlayingCardView
+                  card={card}
+                  selected={selected.includes(card.id)}
+                  className={`${ready.used.has(card.id) ? 'in-meld' : ''} ${mustUse.includes(card.id) ? 'must-use' : ''} ${rs.undo && isMyTurn && rs.undo.drawnId === card.id ? 'fresh' : ''}`}
+                  onClick={() => setSelected(prev => (prev.includes(card.id) ? prev.filter(id => id !== card.id) : [...prev, card.id]))}
+                />
+              )}
+            />
+          </div>
+        </div>
+      );
+    }
+
     // ======================= POKER: widok stołu, licytacja i pomocnik =======================
     const POKER_STREET_LABEL = { preflop: 'Przed flopem', flop: 'Flop', turn: 'Turn', river: 'River', handEnd: 'Koniec rozdania', over: 'Koniec' };
     const POKER_HAND_GRADE = { top: 'Bardzo mocna ręka', good: 'Mocna ręka', ok: 'Grywalna ręka', weak: 'Słaba ręka', bad: 'Bardzo słaba ręka' };
@@ -7232,6 +7793,10 @@
       const [pokerSettings, setPokerSettings] = useState(() => {
         try { return { ...DEFAULT_POKER_SETTINGS, ...(JSON.parse(localStorage.getItem('asy_wasy_poker_v1') || '{}') || {}) }; } catch (e) { return { ...DEFAULT_POKER_SETTINGS }; }
       });
+      const [rummySettings, setRummySettings] = useState(() => {
+        try { return { ...DEFAULT_RUMMY_SETTINGS, ...(JSON.parse(localStorage.getItem('asy_wasy_rummy_v1') || '{}') || {}) }; } catch (e) { return { ...DEFAULT_RUMMY_SETTINGS }; }
+      });
+      useEffect(() => { try { localStorage.setItem('asy_wasy_rummy_v1', JSON.stringify(rummySettings)); } catch (e) {} }, [rummySettings]);
       const [pokerHelp, setPokerHelp] = useState(() => { try { return localStorage.getItem('asy_wasy_poker_help') !== '0'; } catch (e) { return true; } });
       useEffect(() => {
         try {
@@ -7595,7 +8160,7 @@
 
       // Live Clock for Makao Turn Timer
       useEffect(() => {
-        if (screen !== 'game' || !['makao', 'poker'].includes(room?.gameType) || room?.status !== 'playing' || !(room?.isOnline || (room?.gameType === 'makao' && room?.makaoRules?.blitz))) return;
+        if (screen !== 'game' || !['makao', 'poker', 'rummy'].includes(room?.gameType) || room?.status !== 'playing' || !(room?.isOnline || (room?.gameType === 'makao' && room?.makaoRules?.blitz))) return;
         setNowTick(Date.now());
         const iv = setInterval(() => setNowTick(Date.now()), 1000);
         return () => clearInterval(iv);
@@ -7764,7 +8329,8 @@
           sabSettings: sSettings,
           makao: gameType === 'makao' ? initMakaoState(players, mRules) : null,
           saboteur: gameType === 'saboteur' ? initSaboteurState(players, sSettings, 1) : null,
-          rummy: gameType === 'rummy' ? initRummyState(players) : null,
+          rummy: gameType === 'rummy' ? initRummyState(players, rummySettings, 1) : null,
+          rummySettings: { ...rummySettings },
           pokerSettings: { ...pokerSettings },
           poker: gameType === 'poker' ? initPokerState(players, pokerSettings) : null,
           winnerInfo: null
@@ -7812,7 +8378,8 @@
           sabSettings: sSettings,
           makao: gameType === 'makao' ? initMakaoState(players, mRules) : null,
           saboteur: gameType === 'saboteur' ? initSaboteurState(players, sSettings, 1) : null,
-          rummy: gameType === 'rummy' ? initRummyState(players) : null,
+          rummy: gameType === 'rummy' ? initRummyState(players, rummySettings, 1) : null,
+          rummySettings: { ...rummySettings },
           pokerSettings: { ...pokerSettings },
           poker: gameType === 'poker' ? initPokerState(players, pokerSettings) : null,
           winnerInfo: null
@@ -7849,6 +8416,7 @@
           makao: null,
           saboteur: null,
           rummy: null,
+          rummySettings: { ...rummySettings },
           pokerSettings: { ...pokerSettings },
           poker: null,
           winnerInfo: null
@@ -7949,7 +8517,7 @@
           winnerInfo: null,
           makao: prev.gameType === 'makao' ? initMakaoState(players, prev.makaoRules) : null,
           saboteur: prev.gameType === 'saboteur' ? initSaboteurState(players, prev.sabSettings, prev.round || 1) : null,
-          rummy: prev.gameType === 'rummy' ? initRummyState(players) : null,
+          rummy: prev.gameType === 'rummy' ? initRummyState(players, prev.rummySettings, prev.round || 1) : null,
           poker: prev.gameType === 'poker' ? initPokerState(players, prev.pokerSettings || DEFAULT_POKER_SETTINGS) : null
         }));
         setScreen('game');
@@ -8000,7 +8568,7 @@
             winnerInfo: null,
             makao: prev.gameType === 'makao' ? initMakaoState(players, prev.makaoRules) : null,
             saboteur: prev.gameType === 'saboteur' ? initSaboteurState(players, prev.sabSettings, nextRound) : null,
-            rummy: prev.gameType === 'rummy' ? initRummyState(players) : null,
+            rummy: prev.gameType === 'rummy' ? initRummyState(players, prev.rummySettings, nextRound) : null,
             poker: prev.gameType === 'poker' ? initPokerState(players, prev.pokerSettings || DEFAULT_POKER_SETTINGS) : null
           };
         });
@@ -8514,27 +9082,17 @@
       // =======================================================================
       // 9. RUMMY (REMIK KLUBOWY) ACTIONS
       // =======================================================================
-      const executeRummyDraw = (actorId, fromDiscard = false) => {
-        const res = applyRummyDraw(roomRef.current, actorId, fromDiscard);
-        if (commitTurnResult(res, actorId, 'rummy') && actorId === activePlayerId) SoundFX.draw();
-      };
-
-      const executeRummyMeld = (actorId, cardIds) => {
-        const res = applyRummyMeld(roomRef.current, actorId, cardIds);
-        if (!commitTurnResult(res, actorId, 'rummy')) return;
+      const executeRummy = (actorId, mv) => {
+        const curr = roomRef.current;
+        if (!curr) return null;
+        const res = mv.type === 'undo' ? applyRummyUndo(curr, actorId) : mv.type === 'timeout' ? applyRummyTimeout(curr, actorId) : applyRummyMove(curr, actorId, mv);
+        const done = commitTurnResult(res, actorId, 'rummy');
+        if (!done) return res;
         if (actorId === activePlayerId) {
-          SoundFX.play();
           setRummySelectedIds([]);
+          if (mv.type === 'draw' || mv.type === 'undo') SoundFX.draw(); else SoundFX.play();
         }
-      };
-
-      const executeRummyDiscard = (actorId, cardId) => {
-        const res = applyRummyDiscard(roomRef.current, actorId, cardId);
-        if (!commitTurnResult(res, actorId, 'rummy')) return;
-        if (actorId === activePlayerId) {
-          SoundFX.play();
-          setRummySelectedIds([]);
-        }
+        return res;
       };
 
       // =======================================================================
@@ -8614,27 +9172,36 @@
         return pokerOpenOdds(hands, ps.board);
       }, [room?.gameType, room?.poker?.runout, room?.poker?.handNo, room?.poker?.board?.length]);
 
-      // Limit czasu online: odliczamy od chwili, gdy ten telefon zobaczył ruch (zegary telefonów mogą się różnić).
-      const pokerTurnKey = room?.gameType === 'poker' && room.poker ? `${room.poker.handNo}|${room.poker.street}|${room.poker.currentTurnIdx}|${room.poker.currentBet}` : '';
-      const pokerTurnSeen = useRef({ key: '', at: 0 });
-      if (pokerTurnSeen.current.key !== pokerTurnKey) pokerTurnSeen.current = { key: pokerTurnKey, at: Date.now() };
-      const pokerLimit = room?.isOnline && room?.gameType === 'poker' ? Number({ ...DEFAULT_POKER_SETTINGS, ...(room.pokerSettings || {}) }.turnTime) || 0 : 0;
-      const pokerTimeLeft = pokerLimit > 0 ? Math.max(0, Math.ceil(pokerLimit - (nowTick - pokerTurnSeen.current.at) / 1000)) : null;
+      // Limit czasu online (Poker i Remik): odliczamy od chwili, gdy ten telefon zobaczył ruch (zegary telefonów mogą się różnić).
+      const turnState = room?.gameType === 'poker' ? room.poker : room?.gameType === 'rummy' ? room.rummy : null;
+      const turnKey = !turnState ? '' : room.gameType === 'poker'
+        ? `${turnState.handNo}|${turnState.street}|${turnState.currentTurnIdx}|${turnState.currentBet}`
+        : `${room.round}|${turnState.turnNo}|${turnState.currentTurnIdx}`;
+      const turnSeen = useRef({ key: '', at: 0 });
+      if (turnSeen.current.key !== turnKey) turnSeen.current = { key: turnKey, at: Date.now() };
+      const turnLimit = !room?.isOnline || !turnState ? 0
+        : Number((room.gameType === 'poker' ? { ...DEFAULT_POKER_SETTINGS, ...(room.pokerSettings || {}) } : rummySettingsOf(room)).turnTime) || 0;
+      const turnTimeLeft = turnLimit > 0 ? Math.max(0, Math.ceil(turnLimit - (nowTick - turnSeen.current.at) / 1000)) : null;
       useEffect(() => {
         const curr = roomRef.current;
-        if (!pokerLimit || !curr || curr.status !== 'playing' || !curr.poker) return;
-        const tp = curr.players[curr.poker.currentTurnIdx];
+        const st = curr && gameStateOf(curr);
+        if (!turnLimit || !st || curr.status !== 'playing' || !['poker', 'rummy'].includes(curr.gameType)) return;
+        const tp = curr.players[st.currentTurnIdx];
         if (!tp || tp.isBot) return;
         const mine = tp.id === playerId;
-        const elapsed = (nowTick - pokerTurnSeen.current.at) / 1000;
+        const elapsed = (nowTick - turnSeen.current.at) / 1000;
         // Własny ruch kończymy sami; za nieobecnego robi to gospodarz (z zapasem 5 s).
-        if ((mine && elapsed >= pokerLimit) || (!mine && curr.hostId === playerId && elapsed >= pokerLimit + 5)) {
-          const L = pokerLegal(curr.players, curr.poker, tp.id);
-          if (!L) return;
-          if (mine) showToast(L.canCheck ? 'Czas minął ⏱ — czekasz' : 'Czas minął ⏱ — pas', 'info');
-          executePokerAction(tp.id, { type: L.canCheck ? 'check' : 'fold' });
+        if (!((mine && elapsed >= turnLimit) || (!mine && curr.hostId === playerId && elapsed >= turnLimit + 5))) return;
+        if (curr.gameType === 'rummy') {
+          if (mine) showToast('Czas minął ⏱ — odrzucam za Ciebie kartę', 'info');
+          executeRummy(tp.id, { type: 'timeout' });
+          return;
         }
-      }, [nowTick, pokerLimit]);
+        const L = pokerLegal(curr.players, st, tp.id);
+        if (!L) return;
+        if (mine) showToast(L.canCheck ? 'Czas minął ⏱ — czekasz' : 'Czas minął ⏱ — pas', 'info');
+        executePokerAction(tp.id, { type: L.canCheck ? 'check' : 'fold' });
+      }, [nowTick, turnLimit]);
 
       const pokerAdvanceRef = useRef(null);
       pokerAdvanceRef.current = pokerAdvanceHand;
@@ -8726,14 +9293,17 @@
         }
 
         if (curr.gameType === 'rummy') {
+          const slip = BOT_LEVELS[botLevel].mistake;
+          const owes = (gState.mustUse || []).length > 0; // odzyskany joker musi wrócić na stół
           let move = chooseRummyBotMove(curr, turnPlayer.id);
-          const rh = gState.hands[turnPlayer.id] || [];
-          if (move.type === 'discard' && rh.length > 0 && Math.random() < BOT_LEVELS[botLevel].mistake) {
-            move = { type: 'discard', cardId: rh[Math.floor(Math.random() * rh.length)].id };
+          // Słabszy bot czasem przeoczy dołożenie albo wyrzuci przypadkową kartę.
+          if (!owes && ['layoff', 'swap'].includes(move.type) && Math.random() < slip) move = chooseRummyBotMove(curr, turnPlayer.id, { ...RUMMY_STYLE, table: false });
+          if (move.type === 'discard' && Math.random() < slip) {
+            const any = (gState.hands[turnPlayer.id] || []).filter(c => c.rank !== 'JOKER' && c.id !== gState.tookId);
+            if (any.length) move = { type: 'discard', cardId: any[Math.floor(Math.random() * any.length)].id };
           }
-          if (move.type === 'draw') executeRummyDraw(turnPlayer.id, move.fromDiscard);
-          else if (move.type === 'meld') executeRummyMeld(turnPlayer.id, move.cardIds);
-          else executeRummyDiscard(turnPlayer.id, move.cardId);
+          const res = executeRummy(turnPlayer.id, move);
+          if (res && res.error) executeRummy(turnPlayer.id, { type: 'timeout' });
         }
       };
       // Ref trzyma zawsze najświeższą wersję funkcji — inaczej bot używałby starego stanu
@@ -8823,7 +9393,7 @@
         // Komendy czatu (nie trafiają do rozmowy): /reset wznawia bota, gdy utknął.
         if (['/reset', '/bot'].includes(text.toLowerCase())) {
           const hasBot = curr.players.some(p => p.isBot);
-          const state = curr.makao || curr.saboteur || curr.rummy;
+          const state = gameStateOf(curr);
           const turnPlayer = state ? curr.players[state.currentTurnIdx] : null;
           if (!hasBot) showToast('Przy tym stole nie ma bota', 'info');
           else if (!turnPlayer || !turnPlayer.isBot) showToast('Teraz nie jest tura bota — zresetuję go, gdy przyjdzie jego kolej', 'info');
@@ -8873,7 +9443,7 @@
       };
 
       // Boty komentują to, co dzieje się na stole (nie za często, żeby nie zagadały gry).
-      const tableEvent = room ? (room.makao || room.saboteur || room.rummy)?.lastEvent : null;
+      const tableEvent = room ? gameStateOf(room)?.lastEvent : null;
       useEffect(() => {
         const curr = roomRef.current;
         if (!curr || !tableEvent || screen !== 'game') return;
@@ -8946,7 +9516,7 @@
           shadowColor: '#8EC4B0',
           pillBg: '#DCFCE7',
           pillText: '#065F46',
-          desc: 'Twórz czyste sekwensy i trójki na 2 taliach (104 karty). Zbierz 30 punktów na otwarcie i wyłóż wszystkie karty!',
+          desc: 'Układaj sekwensy i trójki, dokładaj karty do układów na stole i podbieraj jokery. Kto pierwszy bez kart, ten wygrywa!',
           artSvg: (
             <svg viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="gRm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A7F3D0"/><stop offset="1" stop-color="#1E9A74"/></linearGradient></defs><rect x="8" y="30" width="24" height="36" rx="7" fill="#6EE7B7" opacity="0.7"/><rect x="26" y="22" width="24" height="36" rx="7" fill="#34C79A"/><rect x="44" y="14" width="26" height="40" rx="7" fill="url(#gRm)"/><circle cx="57" cy="34" r="3" fill="#0C1C18"/><circle cx="57" cy="45" r="3" fill="#0C1C18"/><circle cx="51" cy="40" r="3" fill="#0C1C18"/><path d="M66 60l10 10M76 60L66 70" stroke="#6EE7B7" stroke-width="2.6" stroke-linecap="round" opacity="0.8"/></svg>
           )
@@ -9282,12 +9852,16 @@
                   );
                 })()}
 
-                {room.gameType === 'rummy' && (
-                  <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
-                    <span className="px-2.5 py-1 rounded-full bg-[#F7F5F0] border border-[#E5E2DC]">2 talie (104 karty + 4 Jokery)</span>
-                    <span className="px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#065F46]">Otwarcie: 30 pkt</span>
-                  </div>
-                )}
+                {room.gameType === 'rummy' && (() => {
+                  const rs = rummySettingsOf(room);
+                  return (
+                    <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
+                      <span className="px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#065F46]">Otwarcie: {rs.opening} pkt{rs.cleanRun ? ' + czysty sekwens' : ''}</span>
+                      <span className="px-2.5 py-1 rounded-full bg-[#F7F5F0] border border-[#E5E2DC]">Po {rs.handSize} kart, 2 talie i 4 jokery</span>
+                      <span className="px-2.5 py-1 rounded-full bg-[#F7F5F0] border border-[#E5E2DC]">{rs.mode === 'points' ? `Mecz do ${rs.limit} pkt karnych` : 'Każda runda osobno'}</span>
+                    </div>
+                  );
+                })()}
               </section>
 
               {room.hostId === playerId ? (
@@ -9406,6 +9980,8 @@
                         if (place >= 0) return <div className="seat-status">🏅 {place + 1}. miejsce</div>;
                         if (isOneCardAlert || isTurn) return <div className="seat-status">{isOneCardAlert ? (saidIt ? 'MAKAO!' : 'ostatnia!') : 'ruch'}</div>;
                         if (room.gameType === 'makao' && room.makaoRules?.pointsMode) return <div className="seat-status">{p.penalty || 0} pkt karnych</div>;
+                        if (room.gameType === 'rummy' && room.rummySettings?.mode === 'points') return <div className="seat-status">{p.penalty || 0}<span className="st-word"> pkt</span></div>;
+                        if (room.gameType === 'rummy' && room.rummy?.opened?.[p.id]) return <div className="seat-status" title="Otwarte: może dokładać do układów">✓<span className="st-word"> otwarte</span></div>;
                         return null;
                       })()}
                       </>
@@ -9429,7 +10005,7 @@
                   onNext={() => pokerAdvanceRef.current && pokerAdvanceRef.current()}
                   onEndCash={pokerEndCash}
                   odds={pokerOdds}
-                  timeLeft={pokerTimeLeft}
+                  timeLeft={turnTimeLeft}
                 />
               )}
 
@@ -9833,131 +10409,23 @@
               {/* ===============================================================
                   GAME VIEW C: REMIK KLUBOWY
               ================================================================ */}
-              {room.gameType === 'rummy' && room.rummy && (() => {
-                const rs = room.rummy;
-                const myHand = sortHand(rs.hands[activePlayerId] || [], handSort);
-                const topDiscard = rs.discardPile[rs.discardPile.length - 1];
-                const isMyTurn = room.players[rs.currentTurnIdx]?.id === activePlayerId && room.status === 'playing';
-                const selectedCards = myHand.filter(c => rummySelectedIds.includes(c.id));
-                const previewMeld = validateRummyMeld(selectedCards);
-
-                return (
-                  <div className="flex-1 flex flex-col justify-between gap-2.5">
-                    <div className="emerald-table p-4 flex-1 flex flex-col justify-between min-h-[240px]">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="px-2.5 py-1 rounded-full bg-black/25 font-bold truncate">{rs.lastEvent}</span>
-                        <span className="px-2.5 py-1 rounded-full bg-white/15 font-extrabold">
-                          {rs.opened[activePlayerId] ? '✓ Otwarte' : 'Otwarcie: 30 pkt'}
-                        </span>
-                      </div>
-
-                      {/* Stock & Discard */}
-                      <div className="flex items-center justify-center gap-8 my-2">
-                        <div className="flex flex-col items-center gap-1">
-                          <PlayingCardView
-                            faceDown
-                            small
-                            onClick={() => isMyTurn && !rs.hasDrawn && executeRummyDraw(activePlayerId, false)}
-                          />
-                          <span className="text-[11px] font-bold text-[#CBE0DA]">Talia ({rs.deck.length})</span>
-                        </div>
-                        <div className="flex flex-col items-center gap-1">
-                          {topDiscard ? (
-                            <PlayingCardView
-                              card={topDiscard}
-                              small
-                              playable={isMyTurn && !rs.hasDrawn}
-                              onClick={() => isMyTurn && !rs.hasDrawn && executeRummyDraw(activePlayerId, true)}
-                            />
-                          ) : (
-                            <div className="w-12 h-16 rounded-lg border border-dashed border-white/30" />
-                          )}
-                          <span className="text-[11px] font-bold text-[#CBE0DA]">Odkryta</span>
-                        </div>
-                      </div>
-
-                      {/* Melds on Table */}
-                      <div className="bg-black/20 rounded-2xl p-2.5 max-h-28 overflow-y-auto custom-scroll">
-                        {rs.melds.length === 0 ? (
-                          <p className="text-[11px] text-center text-[#CBE0DA]/75 py-2">
-                            Wyłożone układy pojawią się tutaj
-                          </p>
-                        ) : (
-                          <div className="flex flex-wrap gap-2">
-                            {rs.melds.map(m => (
-                              <div key={m.id} className="flex items-center gap-1 bg-white/10 px-2 py-1 rounded-xl">
-                                <span className="text-[10px] font-bold text-[#FDE68A] mr-1">{m.ownerName}:</span>
-                                {m.cards.map(c => (
-                                  <span key={c.id} className="text-xs font-black bg-white text-[#18221F] px-1.5 py-0.5 rounded">
-                                    {c.rank === 'JOKER' ? '★' : `${c.rank}${SUIT_META[c.suit]?.symbol}`}
-                                  </span>
-                                ))}
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Rummy Action Buttons */}
-                      <div className="flex items-center justify-center gap-2 pt-1">
-                        {isMyTurn && !rs.hasDrawn && (
-                          <button onClick={() => executeRummyDraw(activePlayerId, false)} className="tactile-btn btn-gold px-4 text-xs">
-                            📥 Dobierz kartę
-                          </button>
-                        )}
-                        {isMyTurn && rs.hasDrawn && rummySelectedIds.length >= 3 && (
-                          <button
-                            onClick={() => executeRummyMeld(activePlayerId, rummySelectedIds)}
-                            className="tactile-btn btn-emerald px-4 text-xs"
-                          >
-                            ✨ Wyłóż układ {previewMeld ? `(${previewMeld.points} pkt)` : ''}
-                          </button>
-                        )}
-                        {isMyTurn && rs.hasDrawn && rummySelectedIds.length === 1 && (
-                          <button
-                            onClick={() => executeRummyDiscard(activePlayerId, rummySelectedIds[0])}
-                            className="tactile-btn btn-coral px-4 text-xs"
-                          >
-                            📤 Odrzuć i zakończ turę
-                          </button>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Player's Hand */}
-                    <div className="bento-card p-2.5">
-                      <div className="flex items-center justify-between px-2 mb-1">
-                        <span className="text-xs font-extrabold text-[#18221F]">
-                          {isMyTurn
-                            ? (!rs.hasDrawn ? '🟢 Dobierz kartę z talii lub stosu' : '🟢 Zaznacz układ (3+) lub 1 kartę do odrzucenia')
-                            : `⏳ Ruch: ${room.players[rs.currentTurnIdx]?.name}`}
-                        </span>
-                        {rummySelectedIds.length > 0 && (
-                          <button onClick={() => setRummySelectedIds([])} className="text-[11px] font-bold text-[#E05A47]">
-                            Odznacz ({rummySelectedIds.length})
-                          </button>
-                        )}
-                      </div>
-                      <HandSortBar value={handSort} onChange={setHandSort} />
-                      <FanHand
-                        cards={myHand}
-                        renderCard={(card) => (
-                          <PlayingCardView
-                            card={card}
-                            selected={rummySelectedIds.includes(card.id)}
-                            playable={isMyTurn}
-                            onClick={() => {
-                              setRummySelectedIds(prev =>
-                                prev.includes(card.id) ? prev.filter(id => id !== card.id) : [...prev, card.id]
-                              );
-                            }}
-                          />
-                        )}
-                      />
-                    </div>
-                  </div>
-                );
-              })()}
+              {room.gameType === 'rummy' && room.rummy && (
+                <RummyGameView
+                  room={room}
+                  me={activePlayerId}
+                  selected={rummySelectedIds}
+                  setSelected={setRummySelectedIds}
+                  onMove={mv => executeRummy(activePlayerId, mv)}
+                  onUndo={() => executeRummy(activePlayerId, { type: 'undo' })}
+                  onHint={() => {
+                    const h = rummyHint(roomRef.current, activePlayerId);
+                    setRummySelectedIds(h.ids);
+                    SoundFX.inspect();
+                    showToast(h.text, 'hint');
+                  }}
+                  timeLeft={room.gameType === 'rummy' ? turnTimeLeft : null}
+                />
+              )}
             </main>
           )}
 
@@ -10240,7 +10708,7 @@
                         <PlayerAvatar avatarId={p.avatarId} frameId={p.frameId} size={24} />
                         <span>{p.name}</span>
                       </span>
-                      <span className="font-black text-[#0F3D36]">{room.gameType === 'poker' && room.poker ? ((room.poker.chips[p.id] || 0) === 0 && room.poker.places?.[p.id] ? `${room.poker.places[p.id]}. miejsce` : `${room.poker.chips[p.id] ?? 0} żetonów`) : room.gameType === 'makao' && room.makaoRules?.pointsMode ? `${p.penalty || 0} karnych` : `${p.score || 0} pkt`}</span>
+                      <span className="font-black text-[#0F3D36]">{room.gameType === 'poker' && room.poker ? ((room.poker.chips[p.id] || 0) === 0 && room.poker.places?.[p.id] ? `${room.poker.places[p.id]}. miejsce` : `${room.poker.chips[p.id] ?? 0} żetonów`) : room.gameType === 'makao' && room.makaoRules?.pointsMode ? `${p.penalty || 0} karnych` : room.gameType === 'rummy' && room.winnerInfo.handPoints ? (room.rummySettings?.mode === 'points' ? `+${room.winnerInfo.handPoints[p.id] || 0} → ${p.penalty || 0} pkt` : room.winnerInfo.handPoints[p.id] ? `${room.winnerInfo.handPoints[p.id]} pkt w ręce` : 'bez kart') : `${p.score || 0} pkt`}</span>
                     </div>
                   ))}
                 </div>
@@ -11042,14 +11510,62 @@
                     );
                   })()}
 
-                  {game === 'rummy' && (
-                    <ul className="p-3.5 rounded-2xl bg-[#F6F3EC] border border-[#E2DDD2] space-y-1.5 text-xs text-[#141A18] font-semibold list-disc pl-7">
-                      <li>Na początku tury dobierz kartę z talii albo ze stosu odkrytego.</li>
-                      <li>Wykładaj grupy (3–4 te same figury) lub sekwensy w jednym kolorze.</li>
-                      <li>Pierwsze wyłożenie musi mieć co najmniej <strong>30 punktów</strong>.</li>
-                      <li>Turę kończysz, odrzucając jedną kartę. Wygrywa ten, kto pierwszy pozbędzie się kart.</li>
-                    </ul>
-                  )}
+                  {game === 'rummy' && (() => {
+                    const rs = { ...DEFAULT_RUMMY_SETTINGS, ...(room?.rummySettings || rummySettings) };
+                    const setRs = patch => {
+                      if (!canEdit) return;
+                      if (room) commitRoomState(prev => ({ ...prev, rummySettings: { ...DEFAULT_RUMMY_SETTINGS, ...(prev.rummySettings || {}), ...patch } }));
+                      setRummySettings(prev => ({ ...prev, ...patch }));
+                      SoundFX.draw();
+                    };
+                    const opt = (on, label, patch, key) => (
+                      <button key={key || label} type="button" disabled={!canEdit} aria-pressed={on} onClick={() => setRs(patch)}
+                        className={`py-2 px-2 rounded-xl text-xs font-extrabold border ${on ? 'bg-[#0F3D36] text-white border-[#0F3D36]' : 'bg-white border-[#E5E2DC] text-[#18221F]'} ${canEdit ? '' : 'opacity-60'}`}>{label}</button>
+                    );
+                    const head = text => <span className="text-[11px] font-extrabold text-[#66736E] block">{text}</span>;
+                    return (
+                      <>
+                        <ul className="p-3.5 rounded-2xl bg-[#F6F3EC] border border-[#E2DDD2] space-y-1.5 text-xs text-[#141A18] font-semibold list-disc pl-7">
+                          <li>W swojej turze <strong>dobierasz kartę</strong> z talii albo wierzchnią ze stosu, potem możesz wykładać, a na koniec <strong>odrzucasz jedną</strong>. Karty wziętej ze stosu nie można od razu odrzucić.</li>
+                          <li><strong>Grupa</strong> to 3–4 takie same figury w różnych kolorach. <strong>Sekwens</strong> to co najmniej 3 kolejne karty w jednym kolorze.</li>
+                          <li><strong>Otwarcie:</strong> pierwsze wyłożenie musi mieć razem {rs.opening} pkt{rs.cleanRun ? ', a w nim sekwens bez jokera' : ''}. Możesz wyłożyć kilka układów naraz, liczy się ich suma.</li>
+                          <li><strong>Dokładanie:</strong> po otwarciu dokładasz karty do każdego układu na stole, także cudzego. Zaznacz kartę i dotknij zielonego układu.</li>
+                          <li><strong>Joker</strong> zastępuje dowolną kartę i liczy się jak ona. W układzie musi być mniej jokerów niż zwykłych kart.</li>
+                          <li><strong>Podmiana jokera:</strong> masz kartę, którą joker zastępuje? Połóż ją w jego miejsce i weź jokera. Musisz go wyłożyć w tej samej turze.</li>
+                          <li><strong>Punkty:</strong> 2–10 według oczek, walet, dama i król po 10, as 11 (w sekwensie A-2-3 tylko 1), joker w ręce 25.</li>
+                          <li>Wygrywa, kto pierwszy pozbędzie się kart. Gdy talia skończy się drugi raz, wygrywa najmniej punktów w ręce.</li>
+                          <li><strong>Remik z ręki:</strong> otwierasz się i kończysz w tej samej turze samymi własnymi układami, bez dokładania do stołu. Punkty rywali liczą się wtedy podwójnie.</li>
+                        </ul>
+                        <div className="space-y-2">
+                          <span className="section-label">Ustawienia stołu</span>
+                          {!canEdit && <p className="text-[11px] font-bold text-[#586560]">{room?.status === 'playing' ? 'Zasady można zmieniać między rundami.' : 'Ustawienia wybiera gospodarz stołu.'}</p>}
+                          <div className="grid grid-cols-2 gap-1.5">
+                            {RUMMY_PRESETS.map(p => {
+                              const on = Object.keys(p.patch).every(k => rs[k] === p.patch[k]);
+                              return (
+                                <button key={p.id} type="button" disabled={!canEdit} aria-pressed={on} onClick={() => setRs(p.patch)}
+                                  className={`text-left p-3 rounded-2xl border ${on ? 'bg-[#0B463C] text-white border-[#0B463C]' : 'bg-white border-[#E2DDD2] text-[#141A18]'} ${canEdit ? '' : 'opacity-60'}`}>
+                                  <span className="block text-sm font-extrabold">{p.name}</span>
+                                  <span className={`block text-[11px] font-semibold mt-0.5 leading-snug ${on ? 'text-[#CBE0DA]' : 'text-[#586560]'}`}>{p.desc}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                          {head('Punkty na otwarcie')}
+                          <div className="grid grid-cols-3 gap-1.5">{[[0, 'Bez progu'], [30, '30'], [51, '51']].map(([v, l]) => opt(rs.opening === v, l, { opening: v }, `o${v}`))}</div>
+                          {head('Czysty sekwens w otwarciu')}
+                          <div className="grid grid-cols-2 gap-1.5">{[[false, 'Niepotrzebny'], [true, 'Wymagany']].map(([v, l]) => opt(rs.cleanRun === v, l, { cleanRun: v }, `c${v}`))}</div>
+                          {head('Karty na start')}
+                          <div className="grid grid-cols-2 gap-1.5">{[10, 13].map(v => opt(rs.handSize === v, String(v), { handSize: v }, `h${v}`))}</div>
+                          {head('Długość gry')}
+                          <div className="grid grid-cols-3 gap-1.5">{[['round', 200, 'Jedna runda'], ['points', 100, 'Do 100 pkt'], ['points', 200, 'Do 200 pkt']].map(([m, l, t]) => opt(rs.mode === m && (m === 'round' || rs.limit === l), t, { mode: m, limit: l }, `m${m}${l}`))}</div>
+                          <p className="text-[11px] font-semibold text-[#586560] leading-snug">W grze na punkty karty zostające w ręce to punkty karne. Gdy ktoś dojdzie do limitu, wygrywa ten, kto ma ich najmniej.</p>
+                          {head('Czas na ruch online')}
+                          <div className="grid grid-cols-3 gap-1.5">{[[45, '45 s'], [60, '60 s'], [0, 'Bez limitu']].map(([v, l]) => opt(rs.turnTime === v, l, { turnTime: v }, `t${v}`))}</div>
+                        </div>
+                      </>
+                    );
+                  })()}
 
                   <button onClick={() => setRulesOpen(false)} className="tactile-btn btn-emerald w-full py-3 text-sm">
                     Gotowe

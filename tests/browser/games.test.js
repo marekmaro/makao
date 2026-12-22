@@ -18,7 +18,7 @@ const { serve, setup, wipeSession, chromium, S, APP } = require('./harness');
   const page = await ctx.newPage();
   const errs = [];
   page.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
-  page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|Failed to load resource|vibrate/.test(m.text())) errs.push('CONSOLE ' + m.text().slice(0, 200)); });
+  page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|Failed to load resource|vibrate|BABEL\] Note/.test(m.text())) errs.push('CONSOLE ' + m.text().slice(0, 200)); });
   const KEY = 'paw_deck_active_session_v1';
   const edit = async (fn) => { await page.evaluate(([k, src]) => { const s = JSON.parse(localStorage.getItem(k)); (new Function('s', src))(s); s.savedAt = Date.now(); localStorage.setItem(k, JSON.stringify(s)); location.reload(); }, [KEY, fn]); await page.waitForTimeout(600); };
   const titles = { makao: 'Makao', saboteur: 'Kocia Ekipa vs Psy', rummy: 'Remik Klubowy', poker: "Poker Texas Hold'em" };
@@ -41,9 +41,9 @@ const { serve, setup, wipeSession, chromium, S, APP } = require('./harness');
       await page.locator('.hand-fan > *').first().click(); await page.waitForTimeout(150);
       await page.getByText('Wymień kartę').click();
     } else if (game === 'rummy') {
-      await page.getByText('📥 Dobierz kartę').click(); await page.waitForTimeout(150);
-      await page.locator('.hand-fit .playing-card').first().click({ force: true, position: { x: 30, y: 40 } }); await page.waitForTimeout(150);
-      await page.getByText('Odrzuć i zakończ turę').click();
+      await page.getByRole('button', { name: 'Dobierz z talii' }).click(); await page.waitForTimeout(200);
+      await page.locator('.rummy-hand .playing-card').first().click({ force: true, position: { x: 14, y: 20 } }); await page.waitForTimeout(150);
+      await page.getByRole('button', { name: /^Odrzuć/ }).click();
     } else if (game === 'poker') {
       for (let i = 0; i < 20 && !(await page.locator('.poker-actions').count()); i++) await page.waitForTimeout(200);
       await page.locator('.poker-actions button', { hasText: /Sprawdzam|Czekam|Va banque/ }).first().click();

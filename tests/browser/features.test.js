@@ -8,7 +8,7 @@ const { serve, setup, wipeSession, chromium, S, APP } = require('./harness');
   await setup(ctx, APP + '/index.html');
   const page = await ctx.newPage(); const errs = []; let ok = true;
   page.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
-  page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|Failed to load resource|vibrate/.test(m.text())) errs.push('CONSOLE ' + m.text().slice(0, 200)); });
+  page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|Failed to load resource|vibrate|BABEL\] Note/.test(m.text())) errs.push('CONSOLE ' + m.text().slice(0, 200)); });
   const check = (cond, label) => { console.log(`  ${cond ? '✓' : '✗'} ${label}`); if (!cond) ok = false; };
   const KEY = 'paw_deck_active_session_v1';
   const fresh = async (rules) => {

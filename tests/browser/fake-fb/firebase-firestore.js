@@ -7,8 +7,15 @@ export function query(col) { return col; }
 export function orderBy() { return null; }
 export function limitToLast() { return null; }
 const post = (op, body) => fetch(`${base}/${op}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json());
-export async function setDoc(ref, data) { await post('set', { path: ref.path, data }); }
-export async function addDoc(col, data) { const r = await post('add', { path: col.path, data }); return { id: r.id }; }
+// Prawdziwy Firestore odrzuca undefined i tablice bezpośrednio w tablicach — atrapa też.
+function assertStorable(v, path = 'dokument', inArray = false) {
+  if (v === undefined) throw new Error(`Firestore: undefined w ${path}`);
+  if (Array.isArray(v)) { if (inArray) throw new Error(`Firestore: tablica w tablicy w ${path}`); v.forEach((x, i) => assertStorable(x, `${path}[${i}]`, true)); }
+  else if (v && typeof v === 'object') Object.keys(v).forEach(k => assertStorable(v[k], `${path}.${k}`));
+}
+const guard = data => { try { assertStorable(data); } catch (e) { console.error(e.message); throw e; } };
+export async function setDoc(ref, data) { guard(data); await post('set', { path: ref.path, data }); }
+export async function addDoc(col, data) { guard(data); const r = await post('add', { path: col.path, data }); return { id: r.id }; }
 const snapDoc = r => ({ exists: () => r.exists, data: () => JSON.parse(JSON.stringify(r.data)) });
 export async function getDoc(ref) { return snapDoc(await fetch(`${base}/get?path=${encodeURIComponent(ref.path)}`).then(x => x.json())); }
 export function onSnapshot(ref, cb) {

@@ -17,7 +17,7 @@ const { serve, setup, chromium, S, APP } = require('./harness');
   }, mode);
   const page = await ctx.newPage(); const errs = []; let sawLive = false;
   page.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
-  page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|Failed to load resource|vibrate/.test(m.text())) errs.push('CONSOLE ' + m.text().slice(0, 300)); });
+  page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|Failed to load resource|vibrate|BABEL\] Note/.test(m.text())) errs.push('CONSOLE ' + m.text().slice(0, 300)); });
   await page.goto(`http://localhost:${mode === 'cash' ? 8305 : 8302}/`); await page.waitForSelector('#root header', { timeout: 60000 });
   await page.getByRole('button', { name: "Poker Texas Hold'em" }).click(); await page.waitForTimeout(300);
   await page.getByText('Graj z botem').click(); await page.waitForTimeout(1500);

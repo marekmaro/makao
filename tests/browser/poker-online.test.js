@@ -14,7 +14,7 @@ const PORT = process.argv[2] === 'timer' ? 8306 : 8303;
     const page = await ctx.newPage();
     page.errs = [];
     page.on('pageerror', e => page.errs.push(`${name} PAGEERROR ${e.message}`));
-    page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|Failed to load resource|vibrate/.test(m.text())) page.errs.push(`${name} CONSOLE ${m.text().slice(0, 200)}`); });
+    page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|Failed to load resource|vibrate|BABEL\] Note/.test(m.text())) page.errs.push(`${name} CONSOLE ${m.text().slice(0, 200)}`); });
     await page.goto(`http://localhost:${PORT}/`); await page.waitForSelector('#root header', { timeout: 60000 });
     return page;
   };

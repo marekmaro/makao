@@ -23,8 +23,8 @@ const { serve, setup, chromium, S, APP } = require('./harness');
     await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(100);
     const m = await page.evaluate(() => {
       const r = s => [...document.querySelectorAll(s)].map(e => e.getBoundingClientRect());
-      const need = r('.hand-fit .playing-card, .hand-fan > *, .poker-hole .playing-card, .poker-actions, .emerald-table .tactile-btn');
-      return { bottom: Math.round(Math.max(...need.map(x => x.bottom))), hand: r('.hand-fit .playing-card').map(x => Math.round(x.right)), wide: document.documentElement.scrollWidth, top: scrollY };
+      const need = r('.hand-fit .playing-card, .rummy-hand .playing-card, .rummy-actions, .hand-fan > *, .poker-hole .playing-card, .poker-actions, .emerald-table .tactile-btn');
+      return { bottom: Math.round(Math.max(...need.map(x => x.bottom))), hand: r('.hand-fit .playing-card, .rummy-hand .playing-card').map(x => Math.round(x.right)), wide: document.documentElement.scrollWidth, top: scrollY };
     });
     if (poker) { await page.locator('.poker-actions .btn-gold').click(); m.raise = Math.round((await page.locator('.poker-raise').boundingBox().then(x => x.y + x.height))); }
     const last = m.hand.length && m.hand.length <= 10 ? Math.max(...m.hand) : 0;

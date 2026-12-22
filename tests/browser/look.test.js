@@ -22,7 +22,7 @@ const AUDIT = () => {
   for (const theme of ['night', 'light']) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
     await setup(ctx, APP + '/index.html');
-    await ctx.addInitScript(th => { try { localStorage.removeItem('paw_deck_active_session_v1'); localStorage.setItem('paw_deck_theme', th); localStorage.setItem('asy_wasy_poker_details', '1'); } catch (e) {} }, theme);
+    await ctx.addInitScript(th => { try { localStorage.setItem('paw_deck_theme', th); localStorage.setItem('asy_wasy_poker_details', '1'); } catch (e) {} }, theme);
     const page = await ctx.newPage(); const errs = [];
     page.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
     await page.goto('http://localhost:8304/'); await page.waitForSelector('#root header', { timeout: 60000 });
@@ -47,6 +47,18 @@ const AUDIT = () => {
       await page.waitForTimeout(500);
     }
     await rep('flop'); await page.screenshot({ path: `${S}/pl-${theme}-flop.png`, fullPage: true });
+    // Remik: stół z układami, zaznaczona karta i okno zasad.
+    await page.evaluate(() => sessionStorage.setItem('__wipe', '1')); await page.goto('http://localhost:8304/'); await page.waitForSelector('#root header', { timeout: 60000 });
+    await page.getByRole('button', { name: 'Remik Klubowy', exact: true }).click(); await page.waitForTimeout(250);
+    await page.locator('.game-slide.is-active .rules-chip').click(); await page.waitForTimeout(300);
+    for (let y = 0; y < 1200; y += 600) { await page.locator('.sheet-panel').evaluate((e, y) => { e.scrollTop = y; }, y); await page.waitForTimeout(80); await rep(`remik zasady@${y}`); }
+    await page.locator('.sheet-panel').getByRole('button', { name: 'Gotowe' }).click(); await page.getByText('Graj z botem').click(); await page.waitForTimeout(1700); await rep('remik dobieranie');
+    await page.evaluate(() => { const k = 'paw_deck_active_session_v1', s = JSON.parse(localStorage.getItem(k)), rs = s.room.rummy, me = s.room.players[0].id, bot = s.room.players[1].id; const c = (r, u, i) => ({ id: 'z' + i, rank: r, suit: u });
+      rs.hands[me] = [c('4', 'hearts', 1), c('K', 'spades', 2), c('9', 'clubs', 3)]; rs.opened = { [me]: true, [bot]: true }; rs.hasDrawn = true; rs.currentTurnIdx = 0; rs.undo = { hand: rs.hands[me], melds: [], opened: true, moves: 1 };
+      rs.melds = [{ id: 'm1', type: 'run', suit: 'hearts', lo: 5, points: 0, clean: false, ownerId: bot, ownerName: 'Bot Azor', cards: [c('5', 'hearts', 4), { id: 'z5', rank: 'JOKER', suit: 'joker', as: { rank: '6', suit: 'hearts' } }, c('7', 'hearts', 6)] }, { id: 'm2', type: 'group', rank: 'Q', points: 0, clean: true, ownerId: me, ownerName: 'Ja', cards: [c('Q', 'spades', 7), c('Q', 'clubs', 8), c('Q', 'hearts', 9)] }];
+      localStorage.setItem(k, JSON.stringify(s)); location.reload(); });
+    await page.locator('.rummy-meld').first().waitFor({ timeout: 60000 }); await page.waitForTimeout(300);
+    await page.locator('.rummy-hand .playing-card').first().click({ position: { x: 14, y: 14 } }); await page.waitForTimeout(150); await rep('remik układy');
     console.log(`  ${theme}:`, errs.join('\n') || 'no errors');
     await ctx.close();
   }

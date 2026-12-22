@@ -44,11 +44,13 @@ function serve(dir, port) {
 let cssCache = null;
 function buildCss(htmlFile) {
   if (cssCache) return cssCache;
-  const out = path.join(S, 'tw.css');
-  fs.writeFileSync(path.join(S, 'tw.config.js'), `module.exports={content:[${JSON.stringify(htmlFile)}],theme:{extend:{borderColor:{DEFAULT:"var(--line-default, #E5E7EB)"}}}}`);
-  fs.writeFileSync(path.join(S, 'tw.in.css'), '@tailwind base;@tailwind components;@tailwind utilities;');
-  execSync(`cd ${S} && npx tailwindcss -c tw.config.js -i tw.in.css -o tw.css 2>/dev/null`);
+  const id = `tw-${process.pid}`; // osobne pliki na proces: testy mogą działać równolegle
+  const out = path.join(S, `${id}.css`), cfg = path.join(S, `${id}.config.js`), inp = path.join(S, `${id}.in.css`);
+  fs.writeFileSync(cfg, `module.exports={content:[${JSON.stringify(htmlFile)}],theme:{extend:{borderColor:{DEFAULT:"var(--line-default, #E5E7EB)"}}}}`);
+  fs.writeFileSync(inp, '@tailwind base;@tailwind components;@tailwind utilities;');
+  execSync(`cd ${S} && npx tailwindcss -c ${cfg} -i ${inp} -o ${out} 2>/dev/null`);
   cssCache = fs.readFileSync(out, 'utf8');
+  [out, cfg, inp].forEach(f => fs.unlinkSync(f));
   return cssCache;
 }
 
@@ -62,7 +64,14 @@ function fontCss() {
   return css;
 }
 
+// Kasowanie zapisanej partii musi się stać na starcie strony: zrobione wcześniej przegrywa z zapisem
+// ruchu bota tuż przed przeładowaniem i aplikacja (słusznie) wznawia partię.
+async function wipeSession(page) {
+  await page.evaluate(() => sessionStorage.setItem('__wipe', '1'));
+}
+
 async function setup(context, htmlFile, { fakeFb = false } = {}) {
+  await context.addInitScript(() => { try { if (sessionStorage.getItem('__wipe')) { sessionStorage.removeItem('__wipe'); localStorage.removeItem('paw_deck_active_session_v1'); } } catch (e) {} });
   const css = buildCss(htmlFile);
   const fonts = fontCss();
   const local = {
@@ -81,4 +90,4 @@ async function setup(context, htmlFile, { fakeFb = false } = {}) {
   });
 }
 
-module.exports = { serve, setup, chromium, S, APP };
+module.exports = { serve, setup, wipeSession, chromium, S, APP };

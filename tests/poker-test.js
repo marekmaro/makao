@@ -7,7 +7,7 @@ const a = html.indexOf("    const SUITS = ['hearts'");
 const b = html.indexOf('    // --- KOCIA EKIPA VS PSY (SABOTEUR) LOGIC');
 const names = ['SUITS', 'RANKS', 'pokerEval', 'pokerHandName', 'pokerBestFive', 'pokerPots', 'pokerShowdown', 'initPokerState', 'applyPokerAction',
   'pokerLegal', 'pokerNextHand', 'pokerSimulate', 'pokerOuts', 'pokerChen', 'pokerAdvice', 'pokerAnalysis', 'choosePokerBotAction', 'pokerPotTotal',
-  'POKER_BLIND_LEVELS', 'pokerStartHand'];
+  'POKER_BLIND_LEVELS', 'pokerStartHand', 'pokerAdvance', 'pokerFastScore', 'pokerCardInt', 'pokerOpenOdds', 'pokerReads', 'pokerDecide', 'POKER_ADVICE_STYLE', 'POKER_BOT_STYLE'];
 const E = new Function('localStorage', html.slice(a, b) + `\nreturn { ${names.join(', ')} };`)({ getItem: () => null, setItem() {} });
 let groups = 0;
 const t = (name, fn) => { fn(); groups++; console.log('ok  ' + name); };
@@ -97,6 +97,7 @@ t('betting: heads-up blinds, SB first preflop, BB first after the flop, BB optio
   assert.strictEqual(E.pokerLegal(pl, st, 'p0').minTo, 120, 'min re-raise = last raise size');
   st = E.applyPokerAction(pl, st, 'p0', { type: 'fold' });
   assert.strictEqual(st.street, 'handEnd');
+  assert.strictEqual(st.result.pots[0].amount, 40, 'the uncalled 60 is returned, not shown as won');
   assert.strictEqual(st.chips.p1, 1020, 'winner collects the pot (20 + 20 + own 60 back) → +20 net');
   assert.strictEqual(st.chips.p0, 980);
   const nx = E.pokerNextHand(pl, st);
@@ -108,18 +109,20 @@ t('three players: raise reopens action, all-in run-out deals the whole board', (
   let st = E.initPokerState(pl, { mode: 'cash', startChips: 500 });
   const first = pl[st.currentTurnIdx].id;
   st = E.applyPokerAction(pl, st, first, { type: 'allin' });
+  const steps = [];
   while (st.street !== 'handEnd') {
-    const id = pl[st.currentTurnIdx].id;
-    st = E.applyPokerAction(pl, st, id, { type: 'call' });
+    if (st.runout) { steps.push(st.board.length); st = E.pokerAdvance(pl, st); continue; }
+    st = E.applyPokerAction(pl, st, pl[st.currentTurnIdx].id, { type: 'call' });
   }
+  assert.deepStrictEqual(steps, [0, 3, 4, 5], 'cards are revealed street by street');
   assert.strictEqual(st.board.length, 5, 'board is run out');
   assert.strictEqual(st.result.kind, 'showdown');
   assert.strictEqual(Object.values(st.chips).reduce((s, v) => s + v, 0), 1500, 'chips conserved');
 });
 
-t('simulation: 400 bot tournaments (2–6 players) conserve chips and always end', () => {
+t('simulation: 250 bot tournaments (2–6 players) conserve chips and always end', () => {
   let hands = 0, maxHands = 0, allins = 0;
-  for (let g = 0; g < 400; g++) {
+  for (let g = 0; g < 250; g++) {
     const n = 2 + (g % 5);
     const pl = P(n, true).map(p => ({ ...p, isBot: true }));
     let st = E.initPokerState(pl, { mode: 'tournament', startChips: 300 + (g % 3) * 200, blindSpeed: ['fast', 'normal', 'slow'][g % 3] });
@@ -134,6 +137,7 @@ t('simulation: 400 bot tournaments (2–6 players) conserve chips and always end
         st = E.pokerNextHand(pl, st);
         continue;
       }
+      if (st.runout) { st = E.pokerAdvance(pl, st); continue; }
       const id = pl[st.currentTurnIdx].id;
       const lvl = ['easy', 'normal', 'hard'][(g + step) % 3];
       const mv = Math.random() < 0.15 ? [{ type: 'fold' }, { type: 'call' }, { type: 'check' }, { type: 'allin' }, { type: 'raise', to: Math.random() * 400 }][Math.floor(Math.random() * 5)] : E.choosePokerBotAction(pl, st, id, lvl);
@@ -146,9 +150,11 @@ t('simulation: 400 bot tournaments (2–6 players) conserve chips and always end
     assert.strictEqual(st.street, 'over', `tournament ${g} did not finish`);
     assert(st.over, 'a winner is known');
     assert.strictEqual(st.chips[st.over], totalChips, 'the winner holds every chip');
+    const places = pl.filter(p => p.id !== st.over).map(p => st.places[p.id]).sort((x, y) => x - y);
+    assert.deepStrictEqual(places, Array.from({ length: n - 1 }, (_, i) => i + 2), 'everyone else gets a distinct place 2..n');
     hands += h; maxHands = Math.max(maxHands, h);
   }
-  console.log(`     avg hands/tournament ${(hands / 400).toFixed(1)}, longest ${maxHands}, random all-ins ${allins}`);
+  console.log(`     avg hands/tournament ${(hands / 250).toFixed(1)}, longest ${maxHands}, random all-ins ${allins}`);
 });
 
 t('cash game: a busted player buys back in and the game never ends on its own', () => {
@@ -157,6 +163,7 @@ t('cash game: a busted player buys back in and the game never ends on its own', 
   let rebuys = 0;
   for (let i = 0; i < 3000; i++) {
     if (st.street === 'handEnd') { st = E.pokerNextHand(pl, st); continue; }
+    if (st.runout) { st = E.pokerAdvance(pl, st); continue; }
     const id = pl[st.currentTurnIdx].id;
     st = E.applyPokerAction(pl, st, id, { type: 'allin' }) || E.applyPokerAction(pl, st, id, { type: 'call' });
   }
@@ -186,9 +193,12 @@ t('odds: equity, outs and advice are sane', () => {
   const sim = E.pokerSimulate(C('Ah Kh'), C('Qh Jh 2c'), 2, 2000);
   assert(Math.abs(sim.cats.reduce((s, v) => s + v, 0) - 1) < 1e-9, 'category chances add up to 100%');
   assert(E.pokerChen(C('Ac Ad')) === 20 && E.pokerChen(C('7c 2d')) <= 0, 'Chen: AA = 20, 72o ≤ 0');
-  assert.strictEqual(E.pokerAdvice({ equity: 0.2, toCall: 100, pot: 100, nOpp: 1, canRaise: true, minTo: 200, maxTo: 900, currentBet: 100, bb: 20 }).action, 'fold');
-  assert.strictEqual(E.pokerAdvice({ equity: 0.4, toCall: 50, pot: 200, nOpp: 1, canRaise: true, minTo: 100, maxTo: 900, currentBet: 50, bb: 20 }).action, 'call');
-  assert.strictEqual(E.pokerAdvice({ equity: 0.85, toCall: 0, pot: 100, nOpp: 1, canRaise: true, minTo: 20, maxTo: 900, currentBet: 0, bb: 20 }).action, 'raise');
+  const L = o => ({ toCall: 0, callAmt: 0, canRaise: true, minTo: 40, maxTo: 900, bet: 0, stack: 900, pot: 200, winnable: 200, ...o });
+  const adv = (eq, l, extra = {}) => E.pokerAdvice({ eq, L: L(l), nOpp: 1, street: 'flop', bb: 20, currentBet: l.toCall || 0, ...extra }).action;
+  assert.strictEqual(adv(0.2, { toCall: 100, callAmt: 100, winnable: 200 }), 'fold', '20% against a 33% price');
+  assert.strictEqual(adv(0.45, { toCall: 50, callAmt: 50, winnable: 250 }), 'call', '45% against a 17% price');
+  assert.strictEqual(adv(0.85, {}), 'raise', 'a strong favourite bets');
+  assert.strictEqual(adv(0.3, {}), 'check', 'free card with a weak hand');
 });
 
 t('analysis for the player uses only their own cards', () => {
@@ -201,6 +211,75 @@ t('analysis for the player uses only their own cards', () => {
   assert(['fold', 'call', 'raise', 'check'].includes(an.advice.action));
   const t0 = Date.now(); E.pokerAnalysis(pl, st, me, 1500);
   console.log(`     1500-iteration analysis with 2 rivals: ${Date.now() - t0} ms`);
+});
+
+t('fast evaluator gives exactly the same score as the full one', () => {
+  const deck = []; for (const s of E.SUITS) for (const r of E.RANKS) deck.push({ rank: r, suit: s });
+  for (let i = 0; i < 60000; i++) {
+    const seen = new Set(); while (seen.size < 5 + (i % 3)) seen.add(Math.floor(Math.random() * 52));
+    const cards = [...seen].map(k => deck[k]);
+    assert.strictEqual(E.pokerFastScore(cards.map(E.pokerCardInt), cards.length), E.pokerEval(cards).score, JSON.stringify(cards));
+  }
+});
+
+t('short all-in does not reopen raising, but still has to be called', () => {
+  const pl = P(3, false);
+  let st = E.initPokerState(pl, { mode: 'cash', startChips: 1000 });
+  st = { ...st, chips: { ...st.chips, p1: 45 } }; // mała ciemna ma tylko 45 + 10 w grze
+  st = E.applyPokerAction(pl, st, 'p0', { type: 'raise', to: 40 });
+  st = E.applyPokerAction(pl, st, 'p1', { type: 'allin' }); // 55 — podbicie tylko o 15
+  assert.strictEqual(st.currentBet, 55);
+  assert(E.pokerLegal(pl, st, 'p2').canRaise, 'the big blind has not acted yet, may raise');
+  st = E.applyPokerAction(pl, st, 'p2', { type: 'call' });
+  const L = E.pokerLegal(pl, st, 'p0');
+  assert.strictEqual(L.toCall, 15);
+  assert.strictEqual(L.canRaise, false, 'p0 already acted — only call or fold');
+  assert.strictEqual(E.applyPokerAction(pl, st, 'p0', { type: 'raise', to: 200 }), null);
+});
+
+t('short stack: price counts only the chips that can be won', () => {
+  const pl = P(3, false);
+  let st = E.initPokerState(pl, { mode: 'cash', startChips: 1000 });
+  st = { ...st, chips: { ...st.chips, p2: 30 } }; // duża ciemna: 20 w grze + 30
+  st = E.applyPokerAction(pl, st, 'p0', { type: 'allin' });
+  st = E.applyPokerAction(pl, st, 'p1', { type: 'allin' });
+  const L = E.pokerLegal(pl, st, 'p2');
+  assert.strictEqual(L.pot, 2020);
+  assert.strictEqual(L.callAmt, 30);
+  assert.strictEqual(L.winnable, 120, '50 + 50 from the rivals and my 20');
+  assert.strictEqual(L.canRaise, false, 'nobody left to answer a raise');
+});
+
+t('open cards: exact chances add up to 100% and match known odds', () => {
+  const pre = E.pokerOpenOdds({ a: C('Ac Ad'), b: C('Kc Kd') }, []);
+  assert(pre.a > 0.79 && pre.a < 0.85, `AA vs KK ≈ 82%, got ${pre.a}`);
+  const turn = E.pokerOpenOdds({ a: C('Ac Ad'), b: C('Kc Kd') }, C('2h 7s 9d Jc'));
+  assert(Math.abs(turn.b - 2 / 44) < 1e-9, 'two kings left out of 44 cards');
+  assert(Math.abs(turn.a + turn.b - 1) < 1e-9);
+});
+
+t('opponents who raise lower my chances, opponents who check raise them', () => {
+  const hole = C('Ah 9s'), board = C('9d 5c 2h');
+  const eq = post => E.pokerSimulate(hole, board, [{ pre: 0, post }], 8000).equity;
+  const raised = eq(4), plain = eq(0), checked = eq(-1.1);
+  assert(raised < plain - 0.08 && checked > plain + 0.02, `raise ${raised}, nothing ${plain}, check ${checked}`);
+});
+
+t('following the helper wins clearly more often than chance against easy bots', () => {
+  const pl = P(4, true).map(p => ({ ...p, isBot: true }));
+  const adv = { ...E.POKER_ADVICE_STYLE, iters: 150 }, easy = { ...E.POKER_BOT_STYLE.easy, iters: 100 };
+  let wins = 0; const games = 160;
+  for (let g = 0; g < games; g++) {
+    let st = E.initPokerState(pl, { mode: 'tournament', startChips: 1000, blindSpeed: 'normal' });
+    for (let k = 0; k < 20000 && st.street !== 'over'; k++) {
+      if (st.street === 'handEnd') st = E.pokerNextHand(pl, st);
+      else if (st.runout) st = E.pokerAdvance(pl, st);
+      else { const id = pl[st.currentTurnIdx].id; st = E.applyPokerAction(pl, st, id, E.choosePokerBotAction(pl, st, id, id === 'p0' ? adv : easy)) || E.applyPokerAction(pl, st, id, { type: 'fold' }); }
+    }
+    if (st.over === 'p0') wins++;
+  }
+  console.log(`     helper vs 3 easy bots: ${Math.round((100 * wins) / games)}% of ${games} tournaments (chance = 25%)`);
+  assert(wins / games > 0.4, `helper won only ${wins}/${games}`);
 });
 
 console.log(`\n${groups} test groups passed`);

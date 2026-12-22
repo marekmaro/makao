@@ -1,14 +1,11 @@
 #!/bin/bash
-# Uruchamia wszystkie testy w przeglądarce po kolei. Wymaga: npm install (w tym folderze) i Playwright z Chromium.
+# Wszystkie testy w przeglądarce, równolegle (domyślnie po 3 naraz; zmień: JOBS=2 bash run-all.sh).
+# Wymaga: npm install (w tym folderze) i Playwright z Chromium.
 cd "$(dirname "$0")"
-status=0
-for t in games features online poker-play poker-online poker-look; do
-  echo "===== $t"
-  if [ "$t" = "poker-play" ]; then
-    timeout 600 node $t.test.js tournament || status=1
-    timeout 600 node $t.test.js cash || status=1
-  else
-    timeout 900 node $t.test.js || status=1
-  fi
-done
-exit $status
+run() { name="$1"; file="run-${name// /-}.out"; timeout 600 node $2 > "$file" 2>&1; code=$?; echo "== $name: $([ $code = 0 ] && ! grep -qE 'PROBLEMS|FAILED|PAGEERROR|MISMATCH|leakToB: true' "$file" && echo OK || echo BŁĄD — patrz tests/browser/$file)"; }
+export -f run
+printf '%s\n' "gra-makao|games.test.js makao" "gra-kocia-ekipa|games.test.js saboteur" "gra-remik|games.test.js rummy" "gra-poker|games.test.js poker" \
+  "funkcje|features.test.js" "makao-online|online.test.js" "telefon|phone-fit.test.js" "poker-turniej|poker-play.test.js tournament" "poker-ciagla|poker-play.test.js cash" \
+  "poker-online|poker-online.test.js" "poker-czas-na-ruch|poker-online.test.js timer" "poker-wyglad|poker-look.test.js" \
+  | xargs -P "${JOBS:-3}" -I{} bash -c 'IFS="|" read -r n c <<< "{}"; run "$n" "$c"' | tee run-summary.out
+! grep -q "BŁĄD" run-summary.out

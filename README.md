@@ -13,8 +13,8 @@ telefonie albo online ze znajomymi (z czatem przy stole). Poker gra się z botam
 | `icons/` | Ikony aplikacji |
 | `tests/engine-test.js` | Testy zasad Makao (`node tests/engine-test.js`) |
 | `tests/bots-test.js` | Symulacje botów w Kociej Ekipie i Remiku (`node tests/bots-test.js`) |
-| `tests/poker-test.js` | Testy Pokera: układy, pule boczne, licytacja, szanse, 400 turniejów botów (`node tests/poker-test.js`) |
-| `tests/browser/` | Testy w przeglądarce (Playwright): wszystkie gry do końca, funkcje Makao, profil, gra online z atrapą Firebase, Poker. Uruchom: `cd tests/browser && npm install && bash run-all.sh` |
+| `tests/poker-test.js` | Testy Pokera: układy, pule boczne, licytacja, szanse, jakość podpowiedzi, turnieje botów (`node tests/poker-test.js`) |
+| `tests/browser/` | Testy w przeglądarce (Playwright, równolegle): wszystkie gry do końca, funkcje Makao, profil, gra online z atrapą Firebase, Poker, układ na ekranie telefonu. Uruchom: `cd tests/browser && npm install && bash run-all.sh` |
 
 ## Instalacja na telefonie
 
@@ -43,7 +43,7 @@ wszystkie pliki z tego repozytorium.
 
 ### Aktualizacja gry
 
-Po każdej zmianie plików podbij numer w `sw.js` (`const VERSION = 'paw-deck-v6.5.0'`). Telefony pobiorą
+Po każdej zmianie plików podbij numer w `sw.js` (`const VERSION = 'paw-deck-v6.6.0'`). Telefony pobiorą
 nową wersję przy następnym otwarciu aplikacji z internetem.
 
 ## Gra online i czat (Firebase)
@@ -228,17 +228,24 @@ Aktywny wariant lub odmianę wyłącza się drugim dotknięciem — jej ustawien
 
 - **Rozgrywka:** każdy dostaje 2 karty, na stół trafia 5 wspólnych (flop 3, turn 1, river 1); liczy się najlepszy
   układ z 5 kart. Licytacja: pas, czekam, sprawdzam, postaw / podbij (gotowe kwoty: min, ½ puli, pula, va banque albo suwak).
-  Podbicie musi być co najmniej tak duże jak poprzednie. Przy va banque powstają pule boczne, remis dzieli pulę.
+  Podbicie musi być co najmniej tak duże jak poprzednie; za małe va banque trzeba dopłacić, ale nie otwiera ono licytacji
+  na nowo. Przy va banque powstają pule boczne, remis dzieli pulę, a niesprawdzona nadwyżka zakładu wraca do gracza.
+- **Va banque:** gdy nikt już nie może licytować, karty idą na stół, a kolejne karty wspólne odkrywają się po jednej —
+  przy każdym graczu widać na żywo jego dokładną szansę wygranej.
 - **Tryby** (w „Zasady” przy Pokerze): **Turniej do ostatniego** — 500–5000 żetonów na start, ciemne rosną co 10, 6
-  albo 3 rozdania, kto straci żetony, odpada; wynik trafia do statystyk (tytuł „Rekin Pokera” za 3 wygrane).
+  albo 3 rozdania, kto straci żetony, odpada i widzi swoje miejsce; wynik trafia do statystyk (tytuł „Rekin Pokera” za 3 wygrane).
   **Gra ciągła** — stałe ciemne 10/20, bankrut dostaje nowe żetony, a po rozdaniu można zakończyć i zobaczyć bilans.
-- **Pomocnik** (przełącznik, widzi go tylko gracz): szansa wygranej z kilku tysięcy symulowanych rozdań (przeciw
-  liczbie rywali w grze), siła ręki startowej, opłacalność sprawdzenia (potrzebna szansa = do sprawdzenia ÷ (pula +
-  do sprawdzenia)), outy z rozbiciem na układy i szansą na następnej karcie / do river, szanse na każdy układ na koniec
-  rozdania oraz sugerowany ruch z wyjaśnieniem — podpowiadany przycisk ma 💡. Pomocnik liczy tylko z Twoich kart i stołu.
-- **Boty** grają tą samą symulacją (Łatwy / Normalny / Trudny różnią się dokładnością, luźnością i blefem).
-- **Online:** gospodarz zakłada stół z Pokerem, goście dołączają kodem, można dosadzić boty. Kolejne rozdanie startuje
-  samo po kilku sekundach (albo przyciskiem gospodarza). Na jednym telefonie Pokera nie ma — rywale widzieliby karty.
+  Tam też wybierasz liczbę botów (1–5) i czas na ruch online.
+- **Pomocnik** (widzi go tylko gracz, można go wyłączyć): obok kart szansa wygranej i cena sprawdzenia, przy przyciskach
+  sugerowany ruch z uzasadnieniem (💡), a po rozwinięciu outy i szanse na każdy układ. Szansa pochodzi z symulacji,
+  która bierze pod uwagę jawne ruchy rywali: kto mocno podbija, ma zwykle lepsze karty, kto czeka — słabsze.
+  Kart rywali pomocnik nie zna. Pomiar na tysiącach turniejów z 3 botami (25% to przypadek): kto zawsze słucha pomocnika,
+  wygrywa ok. 60% z łatwymi, 30% z normalnymi i 26% z trudnymi botami.
+- **Boty:** Trudny gra tą samą logiką co pomocnik (plus blefy), Normalny mniej dokładnie, Łatwy nie zwraca uwagi na zakłady rywali.
+  Gdy spasujesz, boty dogrywają rozdanie szybciej.
+- **Online:** gospodarz zakłada stół, goście dołączają kodem, można dosadzić boty. Po upływie czasu na ruch (domyślnie 30 s)
+  gracz czeka albo pasuje automatycznie, także gdy zamknął aplikację. Kolejne rozdanie startuje samo po kilku sekundach.
+  Na jednym telefonie Pokera nie ma — rywale widzieliby karty.
 
 ## Znane ograniczenia
 

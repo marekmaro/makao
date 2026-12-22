@@ -2,7 +2,7 @@
 const { serve, setup, chromium, S, APP } = require('./harness');
 (async () => {
   const mode = process.argv[2] || 'tournament';
-  const srv = await serve(APP, 8302);
+  const srv = await serve(APP, mode === 'cash' ? 8305 : 8302);
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   await setup(ctx, APP + '/index.html');
@@ -15,10 +15,10 @@ const { serve, setup, chromium, S, APP } = require('./harness');
     window.setTimeout = (f, d, ...a) => st(f, d >= 300 ? d / 10 : d, ...a);
     window.setInterval = (f, d, ...a) => si(f, d >= 300 ? d / 10 : d, ...a);
   }, mode);
-  const page = await ctx.newPage(); const errs = [];
+  const page = await ctx.newPage(); const errs = []; let sawLive = false;
   page.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
   page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|Failed to load resource|vibrate/.test(m.text())) errs.push('CONSOLE ' + m.text().slice(0, 300)); });
-  await page.goto('http://localhost:8302/'); await page.waitForSelector('#root header', { timeout: 60000 });
+  await page.goto(`http://localhost:${mode === 'cash' ? 8305 : 8302}/`); await page.waitForSelector('#root header', { timeout: 60000 });
   await page.getByRole('button', { name: "Poker Texas Hold'em" }).click(); await page.waitForTimeout(300);
   await page.getByText('Graj z botem').click(); await page.waitForTimeout(1500);
   const seen = { fold: 0, check: 0, call: 0, raise: 0, allin: 0, next: 0, showdown: 0, sidepot: 0 };
@@ -26,6 +26,7 @@ const { serve, setup, chromium, S, APP } = require('./harness');
   const t0 = Date.now();
   for (let i = 0; i < 4000 && Date.now() - t0 < 420000; i++) {
     if (await page.getByText(/Koniec rundy!|Koniec meczu!|Koniec turnieju!|Koniec gry!/).count()) { finished = true; break; }
+    if (await page.locator('.poker-live').count()) sawLive = true;
     if (await page.locator('.poker-result').count()) {
       if (await page.locator('.poker-result', { hasText: 'Pula boczna' }).count()) seen.sidepot++;
       if (await page.locator('.poker-reveal').count()) seen.showdown++;
@@ -73,6 +74,7 @@ const { serve, setup, chromium, S, APP } = require('./harness');
   const why = await page.locator('.bento-card h2 + p').first().innerText().catch(() => '');
   const progress = await page.evaluate(() => JSON.parse(localStorage.getItem('asy_wasy_progress_v1') || '{}').games?.poker);
   const hist = await page.evaluate(() => (JSON.parse(localStorage.getItem('asy_wasy_history_v1') || '[]')[0] || {}).game);
+  console.log('odkrywanie kart przy va banque widziane:', sawLive);
   console.log(mode, { finished, secs: Math.round((Date.now() - t0) / 1000), ...seen }, '| modal:', modal, '—', why, '| stats:', JSON.stringify(progress), '| history:', hist);
   console.log(errs.join('\n') || 'no errors');
   await b.close(); srv.close();

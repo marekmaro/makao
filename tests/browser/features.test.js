@@ -1,6 +1,6 @@
 // Funkcje Makao i aplikacji: warianty (włącz/wyłącz), dwa asy, żądanie koloru, podpowiedź, stos, zasady domowe,
 // MAKAO, profil (zakładki, motyw, koszulka), kopia zapasowa.
-const { serve, setup, chromium, S, APP } = require('./harness');
+const { serve, setup, wipeSession, chromium, S, APP } = require('./harness');
 (async () => {
   const srv = await serve(APP, 8311);
   const b = await chromium.launch();
@@ -14,6 +14,7 @@ const { serve, setup, chromium, S, APP } = require('./harness');
   const fresh = async (rules) => {
     await page.goto('http://localhost:8311/');
     await page.evaluate(r => { localStorage.removeItem('paw_deck_active_session_v1'); if (r) localStorage.setItem('paw_deck_makao_rules_v2', JSON.stringify(r)); else localStorage.removeItem('paw_deck_makao_rules_v2'); }, rules || null);
+    await wipeSession(page);
     await page.reload(); await page.waitForSelector('#root header', { timeout: 60000 });
   };
   const setHand = async (hand, extra = '') => {

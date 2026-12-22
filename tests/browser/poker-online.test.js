@@ -1,19 +1,21 @@
 // Poker online: dwóch ludzi w osobnych przeglądarkach + bot, wspólny stół przez atrapę Firebase.
 const { serve, setup, chromium, S, APP } = require('./harness');
+const PORT = process.argv[2] === 'timer' ? 8306 : 8303;
 (async () => {
-  const srv = await serve(APP, 8303);
+  const srv = await serve(APP, PORT);
   const b = await chromium.launch();
   const mk = async (name) => {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
     await setup(ctx, APP + '/index.html', { fakeFb: true });
-    await ctx.addInitScript(n => {
-      try { if (!localStorage.getItem('paw_deck_name')) localStorage.setItem('paw_deck_name', n); localStorage.removeItem('paw_deck_active_session_v1'); localStorage.setItem('asy_wasy_poker_v1', JSON.stringify({ mode: 'tournament', startChips: 1000, blindSpeed: 'fast' })); } catch (e) {}
-    }, name);
+    const settings = JSON.stringify({ mode: 'tournament', startChips: 1000, blindSpeed: 'fast', turnTime: process.argv[2] === 'timer' ? 4 : 0 });
+    await ctx.addInitScript(([n, cfg]) => {
+      try { if (!localStorage.getItem('paw_deck_name')) localStorage.setItem('paw_deck_name', n); localStorage.removeItem('paw_deck_active_session_v1'); localStorage.setItem('asy_wasy_poker_v1', cfg); } catch (e) {}
+    }, [name, settings]);
     const page = await ctx.newPage();
     page.errs = [];
     page.on('pageerror', e => page.errs.push(`${name} PAGEERROR ${e.message}`));
     page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|Failed to load resource|vibrate/.test(m.text())) page.errs.push(`${name} CONSOLE ${m.text().slice(0, 200)}`); });
-    await page.goto('http://localhost:8303/'); await page.waitForSelector('#root header', { timeout: 60000 });
+    await page.goto(`http://localhost:${PORT}/`); await page.waitForSelector('#root header', { timeout: 60000 });
     return page;
   };
   const A = await mk('Ania'), B = await mk('Bartek');
@@ -27,6 +29,19 @@ const { serve, setup, chromium, S, APP } = require('./harness');
   await A.getByText('+ Dodaj Bota AI').click(); await A.waitForTimeout(500);
   console.log('lobby pills (B):', (await B.locator('main').innerText()).match(/Turniej do ostatniego|1000 żetonów na start/g));
   await A.getByText('Rozpocznij grę teraz').click(); await A.waitForTimeout(1500);
+  if (process.argv[2] === 'timer') {
+    // Nikt nic nie klika: po limicie czasu ruch wykonuje telefon gracza, a za nieobecnego — gospodarz.
+    const hand = () => A.evaluate(() => { const p = JSON.parse(localStorage.getItem('paw_deck_active_session_v1')).room.poker; return p.handNo * 10 + ['preflop', 'flop', 'turn', 'river', 'handEnd'].indexOf(p.street); });
+    const clock = await Promise.race([A.locator('.poker-clock').waitFor({ timeout: 9000 }), B.locator('.poker-clock').waitFor({ timeout: 9000 })]).then(() => true, () => false);
+    const h0 = await hand(); let h1 = h0;
+    for (let i = 0; i < 50 && h1 <= h0; i++) { await A.waitForTimeout(500); h1 = await hand(); }
+    await B.close(); const h2 = await hand(); let h3 = h2;
+    for (let i = 0; i < 80 && h3 < h2 + 10; i++) { await A.waitForTimeout(500); h3 = await hand(); }
+    const ok = clock && h1 > h0 && h3 > h2;
+    console.log(`  ${ok ? '✓' : '✗'} zegar widoczny: ${clock}, bez klikania gra idzie dalej: ${h0} → ${h1}, po wyjściu gościa: ${h2} → ${h3}`);
+    console.log(A.errs.join('\n') || 'no errors'); console.log(ok && !A.errs.length ? 'ALL OK' : 'PROBLEMS FOUND');
+    await b.close(); srv.close(); process.exit(ok ? 0 : 1);
+  }
   const hands = new Set(); let leak = false, helperB = 0, actions = { A: 0, B: 0 }, nexts = 0;
   const t0 = Date.now();
   while (Date.now() - t0 < 150000) {
@@ -40,7 +55,7 @@ const { serve, setup, chromium, S, APP } = require('./harness');
     for (const [P, who] of [[A, 'A'], [B, 'B']]) {
       if (who === 'B' && await P.locator('.poker-helper').count()) helperB++;
       // B nie może widzieć kart rywali przed sprawdzeniem.
-      if (who === 'B' && !(await P.locator('.poker-result').count()) && await P.locator('.poker-reveal').count()) leak = true;
+      if (who === 'B' && !(await P.locator('.poker-result').count()) && !(st && st.poker && st.poker.runout) && await P.locator('.poker-reveal').count()) { await P.waitForTimeout(400); const r = await A.evaluate(() => JSON.parse(localStorage.getItem('paw_deck_active_session_v1')).room.poker); if (!r.runout && r.street !== 'handEnd' && await P.locator('.poker-reveal').count()) leak = true; }
       const acts = P.locator('.poker-actions');
       if (await acts.count()) {
         // Na cudze va banque pasujemy — tak turniej trwa dłużej i sprawdza więcej rozdań.

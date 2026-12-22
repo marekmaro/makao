@@ -22,7 +22,7 @@ const AUDIT = () => {
   for (const theme of ['night', 'light']) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
     await setup(ctx, APP + '/index.html');
-    await ctx.addInitScript(th => { try { localStorage.removeItem('paw_deck_active_session_v1'); localStorage.setItem('paw_deck_theme', th); } catch (e) {} }, theme);
+    await ctx.addInitScript(th => { try { localStorage.removeItem('paw_deck_active_session_v1'); localStorage.setItem('paw_deck_theme', th); localStorage.setItem('asy_wasy_poker_details', '1'); } catch (e) {} }, theme);
     const page = await ctx.newPage(); const errs = [];
     page.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
     await page.goto('http://localhost:8304/'); await page.waitForSelector('#root header', { timeout: 60000 });
@@ -35,7 +35,8 @@ const AUDIT = () => {
     for (let y = 0; y < 2400; y += 650) { await panel.evaluate((e, y) => { e.scrollTop = y; }, y); await page.waitForTimeout(80); await rep(`rules@${y}`); if (y === 650) await page.screenshot({ path: `${S}/pl-${theme}-rules.png` }); }
     await page.getByRole('button', { name: 'Zamknij' }).first().click(); await page.waitForTimeout(200);
     await page.getByText('Graj z botem').click(); await page.waitForTimeout(2200);
-    await rep('table'); await page.screenshot({ path: `${S}/pl-${theme}-table.png`, fullPage: true });
+    for (let i = 0; i < 30 && !(await page.locator('.poker-actions').count()); i++) await page.waitForTimeout(300);
+    await rep('table'); await page.evaluate(() => window.scrollTo(0, 9999)); await page.waitForTimeout(150); await rep('details'); await page.evaluate(() => window.scrollTo(0, 0)); await page.screenshot({ path: `${S}/pl-${theme}-table.png`, fullPage: true });
     // dojdź do flopu i zobacz outy
     for (let i = 0; i < 60; i++) {
       const st = await page.evaluate(() => JSON.parse(localStorage.getItem('paw_deck_active_session_v1') || 'null')?.room?.poker?.street);

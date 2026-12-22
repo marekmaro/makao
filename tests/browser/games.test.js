@@ -1,8 +1,12 @@
 // Wszystkie gry w prawdziwym interfejsie: człowiek wykonuje ruch, potem zamienia się w bota, czas przyspieszony,
 // partie do końca (po 2 rundy we dwoje i jedna przy 4 graczach). Sprawdza też, czy ruch wraca do gracza.
-const { serve, setup, chromium, S, APP } = require('./harness');
+const { serve, setup, wipeSession, chromium, S, APP } = require('./harness');
 (async () => {
-  const srv = await serve(APP, 8310);
+  // Można podać gry w argumentach (np. „makao rummy”), żeby puścić je równolegle.
+  const all = ['makao', 'saboteur', 'rummy', 'poker'];
+  const pick = process.argv.slice(2).filter(g => all.includes(g));
+  const port = 8310 + 10 * (all.indexOf(pick[0]) + 1);
+  const srv = await serve(APP, port);
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   await setup(ctx, APP + '/index.html');
@@ -18,7 +22,7 @@ const { serve, setup, chromium, S, APP } = require('./harness');
   const KEY = 'paw_deck_active_session_v1';
   const edit = async (fn) => { await page.evaluate(([k, src]) => { const s = JSON.parse(localStorage.getItem(k)); (new Function('s', src))(s); s.savedAt = Date.now(); localStorage.setItem(k, JSON.stringify(s)); location.reload(); }, [KEY, fn]); await page.waitForTimeout(600); };
   const titles = { makao: 'Makao', saboteur: 'Kocia Ekipa vs Psy', rummy: 'Remik Klubowy', poker: "Poker Texas Hold'em" };
-  const home = async () => { await page.goto('http://localhost:8310/'); await page.evaluate(k => localStorage.removeItem(k), KEY); await page.goto('http://localhost:8310/'); await page.waitForSelector('#root header', { timeout: 60000 }); };
+  const home = async () => { await page.goto(`http://localhost:${port}/`); await wipeSession(page); await page.goto(`http://localhost:${port}/`); await page.waitForSelector('#root header', { timeout: 60000 }); };
   const waitEnd = async (label) => {
     const t0 = Date.now();
     try { await page.getByText(/Koniec (rundy|meczu|turnieju|gry)!/).waitFor({ timeout: 120000 }); } catch (e) { await page.screenshot({ path: `${S}/g-stall-${label}.png` }); console.log(`  ✗ ${label}: NIE SKOŃCZYŁA SIĘ`); return false; }
@@ -28,7 +32,7 @@ const { serve, setup, chromium, S, APP } = require('./harness');
     return true;
   };
   let ok = true;
-  for (const game of ['makao', 'saboteur', 'rummy', 'poker']) {
+  for (const game of pick.length ? pick : all) {
     console.log(titles[game]);
     await home();
     if (game !== 'makao') await page.getByRole('button', { name: titles[game] }).click();
@@ -52,7 +56,7 @@ const { serve, setup, chromium, S, APP } = require('./harness');
     await page.waitForTimeout(1200);
     let back;
     if (game === 'poker') {
-      back = (await page.locator('.poker-actions').count()) > 0 || (await page.locator('.poker-result').count()) > 0 || /Spasowałeś|Ruch:/.test(await page.locator('.bento-card').last().innerText());
+      back = (await page.locator('.poker-actions').count()) > 0 || (await page.locator('.poker-result').count()) > 0 || /Spasowałeś|Ruch:|Karty na stół/.test(await page.locator('.bento-card').last().innerText());
     } else {
       const hint = await page.locator('.bento-card').last().innerText();
       back = /Twój ruch|Wybierz kartę|Dobierz kartę z talii|Nic nie pasuje|zagraj|Obroń|bierzesz|czekasz|Dobrana|odpowiedzieć/.test(hint);

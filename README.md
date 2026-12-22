@@ -44,7 +44,7 @@ wszystkie pliki z tego repozytorium.
 
 ### Aktualizacja gry
 
-Po każdej zmianie plików podbij numer w `sw.js` (`const VERSION = 'paw-deck-v6.7.0'`). Telefony pobiorą
+Po każdej zmianie plików podbij numer w `sw.js` (`const VERSION = 'paw-deck-v6.7.1'`). Telefony pobiorą
 nową wersję przy następnym otwarciu aplikacji z internetem.
 
 ## Gra online i czat (Firebase)
@@ -254,7 +254,8 @@ Aktywny wariant lub odmianę wyłącza się drugim dotknięciem — jej ustawien
   Karty wziętej ze stosu nie można odrzucić w tej samej turze (chyba że to ostatnia karta w ręce).
 - **Układy:** grupa (3–4 takie same figury w różnych kolorach) i sekwens (co najmniej 3 kolejne karty w kolorze).
   As stoi przed dwójką albo po królu, nigdy w środku. Joker zastępuje brakującą kartę; musi ich być mniej niż zwykłych kart.
-- **Otwarcie:** pierwsze wyłożenie musi mieć 30 punktów, licząc razem wszystkie układy wyłożone naraz.
+- **Otwarcie:** pierwsze wyłożenie musi mieć 51 punktów, licząc razem wszystkie układy wyłożone naraz, a wśród nich
+  musi być sekwens bez jokera (czysty).
 - **Po otwarciu** dokładasz karty do każdego układu na stole, także cudzego: zaznacz kartę i dotknij zielonego układu.
 - **Podmiana jokera:** kładziesz kartę, którą joker zastępuje, i zabierasz jokera. Musi wrócić na stół w tej samej turze.
 - **Cofnij** przywraca rękę i stół sprzed wyłożeń w tej turze (do chwili odrzucenia karty).
@@ -262,13 +263,13 @@ Aktywny wariant lub odmianę wyłącza się drugim dotknięciem — jej ustawien
   którą zastępuje, a w ręce na koniec 25. Otwarcie i wyjście w tej samej turze samymi własnymi układami
   („Remik z ręki”) podwaja punkty rywali.
 - **Koniec:** wygrywa, kto pierwszy pozbędzie się kart. Gdy talia skończy się drugi raz, wygrywa najmniej punktów w ręce.
-- **Ustawienia** (w „Zasady” przy Remiku): gotowe zestawy **Szybki** (10 kart, otwarcie 30, domyślny) i **Klasyczny 51** (13 kart,
-  otwarcie 51 z sekwensem bez jokera) albo własne: próg otwarcia, czysty sekwens, liczba kart, jedna runda lub mecz do 100 / 200
+- **Ustawienia** (w „Zasady” przy Remiku): gotowe zestawy **Klasyczny 51** (13 kart, otwarcie 51 z sekwensem
+  bez jokera, domyślny) i **Szybki** (10 kart, otwarcie 30 dowolnymi układami) albo własne: próg otwarcia, czysty sekwens, liczba kart, jedna runda lub mecz do 100 / 200
   punktów karnych, czas na ruch online (domyślnie 60 s).
 - **Pomoc:** sortowanie „Układy” stawia gotowe układy na początku ręki (zielona kreska), licznik pokazuje, ile punktów brakuje
   do otwarcia, a 💡 zaznacza najlepszy ruch i mówi dlaczego. Podpowiedź widzi tylko Twoją rękę i odkryte karty.
-  Pomiar na tysiącach partii z 3 botami (25% to przypadek): kto zawsze słucha podpowiedzi, wygrywa ok. 39% z łatwymi
-  i 28% z normalnymi botami, a z trudnymi po równo, bo grają tą samą logiką. W Remiku dużo zależy od kart.
+  Pomiar na tysiącach partii z 3 botami (25% to przypadek): kto zawsze słucha podpowiedzi, wygrywa ok. 43% z łatwymi
+  i 30% z normalnymi botami, a z trudnymi po równo, bo grają tą samą logiką. W Remiku dużo zależy od kart.
 
 ## Znane ograniczenia
 

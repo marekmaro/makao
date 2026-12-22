@@ -3,15 +3,16 @@ const fs = require('fs'), path = require('path'), assert = require('assert');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const a = html.indexOf("    const SUITS = ['hearts'"), b = html.indexOf('    // 4. UI COMPONENTS');
 const names = ['rummyArrange', 'rummyExtend', 'rummyJokerSlot', 'rummySplit', 'rummyPlan', 'rummyOpening', 'initRummyState', 'applyRummyMove', 'applyRummyDraw', 'applyRummyMeld', 'applyRummyLayoff', 'applyRummySwap',
-  'applyRummyUndo', 'applyRummyDiscard', 'applyRummyTimeout', 'chooseRummyBotMove', 'rummyHint', 'rummyHandPoints', 'rummySortByMelds', 'rummyNames', 'RUMMY_PRESETS', 'RUMMY_STYLE', 'DEFAULT_RUMMY_SETTINGS'];
+  'applyRummyUndo', 'applyRummyDiscard', 'applyRummyTimeout', 'chooseRummyBotMove', 'rummyHint', 'rummyHandPoints', 'rummySortByMelds', 'rummyNames', 'RUMMY_PRESETS', 'RUMMY_STYLE', 'DEFAULT_RUMMY_SETTINGS', 'loadRummySettings', 'rummySettingsOf'];
 const E = new Function('localStorage', html.slice(a, b) + `\nreturn { ${names.join(', ')} };`)({ getItem: () => null, setItem() {} });
 let groups = 0, uid = 0; const t = (name, fn) => { fn(); groups++; console.log('ok  ' + name); };
 const C = txt => txt.split(' ').filter(Boolean).map(x => (x === '*' ? { id: 'j' + uid++, rank: 'JOKER', suit: 'joker' } : { id: x + uid++, rank: x.slice(0, -1), suit: { h: 'hearts', d: 'diamonds', s: 'spades', c: 'clubs' }[x.slice(-1)] }));
 const M = txt => ({ id: 'm' + uid++, ownerId: 'p1', ownerName: 'P1', ...E.rummyArrange(C(txt)) });
 const P = n => Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'P' + i, isBot: true, score: 0 }));
+const QUICK = E.RUMMY_PRESETS.find(p => p.id === 'quick').patch, CLASSIC = E.RUMMY_PRESETS.find(p => p.id === 'classic').patch;
 const table = (hand, melds = [], o = {}) => {
   const h = Array.isArray(hand) ? hand : C(hand);
-  return { status: 'playing', gameType: 'rummy', players: P(2), rummySettings: o.settings || {}, rummy: {
+  return { status: 'playing', gameType: 'rummy', players: P(2), rummySettings: { ...QUICK, ...(o.settings || {}) }, rummy: {
     deck: C('2c 3c 4c'), discardPile: C('9s'), hands: { p0: h, p1: C(o.rival || 'Kd 5s') }, melds, opened: { p0: o.opened !== false, p1: true }, currentTurnIdx: 0, hasDrawn: o.drawn !== false,
     tookId: null, mustUse: [], openedNow: false, reshuffles: 0, turnNo: 1, undo: { hand: h, melds, opened: o.opened !== false, moves: 0 }, lastEvent: '' } };
 };
@@ -29,6 +30,16 @@ t('melds: groups, runs, jokers and what is not a meld', () => {
   assert.strictEqual(show(E.rummyArrange(C('Kh Ah *'))), '★Q♥ K♥ A♥', 'or at the bottom when the top is full');
   assert.strictEqual(E.rummyArrange(C('5h * *')), null, 'jokers must be fewer than natural cards');
   assert.strictEqual(E.rummyArrange(C('5h 6h * * 9h')).cards.length, 5);
+});
+
+t('settings: classic 51 is the default, an untouched old default moves to it, own rules stay', () => {
+  const rules = x => [x.opening, x.cleanRun, x.handSize];
+  assert.deepStrictEqual(rules(E.DEFAULT_RUMMY_SETTINGS), [51, true, 13]); assert.deepStrictEqual(rules(E.loadRummySettings(null)), [51, true, 13]); assert.deepStrictEqual(rules(E.loadRummySettings('{zepsute')), [51, true, 13]);
+  const old = E.loadRummySettings(JSON.stringify({ opening: 30, cleanRun: false, handSize: 10, mode: 'points', limit: 100, turnTime: 45 }));
+  assert.deepStrictEqual(rules(old), [51, true, 13]); assert.deepStrictEqual([old.mode, old.limit, old.turnTime], ['points', 100, 45], 'other choices are kept');
+  assert.deepStrictEqual(rules(E.loadRummySettings(JSON.stringify({ opening: 30, cleanRun: false, handSize: 13 }))), [30, false, 13], 'own rules are kept');
+  assert.deepStrictEqual(rules(E.loadRummySettings(JSON.stringify({ ...old, ...QUICK }))), [30, false, 10], 'choosing Szybki from now on is remembered');
+  assert.deepStrictEqual(rules(E.rummySettingsOf({})), [30, false, 10], 'a table saved before 6.7 is finished under its old rules');
 });
 
 t('points: joker counts as the card it replaces, ace is 11 or 1', () => {
@@ -72,7 +83,7 @@ t('opening: sum of several melds, clear messages, clean run in classic 51', () =
   const done = E.applyRummyMeld(room, 'p0', ids(room, '5h 4s 6h 4d 7h 4c'));
   assert.strictEqual(done.room.rummy.melds.length, 2); assert.strictEqual(done.room.rummy.opened.p0, true);
   assert(E.applyRummyMeld(room, 'p0', ids(room, '5h 6h 4s')).error, 'not a full set of melds');
-  const classic = { settings: E.RUMMY_PRESETS[1].patch, opened: false };
+  const classic = { settings: CLASSIC, opened: false };
   room = table('Kh Kd Ks Qh Qd Qs 2c', [], classic); assert(/bez jokera/.test(E.applyRummyMeld(room, 'p0', ids(room, 'Kh Kd Ks Qh Qd Qs')).error));
   room = table('Kh Kd Ks 6h 7h 8h 2c', [], classic); assert(E.applyRummyMeld(room, 'p0', ids(room, 'Kh Kd Ks 6h 7h 8h')).room, '30 + 21 with a clean run opens');
   assert(E.applyRummyLayoff(table('8h Ks', [M('5h 6h 7h')], { opened: false }), 'p0', 'x', ['y']).error, 'no laying off before opening');
@@ -165,7 +176,7 @@ t('simulation: full bot games in both presets, 2–6 players, only legal moves',
 });
 t('following the hint beats random discards', () => {
   const rnd = (r, id) => { const mv = E.chooseRummyBotMove(r, id); if (mv.type !== 'discard') return mv; const h = r.rummy.hands[id].filter(c => c.id !== r.rummy.tookId && c.rank !== 'JOKER'); return h.length ? { type: 'discard', cardId: h[Math.floor(Math.random() * h.length)].id } : mv; };
-  const N = 700, s = sim(4, {}, N, (r, id) => (id === 'p0' ? E.rummyHint(r, id).mv : rnd(r, id)));
+  const N = 700, s = sim(4, CLASSIC, N, (r, id) => (id === 'p0' ? E.rummyHint(r, id).mv : rnd(r, id)));
   console.log(`     podpowiedź kontra 3 graczy odrzucających losowo: ${Math.round((100 * s.win) / N)}% wygranych (przypadek 25%)`); assert(s.win / N > 0.33);
 });
 console.log(`\n${groups} test groups passed`);

@@ -29,7 +29,22 @@ const { serve, setup, chromium, S, APP } = require('./harness');
   const run = (id, suit, lo, list) => ({ id, type: 'run', suit, lo, points: 0, clean: !list.includes('*'), cards: list.map((t, i) => ({ id: `${id}${i}`, ...card(t), ...(t === '*' ? { as: { rank: ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'][lo + i], suit } } : {}) })) });
   const group = (id, rank, list) => ({ id, type: 'group', rank, points: 0, clean: !list.includes('*'), cards: list.map((t, i) => ({ id: `${id}${i}`, ...card(t), ...(t === '*' ? { as: { rank, suit: 'diamonds' } } : {}) })) });
 
+  // Zapis z wersji 6.7.0 z nietkniętym zestawem Szybki: gra przechodzi na nowy domyślny Klasyczny 51.
   await page.goto('http://localhost:8308/'); await page.waitForSelector('#root header', { timeout: 60000 });
+  await page.evaluate(() => { localStorage.setItem('asy_wasy_rummy_v1', JSON.stringify({ opening: 30, cleanRun: false, handSize: 10, mode: 'round', limit: 200, turnTime: 60 })); });
+  await page.reload(); await page.waitForSelector('#root header', { timeout: 60000 });
+  console.log('Domyślne zasady');
+  await page.getByRole('button', { name: 'Remik Klubowy', exact: true }).click(); await page.getByText('Graj z botem').click(); await page.waitForTimeout(1600);
+  let d = await state(); check(d.rummy.hands[d.players[0].id].length === 13 && d.rummySettings.opening === 51 && d.rummySettings.cleanRun, 'Klasyczny 51 jest domyślny, także po wersji 6.7.0');
+  await shot('classic');
+  await put({ hand: 'Kh Kd Ks Qh Qd Qs 2d 4c 7c 9h', opened: false });
+  check(/brak czystego sekwensu/.test(await page.locator('.rummy-open').innerText()) && (await btn(/Otwórz się/).count()) === 0, '60 pkt bez czystego sekwensu nie otwiera, a licznik mówi dlaczego'); await shot('noclean');
+  await put({ hand: 'Kh Kd Ks 6h 7h 8h 2d 4c 7c 9s', opened: false });
+  check(/51 z 51/.test(await page.locator('.rummy-open').innerText()) && (await btn(/Otwórz się · 51 pkt/).count()) === 1, 'trójka króli i czysty sekwens 6-7-8 otwierają za 51');
+  // Dalsze kroki na zestawie Szybki, wybranym przyciskiem w zasadach.
+  await page.evaluate(() => sessionStorage.setItem('__wipe', '1')); await page.reload(); await page.waitForSelector('#root header', { timeout: 60000 });
+  await page.getByRole('button', { name: 'Remik Klubowy', exact: true }).click(); await page.waitForTimeout(200); await page.locator('.game-slide.is-active .rules-chip').click(); await page.waitForTimeout(250);
+  await page.getByRole('button', { name: /^Szybki/ }).click(); await page.waitForTimeout(150); await page.reload(); await page.waitForSelector('#root header', { timeout: 60000 });
   await page.getByRole('button', { name: 'Remik Klubowy', exact: true }).click(); await page.getByText('Graj z botem').click(); await page.waitForTimeout(1600);
   await shot('start');
 

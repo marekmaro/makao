@@ -1061,6 +1061,7 @@
     }
     .team-dot.t0 { background: #0F7A5A; }
     .team-dot.t1 { background: #E84A3A; }
+    .st-short { display: none; }
     .seat-status {
       font-size: 10px;
       font-weight: 700;
@@ -2475,7 +2476,19 @@
       .seats.seats-3:not(.seats-poker) .seat-avatar > *:first-child, .seats.seats-4:not(.seats-poker) .seat-avatar > *:first-child, .seats.seats-5:not(.seats-poker) .seat-avatar > *:first-child, .seats.seats-6:not(.seats-poker) .seat-avatar > *:first-child { transform: scale(0.72); }
       .seats.seats-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .seats.seats-3 .st-word, .seats.seats-5 .st-word, .seats.seats-6 .st-word { display: none; }
+      .seats.seats-3 .st-short, .seats.seats-5 .st-short, .seats.seats-6 .st-short { display: inline; }
       .sab-cell { aspect-ratio: 3 / 3.5; }
+      /* Makao: MAKAO! i podpowiedź w jednym rzędzie; przy STOP MAKAO stosy maleją, żeby ręka została na ekranie */
+      .makao-actions.three { flex-wrap: nowrap; gap: 6px; }
+      .makao-actions.three .tactile-btn { padding: 0 11px; font-size: 13px; white-space: nowrap; }
+      .makao-actions.three .hint-word { display: none; }
+      .makao-piles.chips { zoom: 0.8; }
+      .makao-piles.tight { zoom: 0.6; }
+      .makao-piles.tight.chips { zoom: 0.42; }
+      .stop-row.many { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+      .stop-row.many .tactile-btn { flex: 1 1 30%; padding: 6px 9px; font-size: 12px; gap: 5px; min-width: 0; }
+      .stop-row.many .stop-long, .stop-row.many .stop-hand { display: none; }
+      .stop-row.many .stop-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       /* 7–10 osób: zostaje siatka pionowa, 5 w rzędzie */
       .seats.seats-7 .seat, .seats.seats-8 .seat, .seats.seats-9 .seat, .seats.seats-10 .seat { display: flex !important; padding: 4px 2px 3px !important; }
       .hand-fit { padding-top: 22px; padding-bottom: 6px; }
@@ -5837,10 +5850,12 @@
     // Joker zastępuje kartę, której brakuje, i liczy się jak ona (pole `as` zapamiętuje, którą); jokerów musi być mniej niż
     // zwykłych kart. As: 11 pkt w grupie i po królu, 1 pkt przed dwójką. W ręce na koniec: joker 25, as 11, figury 10.
     // Po otwarciu można dokładać do każdego układu na stole i podmieniać jokery — odzyskany joker wraca na stół w tej samej turze.
-    const DEFAULT_RUMMY_SETTINGS = { opening: 30, cleanRun: false, handSize: 10, mode: 'round', limit: 200, turnTime: 60 };
+    const RUMMY_CLASSIC = { opening: 51, cleanRun: true, handSize: 13 };
+    const RUMMY_QUICK = { opening: 30, cleanRun: false, handSize: 10 };
+    const DEFAULT_RUMMY_SETTINGS = { ...RUMMY_CLASSIC, mode: 'round', limit: 200, turnTime: 60, v: 2 };
     const RUMMY_PRESETS = [
-      { id: 'quick', name: 'Szybki', desc: 'Po 10 kart, otwarcie za 30 pkt, dowolnymi układami.', patch: { opening: 30, cleanRun: false, handSize: 10 } },
-      { id: 'classic', name: 'Klasyczny 51', desc: 'Po 13 kart, otwarcie za 51 pkt i musi w nim być sekwens bez jokera.', patch: { opening: 51, cleanRun: true, handSize: 13 } }
+      { id: 'classic', name: 'Klasyczny 51', desc: 'Po 13 kart, otwarcie za 51 pkt i musi w nim być sekwens bez jokera.', patch: RUMMY_CLASSIC },
+      { id: 'quick', name: 'Szybki', desc: 'Po 10 kart, otwarcie za 30 pkt, dowolnymi układami.', patch: RUMMY_QUICK }
     ];
     // Pozycje w sekwensie: 1 = as przed dwójką, 11 walet, 12 dama, 13 król, 14 = as po królu.
     const RUMMY_POS = { '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, J: 11, Q: 12, K: 13, A: 14 };
@@ -5852,8 +5867,21 @@
     const rummyNames = cards => cards.map(rummyCardName).join(' ');
 
     function rummySettingsOf(room) {
-      return { ...DEFAULT_RUMMY_SETTINGS, ...((room && room.rummySettings) || {}) };
+      // Stoły zapisane przed wersją 6.7 nie mają ustawień — dogrywamy je na zasadach, na których powstały.
+      return { ...DEFAULT_RUMMY_SETTINGS, ...((room && room.rummySettings) || RUMMY_QUICK) };
     }
+    // Ustawienia z pamięci telefonu. Wersja 6.7.0 (bez pola v) zapisywała ówczesny domyślny zestaw Szybki sama z siebie,
+    // więc nietknięty zamieniamy na nowy domyślny. Zmienione zasady i pozostałe ustawienia zostają.
+    function loadRummySettings(raw) {
+      let saved = null;
+      try { saved = JSON.parse(raw || 'null'); } catch (e) {}
+      if (!saved || typeof saved !== 'object') return { ...DEFAULT_RUMMY_SETTINGS };
+      if (saved.v >= 2) return { ...DEFAULT_RUMMY_SETTINGS, ...saved };
+      const rules = { ...RUMMY_QUICK, ...saved };
+      const untouched = Object.keys(RUMMY_QUICK).every(k => rules[k] === RUMMY_QUICK[k]);
+      return { ...DEFAULT_RUMMY_SETTINGS, ...rules, ...(untouched ? RUMMY_CLASSIC : {}), v: 2 };
+    }
+    const rummyOpeningText = s => `${s.opening ? `${s.opening} pkt` : 'bez progu'}${s.cleanRun ? ', w tym sekwens bez jokera' : ''}`;
     function getRummyCardPoints(card) {
       if (!card) return 0;
       if (rummyIsJoker(card)) return 25;
@@ -6052,7 +6080,7 @@
         undo: null,         // stan z początku tury, do cofnięcia wyłożeń
         reshuffles: 0,
         turnNo: 1,
-        lastEvent: `Zaczyna ${players[starter].name}. Otwarcie: ${s.opening} pkt${s.cleanRun ? ' z czystym sekwensem' : ''}.`
+        lastEvent: `Zaczyna ${players[starter].name}. Otwarcie: ${s.opening ? `${s.opening} pkt` : 'bez progu'}.`
       };
     }
 
@@ -7308,7 +7336,7 @@
 
             <div ref={meldsRef} className={`rummy-melds custom-scroll ${rs.melds.length > 4 ? 'dense' : ''}`} aria-label="Układy na stole">
               {rs.melds.length === 0
-                ? <p className="rummy-empty">Tu pojawią się wyłożone układy. Po otwarciu dołożysz do każdego z nich, także do cudzych.</p>
+                ? <p className="rummy-empty"><b>Otwarcie: {rummyOpeningText(s)}.</b><br />Potem dokładasz karty do każdego układu na stole, także cudzego.</p>
                 : rs.melds.map(m => {
                   const f = fits[m.id];
                   return (
@@ -7325,7 +7353,7 @@
           <div className="bento-card px-2 pt-2 pb-1.5">
             <div className="flex items-center justify-between gap-2 px-1">
               <span className={`text-xs font-extrabold truncate ${isMyTurn ? 'text-[#0B463C]' : 'text-[#586560]'}`}>{isMyTurn ? '● ' : ''}{hint}</span>
-              <span className={`rummy-open ${opened || opening ? 'ok' : ''}`}>{opened ? `✓ w ręce ${rummyHandPoints(hand)} pkt` : `układy ${ready.points} z ${s.opening} pkt`}</span>
+              <span className={`rummy-open ${opened || opening ? 'ok' : ''}`}>{opened ? `✓ w ręce ${rummyHandPoints(hand)} pkt` : !opening && s.cleanRun && ready.points >= s.opening ? 'brak czystego sekwensu' : `układy ${opening ? opening.points : ready.points}${s.opening ? ` z ${s.opening}` : ''} pkt`}</span>
             </div>
             <div className="rummy-bar">
               <HandSortBar value={sort} onChange={changeSort} options={RUMMY_SORTS} label={null} />
@@ -7794,7 +7822,7 @@
         try { return { ...DEFAULT_POKER_SETTINGS, ...(JSON.parse(localStorage.getItem('asy_wasy_poker_v1') || '{}') || {}) }; } catch (e) { return { ...DEFAULT_POKER_SETTINGS }; }
       });
       const [rummySettings, setRummySettings] = useState(() => {
-        try { return { ...DEFAULT_RUMMY_SETTINGS, ...(JSON.parse(localStorage.getItem('asy_wasy_rummy_v1') || '{}') || {}) }; } catch (e) { return { ...DEFAULT_RUMMY_SETTINGS }; }
+        try { return loadRummySettings(localStorage.getItem('asy_wasy_rummy_v1')); } catch (e) { return { ...DEFAULT_RUMMY_SETTINGS }; }
       });
       useEffect(() => { try { localStorage.setItem('asy_wasy_rummy_v1', JSON.stringify(rummySettings)); } catch (e) {} }, [rummySettings]);
       const [pokerHelp, setPokerHelp] = useState(() => { try { return localStorage.getItem('asy_wasy_poker_help') !== '0'; } catch (e) { return true; } });
@@ -8517,7 +8545,7 @@
           winnerInfo: null,
           makao: prev.gameType === 'makao' ? initMakaoState(players, prev.makaoRules) : null,
           saboteur: prev.gameType === 'saboteur' ? initSaboteurState(players, prev.sabSettings, prev.round || 1) : null,
-          rummy: prev.gameType === 'rummy' ? initRummyState(players, prev.rummySettings, prev.round || 1) : null,
+          rummy: prev.gameType === 'rummy' ? initRummyState(players, rummySettingsOf(prev), prev.round || 1) : null,
           poker: prev.gameType === 'poker' ? initPokerState(players, prev.pokerSettings || DEFAULT_POKER_SETTINGS) : null
         }));
         setScreen('game');
@@ -8568,7 +8596,7 @@
             winnerInfo: null,
             makao: prev.gameType === 'makao' ? initMakaoState(players, prev.makaoRules) : null,
             saboteur: prev.gameType === 'saboteur' ? initSaboteurState(players, prev.sabSettings, nextRound) : null,
-            rummy: prev.gameType === 'rummy' ? initRummyState(players, prev.rummySettings, nextRound) : null,
+            rummy: prev.gameType === 'rummy' ? initRummyState(players, rummySettingsOf(prev), nextRound) : null,
             poker: prev.gameType === 'poker' ? initPokerState(players, prev.pokerSettings || DEFAULT_POKER_SETTINGS) : null
           };
         });
@@ -9856,7 +9884,7 @@
                   const rs = rummySettingsOf(room);
                   return (
                     <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
-                      <span className="px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#065F46]">Otwarcie: {rs.opening} pkt{rs.cleanRun ? ' + czysty sekwens' : ''}</span>
+                      <span className="px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#065F46]">Otwarcie: {rummyOpeningText(rs)}</span>
                       <span className="px-2.5 py-1 rounded-full bg-[#F7F5F0] border border-[#E5E2DC]">Po {rs.handSize} kart, 2 talie i 4 jokery</span>
                       <span className="px-2.5 py-1 rounded-full bg-[#F7F5F0] border border-[#E5E2DC]">{rs.mode === 'points' ? `Mecz do ${rs.limit} pkt karnych` : 'Każda runda osobno'}</span>
                     </div>
@@ -9977,9 +10005,9 @@
                       </div>
                       {(() => {
                         const place = room.gameType === 'makao' ? (room.makao?.finished || []).indexOf(p.id) : -1;
-                        if (place >= 0) return <div className="seat-status">🏅 {place + 1}. miejsce</div>;
-                        if (isOneCardAlert || isTurn) return <div className="seat-status">{isOneCardAlert ? (saidIt ? 'MAKAO!' : 'ostatnia!') : 'ruch'}</div>;
-                        if (room.gameType === 'makao' && room.makaoRules?.pointsMode) return <div className="seat-status">{p.penalty || 0} pkt karnych</div>;
+                        if (place >= 0) return <div className="seat-status">🏅 {place + 1}<span className="st-word">. miejsce</span></div>;
+                        if (isOneCardAlert || isTurn) return <div className="seat-status">{isOneCardAlert ? <><span className="st-word">{saidIt ? 'MAKAO!' : 'ostatnia!'}</span><span className="st-short" aria-hidden="true">{saidIt ? '📣' : '❗'}</span></> : 'ruch'}</div>;
+                        if (room.gameType === 'makao' && room.makaoRules?.pointsMode) return <div className="seat-status">{p.penalty || 0}<span className="st-word"> karnych</span></div>;
                         if (room.gameType === 'rummy' && room.rummySettings?.mode === 'points') return <div className="seat-status">{p.penalty || 0}<span className="st-word"> pkt</span></div>;
                         if (room.gameType === 'rummy' && room.rummy?.opened?.[p.id]) return <div className="seat-status" title="Otwarte: może dokładać do układów">✓<span className="st-word"> otwarte</span></div>;
                         return null;
@@ -10072,7 +10100,7 @@
                         )}
                       </div>
 
-                      <div className="flex items-center justify-center gap-7 sm:gap-10 my-2">
+                      <div className={`makao-piles flex items-center justify-center gap-7 sm:gap-10 my-2 ${sleepers.length > 0 ? 'tight' : ''} ${makaoRuleBadges(rules).length > 0 ? 'chips' : ''}`}>
                         <button
                           onClick={() => isMyTurn && executeMakaoDrawOrPass(activePlayerId)}
                           className="flex flex-col items-center gap-2"
@@ -10141,22 +10169,22 @@
                       </div>
 
                       {sleepers.length > 0 && (
-                        <div className="flex flex-col items-center gap-1.5 pb-2">
+                        <div className={`stop-row flex flex-col items-center gap-1.5 pb-2 ${sleepers.length > 1 ? 'many' : ''}`}>
                           {sleepers.map(p => (
                             <button
                               key={p.id}
                               onClick={() => handleCatchMakao(p.id)}
                               className="tactile-btn stop-makao-btn px-5 py-2.5 text-sm makao-pulse"
                             >
-                              <span className="text-lg leading-none">✋</span>
-                              <span>STOP MAKAO!</span>
-                              <span className="text-[10px] font-extrabold bg-black/20 px-2 py-0.5 rounded-full">{p.name} +5</span>
+                              <span className="stop-hand text-lg leading-none">✋</span>
+                              <span>STOP<span className="stop-long"> MAKAO</span>!</span>
+                              <span className="stop-name text-[10px] font-extrabold bg-black/20 px-2 py-0.5 rounded-full">{p.name} +5</span>
                             </button>
                           ))}
                         </div>
                       )}
 
-                      <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                      <div className={`makao-actions flex flex-wrap items-center justify-center gap-2.5 pt-1 ${canDeclare && !picking ? 'three' : ''}`}>
                         {picking ? (
                           <>
                             <button onClick={() => playMakaoItems(makaoPick)} className="tactile-btn btn-coral px-5 text-sm">
@@ -10186,7 +10214,7 @@
 
                         {isMyTurn && !picking && (
                           <button onClick={suggestMakaoMove} className="tactile-btn btn-paper hint-btn px-4 text-sm" aria-label="Podpowiedź: najlepszy zestaw kart">
-                            💡 Podpowiedź
+                            💡<span className="hint-word">&nbsp;Podpowiedź</span>
                           </button>
                         )}
                       </div>
@@ -11511,10 +11539,10 @@
                   })()}
 
                   {game === 'rummy' && (() => {
-                    const rs = { ...DEFAULT_RUMMY_SETTINGS, ...(room?.rummySettings || rummySettings) };
+                    const rs = room?.gameType === 'rummy' ? rummySettingsOf(room) : rummySettings;
                     const setRs = patch => {
                       if (!canEdit) return;
-                      if (room) commitRoomState(prev => ({ ...prev, rummySettings: { ...DEFAULT_RUMMY_SETTINGS, ...(prev.rummySettings || {}), ...patch } }));
+                      if (room) commitRoomState(prev => ({ ...prev, rummySettings: { ...rummySettingsOf(prev), ...patch } }));
                       setRummySettings(prev => ({ ...prev, ...patch }));
                       SoundFX.draw();
                     };
@@ -11528,7 +11556,7 @@
                         <ul className="p-3.5 rounded-2xl bg-[#F6F3EC] border border-[#E2DDD2] space-y-1.5 text-xs text-[#141A18] font-semibold list-disc pl-7">
                           <li>W swojej turze <strong>dobierasz kartę</strong> z talii albo wierzchnią ze stosu, potem możesz wykładać, a na koniec <strong>odrzucasz jedną</strong>. Karty wziętej ze stosu nie można od razu odrzucić.</li>
                           <li><strong>Grupa</strong> to 3–4 takie same figury w różnych kolorach. <strong>Sekwens</strong> to co najmniej 3 kolejne karty w jednym kolorze.</li>
-                          <li><strong>Otwarcie:</strong> pierwsze wyłożenie musi mieć razem {rs.opening} pkt{rs.cleanRun ? ', a w nim sekwens bez jokera' : ''}. Możesz wyłożyć kilka układów naraz, liczy się ich suma.</li>
+                          <li><strong>Otwarcie:</strong> {rs.opening ? `pierwsze wyłożenie musi mieć razem ${rs.opening} pkt` : 'pierwsze wyłożenie nie ma progu punktów'}{rs.cleanRun ? ', a w nim sekwens bez jokera (czysty)' : ''}. Możesz wyłożyć kilka układów naraz, liczy się ich suma.</li>
                           <li><strong>Dokładanie:</strong> po otwarciu dokładasz karty do każdego układu na stole, także cudzego. Zaznacz kartę i dotknij zielonego układu.</li>
                           <li><strong>Joker</strong> zastępuje dowolną kartę i liczy się jak ona. W układzie musi być mniej jokerów niż zwykłych kart.</li>
                           <li><strong>Podmiana jokera:</strong> masz kartę, którą joker zastępuje? Połóż ją w jego miejsce i weź jokera. Musisz go wyłożyć w tej samej turze.</li>

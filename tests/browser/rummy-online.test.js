@@ -18,7 +18,7 @@ const { serve, setup, chromium, S, APP } = require('./harness');
   await A.getByRole('button', { name: 'Remik Klubowy', exact: true }).click(); await A.getByText('Ze znajomymi').click(); await A.getByText('Załóż stół').click(); await A.waitForTimeout(600);
   const code = (await A.locator('.font-mono-code').filter({ hasText: /^[A-Z0-9]{4}$/ }).first().innerText()).trim();
   await B.getByText('Ze znajomymi').click(); await B.getByLabel('Kod stołu').fill(code); await B.getByRole('button', { name: 'Dołącz' }).click(); await B.waitForTimeout(900);
-  check(/Otwarcie: 30 pkt/.test(await B.locator('main').innerText()), 'gość widzi zasady stołu w poczekalni');
+  check(/Otwarcie: 51 pkt, w tym sekwens bez jokera/.test(await B.locator('main').innerText()), 'gość widzi zasady stołu w poczekalni');
   await A.getByText('Rozpocznij grę teraz').click(); await A.waitForTimeout(1200);
   for (const P of [A, B, A, B]) {
     await P.getByRole('button', { name: 'Dobierz z talii' }).click({ timeout: 6000 }); await P.waitForTimeout(150);

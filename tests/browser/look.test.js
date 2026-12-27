@@ -47,6 +47,11 @@ const AUDIT = () => {
       await page.waitForTimeout(500);
     }
     await rep('flop'); await page.screenshot({ path: `${S}/pl-${theme}-flop.png`, fullPage: true });
+    // Powtórka rozdania: start, ocena ruchu, karty rywali.
+    if (await page.locator('.poker-actions').count()) await page.locator('.poker-actions button', { hasText: 'Pas' }).click();
+    await page.locator('.poker-result').waitFor({ timeout: 60000 }); await rep('wynik'); await page.locator('.rp-open').click(); await page.waitForTimeout(500); await rep('powtórka');
+    await page.getByRole('button', { name: /Mój ruch/ }).click(); await page.waitForTimeout(500); await rep('powtórka ruch');
+    await page.getByRole('button', { name: 'Karty rywali' }).click(); await page.waitForTimeout(500); await rep('powtórka karty');
     // Remik: stół z układami, zaznaczona karta i okno zasad.
     await page.evaluate(() => sessionStorage.setItem('__wipe', '1')); await page.goto('http://localhost:8304/'); await page.waitForSelector('#root header', { timeout: 60000 });
     await page.getByRole('button', { name: 'Remik Klubowy', exact: true }).click(); await page.waitForTimeout(250);

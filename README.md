@@ -44,7 +44,7 @@ wszystkie pliki z tego repozytorium.
 
 ### Aktualizacja gry
 
-Po każdej zmianie plików podbij numer w `sw.js` (`const VERSION = 'paw-deck-v6.8.0'`). Telefony pobiorą
+Po każdej zmianie plików podbij numer w `sw.js` (`const VERSION = 'paw-deck-v6.9.0'`). Telefony pobiorą
 nową wersję przy następnym otwarciu aplikacji z internetem.
 
 ## Gra online i czat (Firebase)
@@ -251,6 +251,11 @@ Aktywny wariant lub odmianę wyłącza się drugim dotknięciem — jej ustawien
   która bierze pod uwagę jawne ruchy rywali: kto mocno podbija, ma zwykle lepsze karty, kto czeka — słabsze.
   Kart rywali pomocnik nie zna. Pomiar na tysiącach turniejów z 3 botami (25% to przypadek): kto zawsze słucha pomocnika,
   wygrywa ok. 60% z łatwymi, 30% z normalnymi i 26% z trudnymi botami.
+- **Powtórka rozdania (↺):** po rozdaniu, w trakcie następnego i po końcu gry można obejrzeć ostatnie 30 rozdań przy tym stole
+  krok po kroku: przyciskami, przesunięciem palca, osią na dole albo samo z siebie („Odtwórz”). Każdy Twój ruch dostaje ocenę
+  (✔ dobry, ≈ do dyskusji, ✖ błąd) z szansą, ceną i radą pomocnika. Ocena patrzy na to, co było widać w chwili ruchu, nie na wynik;
+  za błąd uznaje decyzję, która średnio kosztuje co najmniej pół dużej ciemnej. Z botami gra czeka, aż skończysz, i można odkryć karty rywali.
+  Online stół gra dalej (powtórka przypomina o Twoim ruchu), a kart, których nikt nie pokazał, w powtórce nie ma.
 - **Boty:** Trudny gra tą samą logiką co pomocnik (plus blefy), Normalny mniej dokładnie, Łatwy nie zwraca uwagi na zakłady rywali.
   Gdy spasujesz, boty dogrywają rozdanie szybciej.
 - **Online:** gospodarz zakłada stół, goście dołączają kodem, można dosadzić boty. Po upływie czasu na ruch (domyślnie 30 s)

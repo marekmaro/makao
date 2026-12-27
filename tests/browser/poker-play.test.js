@@ -31,7 +31,7 @@ const { serve, setup, chromium, S, APP } = require('./harness');
       if (await page.locator('.poker-result', { hasText: 'boczna' }).count()) seen.sidepot++;
       if (await page.locator('.poker-reveal').count()) seen.showdown++;
       if (shots < 1 && await page.locator('.poker-reveal').count()) { shots++; await page.screenshot({ path: S + '/pk-showdown.png' }); }
-      if (mode === 'cash' && seen.next >= 8) { await page.getByRole('button', { name: 'Zakończ i podsumuj' }).click(); await page.waitForTimeout(400); continue; }
+      if (mode === 'cash' && seen.next >= 8) { /* zegar testu jest 10× szybszy: następne rozdanie może ruszyć w trakcie kliknięcia, wtedy próbujemy po kolejnym */ await page.getByRole('button', { name: 'Zakończ i podsumuj' }).click({ timeout: 400 }).catch(() => {}); await page.waitForTimeout(400); continue; }
       const nx = page.getByRole('button', { name: /Następne rozdanie|Koniec turnieju/ });
       if (await nx.count() && Math.random() < 0.5) { await nx.click().catch(() => {}); seen.next++; }
       await page.waitForTimeout(120);

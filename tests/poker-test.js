@@ -7,7 +7,8 @@ const a = html.indexOf("    const SUITS = ['hearts'");
 const b = html.indexOf('    // --- KOCIA EKIPA VS PSY (SABOTEUR) LOGIC');
 const names = ['SUITS', 'RANKS', 'pokerEval', 'pokerHandName', 'pokerBestFive', 'pokerPots', 'pokerShowdown', 'initPokerState', 'applyPokerAction',
   'pokerLegal', 'pokerNextHand', 'pokerSimulate', 'pokerOuts', 'pokerChen', 'pokerAdvice', 'pokerAnalysis', 'choosePokerBotAction', 'pokerPotTotal',
-  'POKER_BLIND_LEVELS', 'pokerStartHand', 'pokerAdvance', 'pokerFastScore', 'pokerCardInt', 'pokerOpenOdds', 'pokerReads', 'pokerDecide', 'POKER_ADVICE_STYLE', 'POKER_BOT_STYLE'];
+  'POKER_BLIND_LEVELS', 'pokerStartHand', 'pokerAdvance', 'pokerFastScore', 'pokerCardInt', 'pokerOpenOdds', 'pokerReads', 'pokerDecide', 'POKER_ADVICE_STYLE', 'POKER_BOT_STYLE',
+  'pokerHandRecord', 'pokerReplay', 'pokerGrade'];
 const E = new Function('localStorage', html.slice(a, b) + `\nreturn { ${names.join(', ')} };`)({ getItem: () => null, setItem() {} });
 let groups = 0;
 const t = (name, fn) => { fn(); groups++; console.log('ok  ' + name); };
@@ -315,6 +316,88 @@ t('following the helper beats chance at a full table of 8', () => {
   }
   console.log(`     helper vs 7 easy bots: ${Math.round((100 * top) / games)}% of ${games} tournaments (chance = 12.5%)`);
   assert(top / games > 0.2, `helper won only ${top}/${games}`);
+});
+
+t('replay: every hand of 160 random tournaments and cash games is rebuilt chip for chip', () => {
+  let hands = 0, steps = 0, open = 0; const graded = { good: 0, ok: 0, bad: 0 };
+  for (let g = 0; g < 160; g++) {
+    const n = 2 + (g % 7), pl = P(n, true).map(p => ({ ...p, isBot: true })), cash = g % 4 === 0;
+    let st = E.initPokerState(pl, { mode: cash ? 'cash' : 'tournament', startChips: 200 + (g % 3) * 300, blindSpeed: 'fast' });
+    for (let step = 0; step < 4000 && st.street !== 'over' && st.handNo < 26; step++) {
+      if (st.street === 'handEnd') {
+        // Zapis przechodzi przez JSON (localStorage) i przez Firestore: bez undefined i zagnieżdżonych tablic.
+        const full = JSON.parse(JSON.stringify(E.pokerHandRecord(pl, st, 'p0', false))), online = E.pokerHandRecord(pl, st, 'p0', true);
+        assert(!JSON.stringify(st.log).includes('[['), 'no nested arrays in the log');
+        const fr = E.pokerReplay(full), fo = E.pokerReplay(online);
+        assert(fr, `hand ${st.handNo} of game ${g} could not be replayed`);
+        assert(fo && fo.length === fr.length, 'online record (hidden cards) replays the same way');
+        const end = fr[fr.length - 1];
+        assert.strictEqual(end.kind, 'end');
+        assert.deepStrictEqual(end.st.result.winnings, st.result.winnings);
+        assert.deepStrictEqual(end.st.board.map(c => c.id), st.board.map(c => c.id));
+        assert.strictEqual(fr.filter(f => f.kind === 'act').length, st.log.acts.length, 'one frame per action');
+        const total = f => Object.values(f.st.chips).reduce((a, v) => a + v, 0) + (f.st.street === 'handEnd' ? 0 : Object.values(f.st.total).reduce((a, v) => a + v, 0));
+        fr.forEach(f => assert.strictEqual(total(f), total(fr[0]), 'chips are conserved in every frame'));
+        Object.keys(online.hands).forEach(id => assert(id === 'p0' || st.result.shown[id], 'online record must not keep unseen cards'));
+        fr.filter(f => f.act && f.act.id === 'p0').slice(0, 2).forEach(f => { const gr = E.pokerGrade(full.players, f, 60); assert(gr && gr.text && graded[gr.grade] != null, 'my moves are graded'); graded[gr.grade]++; });
+        if (fr.some(f => f.kind === 'open')) open++;
+        hands++; steps += fr.length; st = E.pokerNextHand(pl, st); continue;
+      }
+      if (st.runout) { st = E.pokerAdvance(pl, st); continue; }
+      const id = pl[st.currentTurnIdx].id;
+      const mv = Math.random() < 0.35 ? [{ type: 'fold' }, { type: 'call' }, { type: 'check' }, { type: 'allin' }, { type: 'raise', to: Math.random() * 400 }][Math.floor(Math.random() * 5)] : E.choosePokerBotAction(pl, st, id, { ...E.POKER_BOT_STYLE.easy, iters: 30 });
+      st = E.applyPokerAction(pl, st, id, mv) || E.applyPokerAction(pl, st, id, { type: 'fold' });
+    }
+  }
+  console.log(`     ${hands} hands, ${(steps / hands).toFixed(1)} steps each, ${open} with open cards; grades ${JSON.stringify(graded)}`);
+  assert(hands > 800 && open > 50);
+});
+
+t('replay: a damaged or old record is refused instead of showing a wrong hand', () => {
+  const pl = P(3, true);
+  let st = E.initPokerState(pl, { mode: 'tournament', startChips: 1000 });
+  while (st.street !== 'handEnd') st = st.runout ? E.pokerAdvance(pl, st) : E.applyPokerAction(pl, st, pl[st.currentTurnIdx].id, { type: 'call' }) || E.applyPokerAction(pl, st, pl[st.currentTurnIdx].id, { type: 'fold' });
+  const rec = E.pokerHandRecord(pl, st, 'p0', false);
+  assert(E.pokerReplay(rec));
+  assert.strictEqual(E.pokerReplay({ ...rec, acts: rec.acts.slice(0, -1) }), null, 'missing action');
+  assert.strictEqual(E.pokerReplay({ ...rec, end: { ...rec.end, p0: rec.end.p0 + 5 } }), null, 'wrong chips');
+  assert.strictEqual(E.pokerHandRecord(pl, { ...st, log: undefined }, 'p0', false), null, 'hand started in an older version');
+});
+
+t('replay: grading judges the decision, not the result', () => {
+  const pl = P(2, false), base = { ...E.initPokerState(pl, { mode: 'cash', startChips: 1000 }), street: 'river', bets: { p1: 100 }, total: { p0: 100, p1: 200 }, chips: { p0: 900, p1: 800 }, currentBet: 100, minRaise: 100, acted: { p1: true }, aggr: {}, currentTurnIdx: 0, board: C('Ah Kd 7c 5s 2d') };
+  const grade = (hole, act, over = {}) => E.pokerGrade(pl, { before: { ...base, hands: { p0: C(hole), p1: C('Qs Js') }, ...over }, act: { id: 'p0', ...act } }).grade;
+  assert.strictEqual(grade('As Ac', { type: 'fold', to: 0 }), 'bad', 'folding three aces');
+  assert.strictEqual(grade('3h 4c', { type: 'fold', to: 0 }, { board: C('Ah Kd 9c 9s Qd') }), 'good', 'folding nothing');
+  assert.strictEqual(grade('3h 4c', { type: 'call', to: 400 }, { board: C('Ah Kd 9c 9s Qd'), bets: { p1: 400 }, total: { p0: 100, p1: 500 }, chips: { p0: 900, p1: 500 }, currentBet: 400 }), 'bad', 'calling a big bet with nothing');
+  assert.strictEqual(grade('As Ac', { type: 'raise', to: 300 }), 'good', 'raising the best hand');
+  const free = { bets: {}, total: { p0: 100, p1: 100 }, currentBet: 0, chips: { p0: 900, p1: 900 } };
+  assert.strictEqual(grade('3h 4c', { type: 'fold', to: 0 }, { ...free, board: C('Ah Kd 9c 9s Qd') }), 'bad', 'folding when checking is free');
+  assert.strictEqual(grade('3h 4c', { type: 'check', to: 0 }, { ...free, board: C('Ah Kd 9c 9s Qd') }), 'good', 'checking with nothing');
+  assert.strictEqual(grade('3h 4c', { type: 'raise', to: 900 }, { ...free, board: C('Ah Kd 9c 9s Qd') }), 'bad', 'shoving with nothing');
+});
+
+t('replay: following the helper is graded as good, easy bots make visibly more mistakes than hard ones', () => {
+  const pl = P(4, true).map(p => ({ ...p, isBot: true }));
+  const run = (who, games) => {
+    const c = { good: 0, ok: 0, bad: 0 };
+    for (let g = 0; g < games; g++) {
+      let st = E.initPokerState(pl, { mode: 'tournament', startChips: 1000, blindSpeed: 'normal' });
+      for (let k = 0; k < 4000 && st.street !== 'over' && st.handNo < 25; k++) {
+        if (st.street === 'handEnd') { E.pokerReplay(E.pokerHandRecord(pl, st, 'p0', false)).filter(f => f.act && f.act.id === 'p0').forEach(f => { c[E.pokerGrade(pl, f, 2500).grade]++; }); st = E.pokerNextHand(pl, st); continue; }
+        if (st.runout) { st = E.pokerAdvance(pl, st); continue; }
+        const id = pl[st.currentTurnIdx].id; let mv;
+        if (id === 'p0' && who === 'helper') { const a = E.pokerAnalysis(pl, st, id, 2500).advice; mv = a.allin ? { type: 'allin' } : { type: a.action, to: a.to }; }
+        else mv = E.choosePokerBotAction(pl, st, id, id === 'p0' ? who : 'normal');
+        st = E.applyPokerAction(pl, st, id, mv) || E.applyPokerAction(pl, st, id, { type: 'fold' });
+      }
+    }
+    const n = c.good + c.ok + c.bad; return { good: c.good / n, bad: c.bad / n, n };
+  };
+  const h = run('helper', 30), hard = run('hard', 30), easy = run('easy', 40);
+  console.log(`     good moves: helper ${(h.good * 100).toFixed(1)}%, hard ${(hard.good * 100).toFixed(0)}%, easy ${(easy.good * 100).toFixed(0)}%; mistakes: ${(h.bad * 100).toFixed(1)}% / ${(hard.bad * 100).toFixed(1)}% / ${(easy.bad * 100).toFixed(1)}%`);
+  assert(h.good > 0.985 && h.bad < 0.005, 'the replay must not criticise its own advice');
+  assert(easy.bad > hard.bad * 2, 'grades should tell weak play from strong play');
 });
 
 console.log(`\n${groups} test groups passed`);

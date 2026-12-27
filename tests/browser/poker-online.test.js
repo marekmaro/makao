@@ -50,6 +50,26 @@ const PORT = process.argv[2] === 'timer' ? 8306 : 8303;
   const rA = await ring(A), rB = await ring(B), iB = rA.indexOf('Bartek'), iA = rB.indexOf('Ania');
   const turned = rA.map((_, i) => rA[(i + iB) % 8]).map(n => (n === 'Ty' ? 'Ania' : n === 'Bartek' ? 'Ty' : n));
   console.log('seats:', rA.join(' → '), '|', rB.join(' → '), new Set(rA).size === 8 && iB > 0 && iA > 0 && turned.join() === rB.join() ? 'OK' : 'SEATS FAILED');
+  // Powtórka u gościa: bez kart, których nikt nie pokazał, stół gra dalej, a na jego kolej pojawia się przypomnienie.
+  const replayCheck = async () => {
+    await B.locator('.rp-open').click(); await B.locator('.rp-screen').waitFor();
+    const peek = await B.getByRole('button', { name: 'Karty rywali' }).count();
+    const rec = await B.evaluate(() => { const h = JSON.parse(localStorage.getItem('asy_wasy_hands_v1')), me = localStorage.getItem('paw_deck_pid'), r = h[h.length - 1]; return { mine: Boolean(r.hands[me]), others: Object.keys(r.hands).filter(id => id !== me && r.acts.some(a => a.id === id && a.type === 'fold')).length }; });
+    const no = () => A.evaluate(() => { const p = JSON.parse(localStorage.getItem('paw_deck_active_session_v1')).room.poker; return `${p.handNo}${p.street}${p.currentTurnIdx}`; });
+    const before = await no(); let alert = false, moved = false;
+    for (let i = 0; i < 160 && !alert; i++) {
+      alert = (await B.locator('.rp-alert').count()) > 0; moved = moved || (await no()) !== before;
+      const c = A.locator('.poker-actions button', { hasText: /Sprawdzam(?![\s\S]*całość)|Czekam/ }), p = A.locator('.poker-actions button', { hasText: 'Pas' });
+      if (await c.count()) await c.first().click().catch(() => {}); else if (await p.count()) await p.click().catch(() => {});
+      const nx = A.getByRole('button', { name: /Następne rozdanie/ }); if (await nx.count()) await nx.click().catch(() => {});
+      await A.waitForTimeout(250);
+    }
+    if (alert) { await B.screenshot({ path: S + '/pk-online-replay.png' }); await B.locator('.rp-alert').click(); }
+    const back = !(await B.locator('.rp-screen').count()) && (await B.locator('.poker-actions').count()) > 0;
+    const good = !peek && rec.mine && rec.others === 0 && moved && alert && back;
+    console.log('guest replay:', JSON.stringify({ peekButton: peek, ...rec, tableMoved: moved, alert, back }), good ? 'OK' : 'REPLAY FAILED');
+  };
+  let replayed = false;
   const hands = new Set(); let leak = false, helperB = 0, actions = { A: 0, B: 0 }, nexts = 0;
   const t0 = Date.now();
   while (Date.now() - t0 < 150000) {
@@ -60,6 +80,7 @@ const PORT = process.argv[2] === 'timer' ? 8306 : 8303;
       if (sum !== 8000) { console.log('CHIP SUM MISMATCH', sum, st.poker.street); }
       if (st.status === 'finished' || hands.size >= 7) break;
     }
+    if (!replayed && await B.locator('.rp-open').count() && await B.locator('.poker-result').count()) { replayed = true; await replayCheck(); }
     for (const [P, who] of [[A, 'A'], [B, 'B']]) {
       if (who === 'B' && await P.locator('.poker-helper').count()) helperB++;
       // B nie może widzieć kart rywali przed sprawdzeniem.
@@ -67,9 +88,10 @@ const PORT = process.argv[2] === 'timer' ? 8306 : 8303;
       const acts = P.locator('.poker-actions');
       if (await acts.count()) {
         // Na cudze va banque pasujemy — tak turniej trwa dłużej i sprawdza więcej rozdań.
-        const c = P.locator('.poker-actions button', { hasText: /Sprawdzam|Czekam/ });
+        // Do pierwszej powtórki gramy ostrożnie, żeby obie osoby zostały przy stole.
+        const c = P.locator('.poker-actions button', { hasText: replayed ? /Sprawdzam|Czekam/ : /Sprawdzam(?![\s\S]*całość)|Czekam/ });
         if (!(await c.count())) { await P.locator('.poker-actions button', { hasText: 'Pas' }).click(); actions[who]++; continue; }
-        if (Math.random() < 0.15) { const r = P.locator('.poker-actions button', { hasText: /Podbij|Postaw/ }); if (await r.count()) { await r.click(); await P.locator('.poker-raise .btn-coral').click(); actions[who]++; continue; } }
+        if (replayed && Math.random() < 0.15) { const r = P.locator('.poker-actions button', { hasText: /Podbij|Postaw/ }); if (await r.count()) { await r.click(); await P.locator('.poker-raise .btn-coral').click(); actions[who]++; continue; } }
         if (await c.count()) { await c.first().click(); actions[who]++; }
       }
       if (who === 'A') { const nx = A.getByRole('button', { name: /Następne rozdanie|Koniec turnieju/ }); if (await nx.count()) { await nx.click().catch(() => {}); nexts++; } }

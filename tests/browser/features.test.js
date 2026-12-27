@@ -44,7 +44,7 @@ const { serve, setup, wipeSession, chromium, S, APP } = require('./harness');
 
   console.log('Makao: dwa asy, żądanie koloru, podpowiedź, stos');
   await fresh();
-  await page.getByText('Graj z botem').click(); await page.waitForTimeout(1400);
+  await page.getByText(/^Graj z bot/).click(); await page.waitForTimeout(1400);
   await setHand([{ id: 'a1', rank: 'A', suit: 'clubs' }, { id: 'a2', rank: 'A', suit: 'hearts' }, { id: 'h3', rank: '3', suit: 'hearts' }, { id: 's9', rank: '9', suit: 'spades' }],
     "const bot = s.room.players[1].id; ms.hands[bot] = [{ id: 'b1', rank: '5', suit: 'clubs' }, { id: 'b2', rank: '6', suit: 'spades' }, { id: 'b3', rank: '8', suit: 'diamonds' }]; ms.deck = ms.deck.filter(c => c.suit !== 'hearts' && !['A', 'Q', 'J'].includes(c.rank));");
   await page.locator('.hand-fit .playing-card.playable', { hasText: 'A' }).first().click({ force: true }); await page.waitForTimeout(250);
@@ -68,7 +68,7 @@ const { serve, setup, wipeSession, chromium, S, APP } = require('./harness');
 
   console.log('Po jednej karcie');
   await fresh({ multiPlay: false });
-  await page.getByText('Graj z botem').click(); await page.waitForTimeout(1400);
+  await page.getByText(/^Graj z bot/).click(); await page.waitForTimeout(1400);
   await setHand([{ id: 'a1', rank: 'A', suit: 'clubs' }, { id: 'a2', rank: 'A', suit: 'hearts' }, { id: 'h3', rank: '3', suit: 'hearts' }]);
   await page.locator('.hand-fit .playing-card.playable', { hasText: 'A' }).first().click({ force: true }); await page.waitForTimeout(250);
   check((await page.getByText('Jaki kolor?').count()) === 1, 'bez ciągów: as od razu pyta o kolor');
@@ -76,7 +76,7 @@ const { serve, setup, wipeSession, chromium, S, APP } = require('./harness');
 
   console.log('MAKAO');
   await fresh();
-  await page.getByText('Graj z botem').click(); await page.waitForTimeout(1400);
+  await page.getByText(/^Graj z bot/).click(); await page.waitForTimeout(1400);
   await setHand([{ id: 'c8', rank: '8', suit: 'clubs' }, { id: 'h5', rank: '5', suit: 'hearts' }]);
   check((await page.getByRole('button', { name: /MAKAO!/ }).count()) === 1, 'przy 2 kartach (jedna zagrywalna) jest przycisk MAKAO');
   await setHand([{ id: 'c8', rank: '8', suit: 'clubs' }, { id: 'h5', rank: '5', suit: 'hearts' }, { id: 'd9', rank: '9', suit: 'diamonds' }]);

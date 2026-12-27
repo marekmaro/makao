@@ -1,8 +1,8 @@
 const { serve, setup, chromium, S, APP } = require('./harness');
 const AUDIT = () => {
-  const parse = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
+  const parse = c => { const k = c.match(/color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.]+))?\)/); if (k) return { r: k[1] * 255, g: k[2] * 255, b: k[3] * 255, a: k[4] === undefined ? 1 : +k[4] }; const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
   const lum = ({ r, g, b }) => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
-  const bgOf = el => { for (let e = el; e; e = e.parentElement) { const cs = getComputedStyle(e); const c = parse(cs.backgroundColor); if (c && c.a > 0.55) return c; if (cs.backgroundImage && cs.backgroundImage.includes('gradient')) { const g = parse(cs.backgroundImage); if (g && g.a > 0.5) return g; } } return document.documentElement.classList.contains('theme-night') ? { r: 17, g: 19, b: 21 } : { r: 244, g: 246, b: 243 }; };
+  const bgOf = el => { for (let e = el; e; e = e.parentElement) { const cs = getComputedStyle(e.classList.contains('pk-table') ? e.querySelector('.pk-felt') : e); const c = parse(cs.backgroundColor); if (c && c.a > 0.55) return c; if (cs.backgroundImage && cs.backgroundImage.includes('gradient')) { const g = parse(cs.backgroundImage); if (g && g.a > 0.5) return g; } } return document.documentElement.classList.contains('theme-night') ? { r: 17, g: 19, b: 21 } : { r: 244, g: 246, b: 243 }; };
   const out = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); const seen = new Set();
   while (w.nextNode()) {
     const el = w.currentNode.parentElement; if (!el || seen.has(el) || !w.currentNode.textContent.trim()) continue; seen.add(el);
@@ -34,7 +34,7 @@ const AUDIT = () => {
     const panel = page.locator('.sheet-panel');
     for (let y = 0; y < 2400; y += 650) { await panel.evaluate((e, y) => { e.scrollTop = y; }, y); await page.waitForTimeout(80); await rep(`rules@${y}`); if (y === 650) await page.screenshot({ path: `${S}/pl-${theme}-rules.png` }); }
     await page.getByRole('button', { name: 'Zamknij' }).first().click(); await page.waitForTimeout(200);
-    await page.getByText('Graj z botem').click(); await page.waitForTimeout(2200);
+    await page.getByText(/^Graj z bot/).click(); await page.waitForTimeout(2200);
     for (let i = 0; i < 30 && !(await page.locator('.poker-actions').count()); i++) await page.waitForTimeout(300);
     await rep('table'); await page.evaluate(() => window.scrollTo(0, 9999)); await page.waitForTimeout(150); await rep('details'); await page.evaluate(() => window.scrollTo(0, 0)); await page.screenshot({ path: `${S}/pl-${theme}-table.png`, fullPage: true });
     // dojdź do flopu i zobacz outy
@@ -52,7 +52,7 @@ const AUDIT = () => {
     await page.getByRole('button', { name: 'Remik Klubowy', exact: true }).click(); await page.waitForTimeout(250);
     await page.locator('.game-slide.is-active .rules-chip').click(); await page.waitForTimeout(300);
     for (let y = 0; y < 1200; y += 600) { await page.locator('.sheet-panel').evaluate((e, y) => { e.scrollTop = y; }, y); await page.waitForTimeout(80); await rep(`remik zasady@${y}`); }
-    await page.locator('.sheet-panel').getByRole('button', { name: 'Gotowe' }).click(); await page.getByText('Graj z botem').click(); await page.waitForTimeout(1700); await rep('remik dobieranie');
+    await page.locator('.sheet-panel').getByRole('button', { name: 'Gotowe' }).click(); await page.getByText(/^Graj z bot/).click(); await page.waitForTimeout(1700); await rep('remik dobieranie');
     await page.evaluate(() => { const k = 'paw_deck_active_session_v1', s = JSON.parse(localStorage.getItem(k)), rs = s.room.rummy, me = s.room.players[0].id, bot = s.room.players[1].id; const c = (r, u, i) => ({ id: 'z' + i, rank: r, suit: u });
       rs.hands[me] = [c('4', 'hearts', 1), c('K', 'spades', 2), c('9', 'clubs', 3)]; rs.opened = { [me]: true, [bot]: true }; rs.hasDrawn = true; rs.currentTurnIdx = 0; rs.undo = { hand: rs.hands[me], melds: [], opened: true, moves: 1 };
       rs.melds = [{ id: 'm1', type: 'run', suit: 'hearts', lo: 5, points: 0, clean: false, ownerId: bot, ownerName: 'Bot Azor', cards: [c('5', 'hearts', 4), { id: 'z5', rank: 'JOKER', suit: 'joker', as: { rank: '6', suit: 'hearts' } }, c('7', 'hearts', 6)] }, { id: 'm2', type: 'group', rank: 'Q', points: 0, clean: true, ownerId: me, ownerName: 'Ja', cards: [c('Q', 'spades', 7), c('Q', 'clubs', 8), c('Q', 'hearts', 9)] }];

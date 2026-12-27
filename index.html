@@ -335,6 +335,12 @@
       margin-left: var(--card-overlap, 6px);
     }
 
+    /* Kocia Ekipa na wąskim telefonie: cała ręka widoczna naraz, kształt tunelu nigdy nie jest zasłonięty */
+    @media (max-width: 420px) {
+      .hand-fan.fan-5 > * { zoom: 0.85; }
+      .hand-fan.fan-6 > * { zoom: 0.72; }
+    }
+
     .sab-cell {
       aspect-ratio: 3 / 4;
       border-radius: 10px;
@@ -1693,6 +1699,12 @@
       padding: 0 4px;
       margin-bottom: -4px;
     }
+    .table-size { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: #FFFFFF; border: 1px solid var(--surface-line); }
+    .table-size button { flex: 1; min-width: 0; height: 34px; border-radius: 999px; font-size: 14px; font-weight: 800; color: var(--ink-main); transition: background-color 0.15s ease; }
+    .table-size button[aria-pressed="true"] { background: var(--emerald-felt); color: #FFFFFF; }
+    html.theme-night .table-size { background: #181B1F; border-color: #2A2E33; }
+    html.theme-night .table-size button[aria-pressed="true"] { background: #FF6B4A; color: #16181B; }
+    .table-size-note { font-size: 12px; font-weight: 700; color: var(--ink-muted); padding-right: 4px; }
     .play-main {
       height: 56px;
       border-radius: 999px;
@@ -2336,15 +2348,21 @@
       background: radial-gradient(circle, var(--gold-accent) 0 38%, transparent 40%), repeating-conic-gradient(var(--coral-accent) 0 30deg, #FFFFFF 30deg 60deg);
       box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.15);
     }
-    .poker-pot, .poker-stack {
+    .poker-pot {
       display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
       font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 13px;
       background: var(--paper-card); border: 1px solid var(--border-soft); color: var(--ink-main);
     }
-    .poker-stack { font-size: 12px; padding: 3px 10px; }
     .poker-street, .poker-blinds { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-muted); white-space: nowrap; }
-    .poker-result { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 16px; background: var(--paper-card); border: 1px solid var(--border-soft); font-size: 12px; color: var(--ink-main); }
-    .poker-result-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; }
+    .poker-result { display: flex; flex-direction: column; justify-content: center; gap: 6px; flex: 1; min-width: 0; font-size: 12px; color: var(--ink-main); }
+    .poker-result-row { display: flex; flex-direction: column; line-height: 1.3; }
+    .poker-result-row b { font-weight: 800; }
+    .poker-result-row em { font-style: normal; font-family: 'JetBrains Mono', monospace; color: #0A5C44; }
+    html.theme-night .poker-result-row em { color: #5BE3A0; }
+    .poker-result-row small { font-size: 10px; font-weight: 700; color: var(--ink-muted); }
+    .poker-result-row span { font-size: 11.5px; font-weight: 600; color: var(--ink-muted); }
+    .poker-next { display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .poker-next > * { min-height: 48px; flex: 1; }
     .poker-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .poker-actions .tactile-btn { min-height: 48px; font-size: 14px; padding: 0 6px; }
     .poker-raise { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 16px; background: var(--paper-tint); border: 1px solid var(--border-soft); }
@@ -2354,21 +2372,8 @@
       background: var(--paper-card); border-radius: 999px; padding: 1px 3px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
     }
     .playing-card.poker-best { box-shadow: 0 0 0 2.5px var(--gold-accent), 0 8px 18px rgba(224, 160, 48, 0.35) !important; }
-    .poker-ct { font-family: 'JetBrains Mono', monospace; font-weight: 800; margin: 0 1px; color: var(--suit-black, #18221F); }
-    .poker-ct.red { color: var(--suit-red, #E05A47); }
-    .poker-reveal { background: var(--paper-card); border-radius: 6px; padding: 0 4px; }
-    .poker-seat { gap: 4px; }
-    .poker-seat .seat-count { font-size: 12.5px; }
-    .poker-seat.is-out { opacity: 0.45; }
-    .poker-bet {
-      font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 6px;
-      background: rgba(224, 160, 48, 0.18); color: #8A5A00;
-    }
-    html.theme-night .poker-bet { background: rgba(255, 200, 97, 0.16); color: #FFC861; }
-    .poker-won { color: #0F7A5A; font-weight: 900; }
-    html.theme-night .poker-won { color: #5BE3A0; }
     .dealer-btn {
-      position: absolute; left: -6px; bottom: -4px; width: 18px; height: 18px; border-radius: 50%;
+      position: absolute; right: calc(50% + 13px); bottom: 2px; z-index: 3; width: 17px; height: 17px; border-radius: 50%;
       display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900;
       background: #FFFFFF; color: #141A18; border: 1.5px solid #141A18; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
     }
@@ -2445,12 +2450,9 @@
     .poker-helper-foot button { min-height: 38px; }
     .poker-helper .poker-advice { margin: 8px 8px 0; }
     .poker-helper .poker-helper-body { padding-top: 10px; padding-bottom: 2px; }
-    .poker-result-row.main { font-size: 13px; }
-    .poker-reveal { background: none; padding: 0; }
+    .poker-result-row.main b { font-size: 14px; }
     .poker-live { font-family: 'JetBrains Mono', monospace; font-weight: 800; color: var(--gold-accent); margin-left: 4px; }
     html:not(.theme-night) .poker-live { color: #8A5A00; }
-    .seat.seat-won { border-color: var(--gold-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold-accent) 24%, transparent); }
-    .seat.seat-idle { opacity: 0.58; }
 
     .poker-raise-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
     .poker-raise-row .tactile-btn { min-height: 46px; padding: 0 14px; white-space: nowrap; }
@@ -2459,21 +2461,21 @@
     /* Niższe ekrany (telefon z paskami systemu): gracze w poziomie, mniejsze odstępy — ręka i przyciski widoczne bez przewijania */
     @media (max-height: 800px) and (max-width: 639px) {
       .seats.seats { gap: 6px; padding-top: 2px; }
-      .seats.seats:not(.seats-poker) .seat {
+      .seats.seats .seat {
         display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "av nm nm" "av cd st";
         column-gap: 8px; row-gap: 0; align-items: center; justify-items: start; padding: 5px 8px; border-radius: 16px; transform: none;
       }
-      .seats.seats:not(.seats-poker) .seat-avatar { grid-area: av; width: 38px; height: 38px; }
-      .seats.seats:not(.seats-poker) .seat-avatar > *:first-child { transform: scale(0.86); flex-shrink: 0; }
-      .seats.seats:not(.seats-poker) .seat-name { grid-area: nm; }
-      .seats.seats:not(.seats-poker) .seat-cards { grid-area: cd; }
-      .seats.seats:not(.seats-poker) .seat-status { grid-area: st; }
+      .seats.seats .seat-avatar { grid-area: av; width: 38px; height: 38px; }
+      .seats.seats .seat-avatar > *:first-child { transform: scale(0.86); flex-shrink: 0; }
+      .seats.seats .seat-name { grid-area: nm; }
+      .seats.seats .seat-cards { grid-area: cd; }
+      .seats.seats .seat-status { grid-area: st; }
       .seats.seats .seat-pulse { inset: -2px; }
       /* 3 i więcej osób: węższe miejsca, bez stosika kart */
-      .seats.seats-3:not(.seats-poker) .seat, .seats.seats-4:not(.seats-poker) .seat, .seats.seats-5:not(.seats-poker) .seat, .seats.seats-6:not(.seats-poker) .seat { column-gap: 5px; padding: 5px 6px; }
-      .seats.seats-3:not(.seats-poker) .seat-stack, .seats.seats-4:not(.seats-poker) .seat-stack, .seats.seats-5:not(.seats-poker) .seat-stack, .seats.seats-6:not(.seats-poker) .seat-stack { display: none; }
-      .seats.seats-3:not(.seats-poker) .seat-avatar, .seats.seats-4:not(.seats-poker) .seat-avatar, .seats.seats-5:not(.seats-poker) .seat-avatar, .seats.seats-6:not(.seats-poker) .seat-avatar { width: 32px; height: 32px; }
-      .seats.seats-3:not(.seats-poker) .seat-avatar > *:first-child, .seats.seats-4:not(.seats-poker) .seat-avatar > *:first-child, .seats.seats-5:not(.seats-poker) .seat-avatar > *:first-child, .seats.seats-6:not(.seats-poker) .seat-avatar > *:first-child { transform: scale(0.72); }
+      .seats.seats-3 .seat, .seats.seats-4 .seat, .seats.seats-5 .seat, .seats.seats-6 .seat { column-gap: 5px; padding: 5px 6px; }
+      .seats.seats-3 .seat-stack, .seats.seats-4 .seat-stack, .seats.seats-5 .seat-stack, .seats.seats-6 .seat-stack { display: none; }
+      .seats.seats-3 .seat-avatar, .seats.seats-4 .seat-avatar, .seats.seats-5 .seat-avatar, .seats.seats-6 .seat-avatar { width: 32px; height: 32px; }
+      .seats.seats-3 .seat-avatar > *:first-child, .seats.seats-4 .seat-avatar > *:first-child, .seats.seats-5 .seat-avatar > *:first-child, .seats.seats-6 .seat-avatar > *:first-child { transform: scale(0.72); }
       .seats.seats-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .seats.seats-3 .st-word, .seats.seats-5 .st-word, .seats.seats-6 .st-word { display: none; }
       .seats.seats-3 .st-short, .seats.seats-5 .st-short, .seats.seats-6 .st-short { display: inline; }
@@ -2489,8 +2491,18 @@
       .stop-row.many .tactile-btn { flex: 1 1 30%; padding: 6px 9px; font-size: 12px; gap: 5px; min-width: 0; }
       .stop-row.many .stop-long, .stop-row.many .stop-hand { display: none; }
       .stop-row.many .stop-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      /* 7–10 osób: zostaje siatka pionowa, 5 w rzędzie */
-      .seats.seats-7 .seat, .seats.seats-8 .seat, .seats.seats-9 .seat, .seats.seats-10 .seat { display: flex !important; padding: 4px 2px 3px !important; }
+      /* 7–8 osób: 4 w rzędzie, 9–10 osób: 5 w rzędzie; dwa niskie rzędy zamiast wysokich kafelków */
+      .seats.seats:is(.seats-7, .seats-8) { grid-template-columns: repeat(4, minmax(0, 1fr)); --mini: 28px; --mini-k: 0.63; }
+      .seats.seats:is(.seats-9, .seats-10) { --mini: 20px; --mini-k: 0.46; gap: 5px; }
+      .seats.seats:is(.seats-7, .seats-8, .seats-9, .seats-10) .seat { column-gap: 4px; padding: 5px 4px; border-radius: 13px; }
+      .seats.seats:is(.seats-7, .seats-8, .seats-9, .seats-10) :is(.seat-stack, .seat-badge, .st-word, .st-turn) { display: none; }
+      .seats.seats:is(.seats-7, .seats-8, .seats-9, .seats-10) .st-short { display: inline; }
+      .seats.seats:is(.seats-7, .seats-8, .seats-9, .seats-10) .seat-avatar { width: var(--mini); height: var(--mini); }
+      .seats.seats:is(.seats-7, .seats-8, .seats-9, .seats-10) .seat-avatar > *:first-child { transform: scale(var(--mini-k)); }
+      .seats.seats:is(.seats-7, .seats-8, .seats-9, .seats-10) .seat-name { font-size: 10px; line-height: 1.25; }
+      .seats.seats:is(.seats-9, .seats-10) .seat { column-gap: 3px; padding: 5px 3px; }
+      .seats.seats:is(.seats-9, .seats-10) .seat-count { min-width: 16px; padding: 0 2px; font-size: 11.5px; }
+      .seats.seats:is(.seats-9, .seats-10) .seat-status { font-size: 9px; letter-spacing: -0.03em; }
       .hand-fit { padding-top: 22px; padding-bottom: 6px; }
       .game-card { height: 232px; padding: 18px; }
       .game-mark { width: 84px; height: 84px; }
@@ -2506,23 +2518,107 @@
       .game-tag { max-width: calc(100% - 84px); }
     }
 
-    /* Miejsca przy stole w układzie poziomym: w Pokerze zawsze, w innych grach na niższych ekranach */
-    .seats.seats-poker .seat {
-      display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "av nm" "av cd" "av st";
-      column-gap: 9px; row-gap: 0; align-items: center; justify-items: start; padding: 5px 8px; border-radius: 16px; transform: none;
+    /* Poker: owalny stół z miejscami dookoła, Ty na dole pośrodku */
+    .pk-stage { --av: 38px; --plate: 78px; display: flex; flex-direction: column; gap: 9px; }
+    .pk-info { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px; font-size: 12px; font-weight: 700; color: var(--ink-main); min-height: 18px; }
+    .pk-info .poker-blinds { flex-shrink: 0; letter-spacing: 0.02em; text-transform: none; font-size: 11px; }
+    .pk-table {
+      position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; justify-items: center; row-gap: 7px;
+      grid-template-areas: "a1 a2 a3" "b1 pot b3" "board board board" "d1 me d3";
     }
-    .seats.seats-poker.seats-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .seats.seats-poker .seat-avatar { grid-area: av; width: 40px; height: 40px; }
-    .seats.seats-poker .seat-avatar > *:first-child { transform: scale(0.9); flex-shrink: 0; }
-    .seats.seats-poker .seat-name { grid-area: nm; }
-    .seats.seats-poker .seat-cards { grid-area: cd; height: 19px; }
-    .seats.seats-poker .seat-count { height: 17px; min-width: 0; font-size: 12px; }
-    .seats.seats-poker .seat-status { grid-area: st; min-height: 14px; line-height: 14px; }
-    .seats.seats-poker .seat-pulse { inset: -2px; }
-    .seats.seats-poker.seats-3 .seat, .seats.seats-poker.seats-5 .seat, .seats.seats-poker.seats-6 .seat { column-gap: 6px; padding: 5px 5px; }
-    .seats.seats-poker.seats-3 .seat-avatar, .seats.seats-poker.seats-5 .seat-avatar, .seats.seats-poker.seats-6 .seat-avatar { width: 32px; height: 32px; }
-    .seats.seats-poker.seats-3 .seat-avatar > *:first-child, .seats.seats-poker.seats-5 .seat-avatar > *:first-child, .seats.seats-poker.seats-6 .seat-avatar > *:first-child { transform: scale(0.72); }
-    .seats.seats-poker.seats-3 .poker-bet, .seats.seats-poker.seats-5 .poker-bet, .seats.seats-poker.seats-6 .poker-bet { display: none; }
+    .pk-felt {
+      position: absolute; inset: 22px 6px 24px; border-radius: 120px;
+      background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--felt-a, #7DB79C) 34%, #FFFFFF) 0%, color-mix(in srgb, var(--felt-a, #7DB79C) 58%, #FFFFFF) 100%);
+      border: 7px solid color-mix(in srgb, var(--felt-b, #5E9E82) 78%, #2B2A26);
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35), inset 0 8px 24px rgba(27, 31, 29, 0.18), 0 10px 24px -12px rgba(27, 31, 29, 0.5);
+    }
+    html.theme-night .pk-felt {
+      background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--felt-c, #3F8A6C) 34%, #1B2024) 0%, color-mix(in srgb, var(--felt-c, #3F8A6C) 15%, #14171A) 100%);
+      border-color: #2B3036;
+      box-shadow: inset 0 0 0 2px rgba(255, 200, 97, 0.16), inset 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 0 1px #3A4047, 0 18px 30px -14px rgba(0, 0, 0, 0.8);
+    }
+    .pk-pot { grid-area: pot; position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .pk-table .poker-street { color: color-mix(in srgb, var(--ink-main) 78%, transparent); }
+    .pk-table .poker-board { grid-area: board; position: relative; min-height: 0; gap: 5px; }
+    .pk-table .poker-board .playing-card.card-small, .pk-table .poker-slot { width: 51px; height: 73px; }
+    .pk-table .poker-slot { border-color: rgba(27, 31, 29, 0.22); }
+    html.theme-night .pk-table .poker-slot { border-color: rgba(255, 255, 255, 0.14); }
+    .pk-seat { position: relative; display: flex; flex-direction: column; align-items: center; width: var(--plate); padding-top: 5px; z-index: 1; }
+    .pk-seat.spot-a1 { grid-area: a1; } .pk-seat.spot-a2 { grid-area: a2; } .pk-seat.spot-a3 { grid-area: a3; }
+    .pk-seat.spot-b1 { grid-area: b1; justify-self: start; } .pk-seat.spot-b3 { grid-area: b3; justify-self: end; }
+    .pk-seat.spot-d1 { grid-area: d1; } .pk-seat.spot-d3 { grid-area: d3; } .pk-seat.spot-me { grid-area: me; }
+    .pk-seat.spot-a1, .pk-seat.spot-d1 { justify-self: start; margin-left: 14px; }
+    .pk-seat.spot-a3, .pk-seat.spot-d3 { justify-self: end; margin-right: 14px; }
+    /* Dwa miejsca na górze: bliżej środka, żeby stół był naprawdę owalny */
+    .pk-table.n-3 .spot-a1, .pk-table.n-5 .spot-a1, .pk-table.n-7 .spot-a1 { margin-left: 44px; }
+    .pk-table.n-3 .spot-a3, .pk-table.n-5 .spot-a3, .pk-table.n-7 .spot-a3 { margin-right: 44px; }
+    .pk-top { position: relative; display: flex; justify-content: center; align-items: flex-end; width: 100%; height: var(--av); }
+    .pk-av { position: relative; display: block; width: var(--av); height: var(--av); }
+    .pk-av > div { width: var(--av) !important; height: var(--av) !important; position: relative; }
+    .pk-backs { position: absolute; right: -9px; top: 1px; }
+    .pk-backs i { position: absolute; top: 0; right: 0; width: 15px; height: 21px; border-radius: 3px; transform: rotate(10deg); background: repeating-linear-gradient(45deg, #0B463C 0 3px, #134F43 3px 6px); border: 1px solid #FFFFFF; }
+    .pk-backs i + i { right: -6px; top: 3px; transform: rotate(24deg); }
+    html.theme-night .pk-backs i { background: repeating-linear-gradient(45deg, #1E2227 0 3px, #2A2F35 3px 6px); border-color: #FF6B4A; }
+    html[data-back] .pk-backs i { background: var(--back-bg); border-color: var(--back-accent); }
+    .poker-reveal { display: flex; gap: 2px; }
+    .poker-reveal .rummy-mini { width: 29px; height: 38px; }
+    .poker-reveal .rummy-mini b { font-size: 15px; }
+    .pk-plate {
+      position: relative; width: 100%; margin-top: -5px; padding: 2px 5px 3px; border-radius: 11px; text-align: center; line-height: 1.15;
+      background: var(--paper-card); border: 1.5px solid var(--border-soft); box-shadow: 0 2px 6px rgba(27, 31, 29, 0.18);
+    }
+    .pk-plate b { display: block; font-size: 10.5px; font-weight: 800; color: var(--ink-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pk-plate b i { font-style: normal; font-size: 8.5px; }
+    .pk-stack { display: block; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 800; color: #8A5A00; }
+    html.theme-night .pk-plate { background: #1B1F23; border-color: #343A41; }
+    html.theme-night .pk-stack { color: #FFC861; }
+    .pk-seat.is-me .pk-plate { border-color: var(--coral-accent); }
+    .pk-seat.is-turn .pk-plate { border-color: var(--gold-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold-accent) 30%, transparent); }
+    .pk-seat.is-won .pk-plate { border-color: #1E9A74; box-shadow: 0 0 0 3px rgba(30, 154, 116, 0.32); }
+    .pk-seat.is-idle .pk-av, .pk-seat.is-idle .pk-plate { filter: grayscale(0.9); opacity: 0.55; }
+    .pk-tag {
+      position: absolute; top: -5px; left: 50%; transform: translateX(-50%); z-index: 4; padding: 1px 7px; border-radius: 99px; white-space: nowrap;
+      font-size: 9.5px; font-weight: 800; line-height: 13px; background: #18221F; color: #FFFFFF; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+    html.theme-night .pk-tag { background: #3A4047; }
+    .pk-tag.mute { background: #5A6560; } html.theme-night .pk-tag.mute { background: #2B3036; color: #B4BBC2; }
+    .pk-tag.turn, html.theme-night .pk-tag.turn { background: #FFC861; color: #18221F; }
+    .pk-tag.raise, html.theme-night .pk-tag.raise { background: #B8461F; color: #FFFFFF; }
+    .pk-tag.hot, html.theme-night .pk-tag.hot { background: #C2341C; color: #FFFFFF; }
+    .pk-tag.win, html.theme-night .pk-tag.win { background: #0F7A5A; color: #FFFFFF; font-size: 11px; }
+    .pk-tag.live, html.theme-night .pk-tag.live { background: #18221F; color: #FFC861; font-size: 11px; margin: 0; }
+    /* Zakłady leżą po wewnętrznej stronie miejsca; środkowe miejsca niżej, żeby nie wpadały na sąsiadów */
+    .pk-bet {
+      position: absolute; top: 1px; left: calc(50% + var(--av) / 2 + 9px); z-index: 2; display: inline-flex; align-items: center; gap: 3px;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 800; line-height: 16px; color: var(--ink-main);
+      padding: 0 5px 0 1px; border-radius: 99px; background: color-mix(in srgb, var(--paper-card) 82%, transparent);
+    }
+    .pk-bet .poker-chip { width: 13px; height: 13px; }
+    .spot-a3 .pk-bet, .spot-b3 .pk-bet, .spot-d3 .pk-bet { left: auto; right: calc(50% + var(--av) / 2 + 3px); }
+    .spot-a3 .pk-backs, .spot-b3 .pk-backs, .spot-d3 .pk-backs { right: auto; left: 6px; }
+    .spot-a3 .pk-backs i, .spot-b3 .pk-backs i, .spot-d3 .pk-backs i { transform: rotate(-10deg); }
+    .spot-a3 .pk-backs i + i, .spot-b3 .pk-backs i + i, .spot-d3 .pk-backs i + i { right: 6px; transform: rotate(-24deg); }
+    .spot-a3 .dealer-btn, .spot-b3 .dealer-btn, .spot-d3 .dealer-btn { right: auto; left: calc(50% + 13px); }
+    .spot-a2 .pk-bet, .spot-me .pk-bet { top: 17px; }
+    .pk-seat.is-open .dealer-btn { right: calc(50% + 31px); bottom: 7px; }
+    .spot-a3.is-open .dealer-btn, .spot-b3.is-open .dealer-btn, .spot-d3.is-open .dealer-btn { right: auto; left: calc(50% + 31px); }
+    .pk-seat.has-bubble { z-index: 6; }
+    .pk-seat .seat-bubble { top: -20px; left: -40px; right: -40px; max-width: 158px; }
+    .spot-a1 .seat-bubble, .spot-b1 .seat-bubble, .spot-d1 .seat-bubble { left: 0; right: auto; }
+    .spot-a3 .seat-bubble, .spot-b3 .seat-bubble, .spot-d3 .seat-bubble { left: auto; right: 0; }
+    .pk-seat .seat-pulse { inset: -3px; }
+    @media (min-width: 640px) {
+      .pk-stage { --av: 54px; --plate: 112px; }
+      .pk-felt { inset: 32px 20px 30px; border-radius: 190px; border-width: 10px; }
+      .pk-table { row-gap: 12px; }
+      .pk-plate b { font-size: 13px; } .pk-stack { font-size: 14px; } .pk-tag { font-size: 11px; line-height: 16px; } .pk-bet { font-size: 13px; }
+      .pk-table .poker-board .playing-card.card-small, .pk-table .poker-slot { width: 66px; height: 95px; }
+      .pk-seat.spot-a1, .pk-seat.spot-d1 { margin-left: 40px; } .pk-seat.spot-a3, .pk-seat.spot-d3 { margin-right: 40px; }
+      .poker-reveal .rummy-mini { width: 37px; height: 52px; }
+      .pk-seat.is-open .dealer-btn { right: calc(50% + 40px); }
+      .spot-a3.is-open .dealer-btn, .spot-b3.is-open .dealer-btn, .spot-d3.is-open .dealer-btn { right: auto; left: calc(50% + 40px); }
+      .poker-reveal .rummy-mini b { font-size: 20px; }
+    }
 
     /* ---------- Remik ---------- */
     .rummy-top { display: flex; align-items: stretch; gap: 10px; }
@@ -2868,11 +2964,11 @@
     // Kopia zapasowa: statystyki, historia, ustawienia i profil w jednym pliku JSON.
     const BACKUP_KEYS = [
       'paw_deck_name', 'paw_deck_av', 'paw_deck_fr', 'paw_deck_title', 'paw_deck_muted',
-      'paw_deck_motto', 'paw_deck_back', 'paw_deck_shout', 'paw_deck_theme', 'paw_deck_wear', 'asy_wasy_poker_v1', 'asy_wasy_poker_help', 'asy_wasy_rummy_v1',
+      'paw_deck_motto', 'paw_deck_back', 'paw_deck_shout', 'paw_deck_theme', 'paw_deck_wear', 'asy_wasy_poker_v1', 'asy_wasy_poker_help', 'asy_wasy_rummy_v1', 'asy_wasy_tables_v1',
       'paw_deck_makao_rules_v2', 'asy_wasy_progress_v1', 'asy_wasy_history_v1',
       'asy_wasy_difficulty_v1', 'asy_wasy_table_v1', 'asy_wasy_audio_v1'
     ];
-    const BACKUP_JSON_KEYS = ['paw_deck_makao_rules_v2', 'asy_wasy_progress_v1', 'asy_wasy_history_v1', 'asy_wasy_audio_v1', 'asy_wasy_poker_v1', 'asy_wasy_rummy_v1'];
+    const BACKUP_JSON_KEYS = ['paw_deck_makao_rules_v2', 'asy_wasy_progress_v1', 'asy_wasy_history_v1', 'asy_wasy_audio_v1', 'asy_wasy_poker_v1', 'asy_wasy_rummy_v1', 'asy_wasy_tables_v1'];
 
     function exportBackup() {
       const data = {};
@@ -2919,10 +3015,13 @@
       return r.gameType === 'makao' ? r.makao : r.gameType === 'saboteur' ? r.saboteur : r.gameType === 'poker' ? r.poker : r.rummy;
     }
 
-    // Ile osób zmieści się przy stole: Makao do 10 (więcej talii), pozostałe gry do 6.
+    // Ile osób zmieści się przy stole: Makao do 10 (więcej talii), Poker do 8, pozostałe gry do 6.
     function tableCap(gameType) {
-      return gameType === 'makao' ? 10 : 6;
+      return { makao: 10, poker: 8 }[gameType] || 6;
     }
+    // W szybkiej grze z botami najwyżej 8 osób — tyle wygodnie mieści się na telefonie.
+    const quickCap = gameType => Math.min(8, tableCap(gameType));
+    const plBots = n => (n === 1 ? 'bot' : n < 5 ? 'boty' : 'botów');
 
     const AVATAR_FRAMES = {
       emerald: { name: 'Szmaragd', color: '#0F3D36' },
@@ -3269,7 +3368,7 @@
     ];
 
     // Boty mają charakter: podpisują się własną emotką i komentują to, co dzieje się przy stole.
-    const BOT_SIGNATURE = { sly_dog: '🐶', emerald_lynx: '😼', vip_dealer: '🎩', silver_fox: '🦊', mystic_owl: '🦉' };
+    const BOT_SIGNATURE = { sly_dog: '🐶', emerald_lynx: '😼', vip_dealer: '🎩', silver_fox: '🦊', mystic_owl: '🦉', raccoon_shark: '🦝', panda_zen: '🐼', penguin_dealer: '🐧', neon_wolf: '🐺' };
     const BOT_LINES = {
       reply: ['Mów do łapy ✋', 'Liczę karty, nie przeszkadzaj 🧮', 'Zobaczymy, kto się śmieje ostatni', 'Tak, tak, a teraz graj', 'Nie rozpraszaj profesjonalisty', 'Ciekawe. Zapisałem w kajeciku 📒', 'A masz na to paragon?'],
       hello: ['Cześć! Gotowy na lanie?', 'Witam, witam, karty proszę', 'Hej! Dziś gramy o Twoją dumę'],
@@ -7390,40 +7489,71 @@
       return ps.folded && ps.folded[me] ? 2 : 4;
     }
 
-    function PokerCardText({ card }) {
-      const red = card.suit === 'hearts' || card.suit === 'diamonds';
-      return <span className={`poker-ct ${red ? 'red' : ''}`}>{card.rank}{SUIT_META[card.suit].symbol}</span>;
+    // Miejsca dookoła stołu, zgodnie z ruchem wskazówek zegara od Twojej lewej ręki — w tej kolejności toczy się licytacja.
+    // a = góra, b = boki, d = dół (po Twoich bokach); 1 = lewa, 2 = środek, 3 = prawa.
+    const POKER_SPOTS = {
+      1: ['a2'],
+      2: ['a1', 'a3'],
+      3: ['b1', 'a2', 'b3'],
+      4: ['d1', 'a1', 'a3', 'd3'],
+      5: ['d1', 'b1', 'a2', 'b3', 'd3'],
+      6: ['d1', 'b1', 'a1', 'a3', 'b3', 'd3'],
+      7: ['d1', 'b1', 'a1', 'a2', 'a3', 'b3', 'd3']
+    };
+    function pokerSpots(players, me) {
+      const at = Math.max(0, players.findIndex(p => p.id === me));
+      const spots = POKER_SPOTS[players.length - 1] || [];
+      return players.map((p, i) => {
+        const k = (i - at + players.length) % players.length;
+        return { p, idx: i, spot: k === 0 ? 'me' : spots[k - 1] };
+      });
     }
 
-    // Miejsce gracza przy stole pokerowym: żetony, ostatni ruch, a przy odkrytych kartach — karty i szansa.
-    function PokerSeatInfo({ ps, id, isMe, isTurn, odds }) {
+    // Jeden gracz przy stole: awatar, tabliczka z żetonami, ostatni ruch, zakład, a przy odkrytych kartach — karty i szansa.
+    function PokerSeat({ p, spot, ps, isMe, isTurn, isDealer, odds, bubble, onTap }) {
+      const id = p.id;
       const stack = ps.chips[id] ?? 0;
       const bet = (ps.bets || {})[id] || 0;
       const handEnd = ps.street === 'handEnd';
       const won = handEnd && ps.result ? (ps.result.winnings[id] || 0) : 0;
       const inHand = !ps.out[id] && !ps.folded[id];
-      const open = inHand && (ps.runout || (handEnd && ps.result && ps.result.shown && ps.result.shown[id]));
+      const open = !isMe && inHand && ps.hands[id] && (ps.runout || (handEnd && ps.result && ps.result.shown && ps.result.shown[id]));
       const place = (ps.places || {})[id];
-      const status = ps.out[id] || (place && stack <= 0) ? (place ? `${place}. miejsce` : 'odpadł')
-        : won ? `+${won}`
-        : ps.folded[id] ? 'pas'
-        : ps.allIn[id] ? 'va banque'
-        : isTurn ? 'myśli…'
-        : ((ps.lastActions || {})[id] || '');
+      const gone = ps.out[id] || (place && stack <= 0);
+      const live = ps.runout && odds && odds[id] != null;
+      const last = ((ps.lastActions || {})[id] || '').replace(/ \d+$/, '');
+      const tag = gone ? { t: place ? `${place}. miejsce` : 'odpadł', c: 'mute' }
+        : won ? { t: `+${won}`, c: 'win' }
+        : live ? { t: `${Math.round(odds[id] * 100)}%`, c: 'live poker-live' }
+        : handEnd && inHand && ps.result && (ps.result.handNames || {})[id] ? { t: ps.result.handNames[id].replace(/^Kareta.*/, 'Kareta').split(/:|,| do /)[0].toLowerCase(), c: '' }
+        : ps.folded[id] ? { t: 'pas', c: 'mute' }
+        : ps.allIn[id] ? { t: 'va banque', c: 'hot' }
+        : isTurn ? { t: isMe ? 'Twój ruch' : 'myśli…', c: 'turn' }
+        : last ? { t: last.toLowerCase(), c: /podbija|stawia/i.test(last) ? 'raise' : '' } : null;
       return (
-        <>
-          <div className={`seat-cards poker-seat ${ps.out[id] ? 'is-out' : ''}`} aria-label={`${stack} żetonów`}>
-            <span className="poker-chip" aria-hidden="true" />
-            <span key={stack} className="seat-count">{stack}</span>
-            {bet > 0 && !handEnd && <span className="poker-bet">{bet}</span>}
-          </div>
-          <div className={`seat-status ${won ? 'poker-won' : ''}`}>
-            {open && !isMe && <span className="poker-reveal">{ps.hands[id].map(c => <PokerCardText key={c.id} card={c} />)}</span>}
-            {ps.runout && odds && odds[id] != null
-              ? <b className="poker-live">{Math.round(odds[id] * 100)}%</b>
-              : open && !isMe ? (won ? <b>+{won}</b> : null) : status}
-          </div>
-        </>
+        <button type="button" onClick={onTap} disabled={!onTap}
+          className={`pk-seat spot-${spot} ${isMe ? 'is-me' : ''} ${isTurn ? 'is-turn' : ''} ${won ? 'is-won' : ''} ${!inHand && !won ? 'is-idle' : ''} ${bubble ? 'has-bubble' : ''} ${open ? 'is-open' : ''}`}
+          aria-label={`${isMe ? 'Ty' : p.name}, ${stack} żetonów${tag ? `, ${tag.t}` : ''}${bet > 0 && !handEnd ? `, zakład ${bet}` : ''}${isDealer ? ', rozdaje' : ''}`}>
+          {bubble && <span key={bubble.id} className={`seat-bubble chat-pop-bubble ${bubble.hit ? 'bg-[#E84A3A] chip-hit' : 'bg-[#141A18]'}`}>{bubble.hit ? '' : '💬 '}{bubble.text}</span>}
+          <span className="pk-top">
+            {open
+              ? <span className="poker-reveal">{ps.hands[id].map(c => <RummyMini key={c.id} card={c} />)}</span>
+              : (
+                <span className="pk-av">
+                  {!isMe && inHand && !handEnd && <span className="pk-backs" aria-hidden="true"><i /><i /></span>}
+                  <PlayerAvatar avatarId={p.avatarId} frameId={p.frameId} size={38} />
+                  {isTurn && <span className="seat-pulse" aria-hidden="true" />}
+                </span>
+              )}
+            {isDealer && <span className="dealer-btn" title="Rozdający">D</span>}
+            {bet > 0 && !handEnd && <span key={bet} className="pk-bet"><span className="poker-chip" aria-hidden="true" />{bet}</span>}
+          </span>
+          <span className="pk-plate">
+            <b>{isMe ? 'Ty' : p.name.replace(/^Bot /, '')}{p.isBot ? <i aria-hidden="true"> 🤖</i> : null}</b>
+            <span key={stack} className="pk-stack">{stack}</span>
+          </span>
+          {tag && <span key={tag.t} className={`pk-tag ${tag.c}`}>{tag.t}</span>}
+        </button>
       );
     }
 
@@ -7495,10 +7625,11 @@
       );
     }
 
-    function PokerGameView({ room, me, canAdvance, helpOn, setHelpOn, onAction, onNext, onEndCash, odds, timeLeft }) {
+    function PokerGameView({ room, me, canAdvance, helpOn, setHelpOn, onAction, onNext, onEndCash, odds, timeLeft, bubbles, onSeat }) {
       const ps = room.poker;
       const players = room.players;
       const nameOf = id => (id === me ? 'Ty' : players.find(p => p.id === id)?.name || 'Gracz');
+      const shortName = id => nameOf(id).replace(/^Bot /, '');
       const myHole = (ps.hands && ps.hands[me]) || [];
       const turnPlayer = players[ps.currentTurnIdx];
       const isMyTurn = Boolean(turnPlayer && turnPlayer.id === me && room.status === 'playing');
@@ -7569,56 +7700,30 @@
 
       return (
         <div className="flex-1 flex flex-col gap-2">
-          <div className="emerald-table poker-table p-2.5 flex flex-col gap-2">
-            <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="px-2.5 py-1 rounded-full bg-black/25 font-bold text-[#F7F5F0] truncate" aria-live="polite">{ps.lastEvent}</span>
-              <span className="poker-blinds" title="Mała i duża ciemna">
-                Ciemne {ps.sb}/{ps.bb}
-                {toRise > 0 && <span className="block text-right opacity-80">{toRise === 1 ? 'zaraz rosną' : `rosną za ${toRise}`}</span>}
-              </span>
+          <div className="pk-stage">
+            <div className="pk-info">
+              <span className="truncate" aria-live="polite">{ps.lastEvent}</span>
+              <span className="poker-blinds" title="Mała i duża ciemna">Ciemne {ps.sb}/{ps.bb}{toRise > 0 && <span className="opacity-80"> · {toRise === 1 ? 'zaraz rosną' : `rosną za ${toRise}`}</span>}</span>
             </div>
-
-            <div className="poker-board" aria-label="Karty na stole">
-              {Array.from({ length: 5 }).map((_, i) => {
-                const c = ps.board[i];
-                return c
-                  ? <PlayingCardView key={c.id} card={c} small className={`inspect-modal-anim ${highlight.has(c.id) ? 'poker-best' : ''} ${handEnd && highlight.size && !highlight.has(c.id) ? 'dimmed' : ''}`} />
-                  : <span key={`e${i}`} className="poker-slot" aria-hidden="true" />;
-              })}
+            <div className={`pk-table n-${players.length}`}>
+              <span className="pk-felt" aria-hidden="true" />
+              {pokerSpots(players, me).map(({ p, idx, spot }) => (
+                <PokerSeat key={p.id} p={p} spot={spot} ps={ps} isMe={p.id === me} isTurn={ps.currentTurnIdx === idx && room.status === 'playing' && !handEnd}
+                  isDealer={ps.dealerIdx === idx && room.status === 'playing'} odds={odds} bubble={(bubbles || {})[p.id]} onTap={p.id === me || !onSeat ? null : () => onSeat(p)} />
+              ))}
+              <div className="pk-pot">
+                <span className="poker-street">{handEnd ? 'Koniec' : POKER_STREET_LABEL[ps.street] || ''}</span>
+                <span className="poker-pot"><span className="poker-chip" aria-hidden="true" />{pot}</span>
+              </div>
+              <div className="poker-board" aria-label={`Karty na stole, pula ${pot}`}>
+                {Array.from({ length: 5 }).map((_, i) => {
+                  const c = ps.board[i];
+                  return c
+                    ? <PlayingCardView key={c.id} card={c} small className={`inspect-modal-anim ${highlight.has(c.id) ? 'poker-best' : ''} ${handEnd && highlight.size && !highlight.has(c.id) ? 'dimmed' : ''}`} />
+                    : <span key={`e${i}`} className="poker-slot" aria-hidden="true" />;
+                })}
+              </div>
             </div>
-
-            {!handEnd && (
-              <div className="flex items-center justify-center gap-2">
-                <span className="poker-pot"><span className="poker-chip" aria-hidden="true" />Pula: {pot}</span>
-                <span className="poker-street">{POKER_STREET_LABEL[ps.street] || ''}</span>
-              </div>
-            )}
-
-            {handEnd && res && (
-              <div className="poker-result">
-                {resultPots.map((pt, i) => (
-                  <div key={i} className={`poker-result-row ${i === 0 ? 'main' : ''}`}>
-                    <span className="font-extrabold">{pt.winners.map(nameOf).join(' i ')}{pt.hand ? ` — ${pt.hand}` : ''}</span>
-                    <span className="font-mono-code font-bold whitespace-nowrap">{resultPots.length > 1 ? (i === 0 ? 'pula główna ' : 'boczna ') : 'pula '}{pt.amount}</span>
-                  </div>
-                ))}
-                {res.kind === 'showdown' && res.handNames[me] && !res.pots.some(pt => pt.winners.includes(me)) && (
-                  <div className="poker-result-row opacity-75"><span>Ty — {res.handNames[me]}</span></div>
-                )}
-                <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                  {canAdvance ? (
-                    <button onClick={onNext} className="tactile-btn btn-coral px-5 text-sm">
-                      {ps.over ? 'Koniec turnieju ▶' : 'Następne rozdanie ▶'} <span className="opacity-70 font-mono-code">{countdown}s</span>
-                    </button>
-                  ) : (
-                    <span className="text-[11px] font-bold opacity-75">{ps.over ? 'Koniec turnieju' : 'Następne rozdanie'} za {countdown} s</span>
-                  )}
-                  {canAdvance && ps.mode === 'cash' && (
-                    <button onClick={onEndCash} className="tactile-btn btn-paper px-4 text-sm">Zakończ i podsumuj</button>
-                  )}
-                </div>
-              </div>
-            )}
           </div>
 
           <div className="bento-card px-2.5 py-2.5 space-y-2.5">
@@ -7626,7 +7731,6 @@
               <span className={`text-xs font-extrabold truncate ${isMyTurn ? 'text-[#0B463C]' : 'text-[#586560]'}`}>{isMyTurn ? '● ' : ''}{hint}</span>
               <span className="flex items-center gap-1.5 flex-shrink-0">
                 {timeLeft != null && isMyTurn && <span className={`poker-clock ${timeLeft <= 8 ? 'low' : ''}`}>⏱ {timeLeft}s</span>}
-                <span className="poker-stack"><span className="poker-chip" aria-hidden="true" />{myStack}</span>
               </span>
             </div>
 
@@ -7636,7 +7740,20 @@
                   <PlayingCardView key={c.id} card={c} dimmed={iFolded || (handEnd && highlight.size > 0 && !highlight.has(c.id))} className={highlight.has(c.id) ? 'poker-best' : ''} />
                 )) : <span className="text-xs font-bold text-[#586560] py-6">{iAmOut ? 'Brak żetonów' : 'Czekasz na rozdanie'}</span>}
               </div>
-              {(an || ps.runout || (handEnd && res && res.handNames[me])) && <div className="poker-side">
+              {handEnd && res ? (
+                <div className="poker-result">
+                  {resultPots.slice(0, 3).map((pt, i) => (
+                    <div key={i} className={`poker-result-row ${i === 0 ? 'main' : ''}`}>
+                      <b>{pt.winners.map(shortName).join(' i ')} <em>+{pt.amount}</em>{i > 0 && <small> boczna</small>}</b>
+                      <span>{pt.hand || 'reszta spasowała'}</span>
+                    </div>
+                  ))}
+                  {resultPots.length > 3 && <span className="poker-side-note">mniejsze pule: {resultPots.length - 3}</span>}
+                  {res.kind === 'showdown' && res.handNames[me] && !res.pots.some(pt => pt.winners.includes(me)) && (
+                    <span className="poker-side-note">Ty: {res.handNames[me]}</span>
+                  )}
+                </div>
+              ) : (an || ps.runout) && <div className="poker-side">
                 {an ? (
                   <>
                     <span className="poker-side-name">{ps.board.length ? an.handName : myHole[0].rank === myHole[1].rank ? an.handName : POKER_HAND_GRADE[an.chenLabel.tone]}</span>
@@ -7653,17 +7770,30 @@
                       <button type="button" onClick={() => setHelpOn(true)} className="poker-helper-off">🧠 Pokaż szanse i podpowiedź</button>
                     )}
                   </>
-                ) : ps.runout && myOdds != null ? (
+                ) : myOdds != null && (
                   <>
                     <span className="poker-side-name">{ps.board.length ? pokerHandName(pokerEval([...myHole, ...ps.board])) : 'Va banque!'}</span>
                     <span className={`poker-side-eq tone-${myOdds >= 0.5 ? 'good' : myOdds >= 0.25 ? 'mid' : 'low'}`}>{pokerPct(myOdds)}<small>szans</small></span>
                     <span className="poker-side-note">karty odkryte</span>
                   </>
-                ) : (
-                  <span className="poker-side-name">{handEnd && res && res.handNames[me] ? res.handNames[me] : ''}</span>
                 )}
               </div>}
             </div>
+
+            {handEnd && res && (
+              <div className="poker-next">
+                {canAdvance ? (
+                  <button onClick={onNext} className="tactile-btn btn-coral px-5 text-sm">
+                    {ps.over ? 'Koniec turnieju ▶' : 'Następne rozdanie ▶'} <span className="opacity-70 font-mono-code">{countdown}s</span>
+                  </button>
+                ) : (
+                  <span className="poker-wait">{ps.over ? 'Koniec turnieju' : 'Następne rozdanie'} za {countdown} s</span>
+                )}
+                {canAdvance && ps.mode === 'cash' && (
+                  <button onClick={onEndCash} className="tactile-btn btn-paper px-4 text-sm">Zakończ i podsumuj</button>
+                )}
+              </div>
+            )}
 
             {isMyTurn && L ? (
               <div className="space-y-2">
@@ -8300,15 +8430,20 @@
         score: 0
       });
 
-      const buildBotPlayer = (index = 1) => {
+      const buildBotPlayer = (index = 1, seated = []) => {
         const botPresets = [
           { name: 'Bot Azor', avatarId: 'sly_dog', frameId: 'coral', title: 'Chytry Trop' },
           { name: 'Bot Mruczek', avatarId: 'emerald_lynx', frameId: 'gold', title: 'Koci Strateg' },
           { name: 'Bot Krupier', avatarId: 'vip_dealer', frameId: 'indigo', title: 'Krupier VIP' },
           { name: 'Bot Lisica', avatarId: 'silver_fox', frameId: 'teal', title: 'As w Rękawie' },
-          { name: 'Bot Sowa', avatarId: 'mystic_owl', frameId: 'plum', title: 'Mądra Głowa' }
+          { name: 'Bot Sowa', avatarId: 'mystic_owl', frameId: 'plum', title: 'Mądra Głowa' },
+          { name: 'Bot Szop', avatarId: 'raccoon_shark', frameId: 'ruby', title: 'Szuler z Zaułka' },
+          { name: 'Bot Panda', avatarId: 'panda_zen', frameId: 'lime', title: 'Spokojna Łapa' },
+          { name: 'Bot Pingwin', avatarId: 'penguin_dealer', frameId: 'sky', title: 'Zimna Krew' },
+          { name: 'Bot Husky', avatarId: 'neon_wolf', frameId: 'obsidian', title: 'Srebrny Kieł' }
         ];
-        const preset = botPresets[(index - 1) % botPresets.length];
+        // Przy stole każdy bot jest inny: bierzemy pierwszego, którego jeszcze nie ma.
+        const preset = botPresets.find(b => !seated.some(p => p.name === b.name)) || botPresets[(index - 1) % botPresets.length];
         return {
           id: uid('bot'),
           name: preset.name,
@@ -8332,14 +8467,30 @@
       // =======================================================================
       // 6. ROOM CREATION, INSTANT START & INVITE ACTIONS
       // =======================================================================
+      // Liczba graczy w szybkiej grze (Ty + boty), osobno dla każdej gry. Poker trzyma ją w ustawieniach stołu.
+      const [tableSizes, setTableSizes] = useState(() => {
+        try { return JSON.parse(localStorage.getItem('asy_wasy_tables_v1') || '{}') || {}; } catch (e) { return {}; }
+      });
+      const tableSizeOf = gameType => {
+        const n = gameType === 'poker' ? (Number(pokerSettings.bots) || 3) + 1 : Number(tableSizes[gameType]) || 2;
+        return Math.max(2, Math.min(quickCap(gameType), n));
+      };
+      const setTableSize = (gameType, n) => {
+        SoundFX.draw();
+        if (gameType === 'poker') { setPokerSettings(prev => ({ ...prev, bots: n - 1 })); return; }
+        setTableSizes(prev => {
+          const next = { ...prev, [gameType]: n };
+          try { localStorage.setItem('asy_wasy_tables_v1', JSON.stringify(next)); } catch (e) {}
+          return next;
+        });
+      };
+
       const startQuickBotGame = (gameType = selectedGame) => {
         SoundFX.play();
         const me = buildHumanPlayer();
-        const bot = buildBotPlayer(1);
-        // W Pokerze siada tyle botów, ile wybrano w ustawieniach stołu (domyślnie trzy).
-        const players = gameType === 'poker'
-          ? [me, ...Array.from({ length: Math.max(1, Math.min(5, Number(pokerSettings.bots) || 3)) }, (_, i) => buildBotPlayer(i + 1))]
-          : [me, bot];
+        // Tylu graczy, ilu wybrano w menu („Przy stole”).
+        const players = [me];
+        while (players.length < tableSizeOf(gameType)) players.push(buildBotPlayer(players.length, players));
         const mRules = { ...makaoRules };
         const sSettings = { ...DEFAULT_SAB_SETTINGS };
 
@@ -9351,7 +9502,10 @@
           makaoCatchTargets(room.players, room.makao, room.makaoRules, turnPlayer.id).some(p => !p.isBot);
         // Poker: gdy spasowałeś, boty dogrywają rozdanie szybciej.
         const idle = room.gameType === 'poker' && !room.isOnline && (room.poker.folded[playerId] || room.poker.out[playerId]);
-        const timer = setTimeout(botStepTrigger, graceForMakao ? 2600 : idle ? 380 : BOT_LEVELS[botLevel].pace);
+        // Przy dużym stole z samymi botami rywale grają szybciej, żeby nie czekać długo na swoją kolej.
+        const bots = room.isOnline ? 0 : room.players.filter(p => p.isBot).length;
+        const pace = BOT_LEVELS[botLevel].pace * (bots > 3 ? Math.max(0.5, 3 / bots) : 1);
+        const timer = setTimeout(botStepTrigger, graceForMakao ? 2600 : idle ? 380 : pace);
         const watchdog = setInterval(botStepTrigger, 4000);
         return () => {
           clearTimeout(timer);
@@ -9555,7 +9709,7 @@
           suit: '♠',
           inkColor: '#5B3FD6',
           title: "Poker Texas Hold'em",
-          badge: '2–6 graczy • szanse w %',
+          badge: '2–8 graczy • szanse w %',
           icon: '💰',
           accent: '#5B3FD6',
           cardBg: 'linear-gradient(155deg, #F6F3FF 0%, #E9E2FF 100%)',
@@ -9587,23 +9741,23 @@
             <header className="flex items-center justify-between gap-2 mb-4">
               <button
                 onClick={() => screen !== 'home' && requestLeave()}
-                className="flex items-center gap-2.5 text-left"
+                className="flex items-center gap-2.5 text-left flex-shrink-0"
                 aria-label="Asy & Wąsy — menu główne"
               >
                 <BrandLogo />
                 <h1 className="brand-word">Asy<span className="amp">&amp;</span>Wąsy</h1>
               </button>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 min-w-0">
                 <button
                   onClick={() => setProfileOpen(true)}
                   className="flex items-center gap-2 pl-1 pr-3 h-10 rounded-full bg-white border-[1.5px] border-[#E2DDD2] shadow-[0_2px_0_#E2DDD2] min-w-0"
                   aria-label="Profil gracza"
                 >
                   <PlayerAvatar avatarId={avatarId} frameId={frameId} size={30} />
-                  <span className="text-xs font-extrabold text-[#141A18] max-w-[78px] truncate">{playerName}</span>
+                  <span className="text-xs font-extrabold text-[#141A18] max-w-[78px] min-w-0 truncate">{playerName}</span>
                 </button>
-                <button onClick={() => setMenuOpen(true)} className="icon-btn" aria-label="Menu">
+                <button onClick={() => setMenuOpen(true)} className="icon-btn flex-shrink-0" aria-label="Menu">
                   <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4.5h14M2 9h14M2 13.5h9" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
                   {!isInstalled && canNativeInstall && (
                     <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[#E84A3A] border-2 border-[#F6F3EC]" />
@@ -9689,9 +9843,17 @@
               </div>
 
               <section className="play-dock">
-                <h3 className="section-title">Jak chcesz zagrać?</h3>
+                <div className="flex items-baseline justify-between gap-2">
+                  <h3 className="section-title">Ilu graczy przy stole?</h3>
+                  <span className="table-size-note">Ty i {tableSizeOf(selectedGame) - 1} {plBots(tableSizeOf(selectedGame) - 1)}</span>
+                </div>
+                <div className="table-size" role="group" aria-label="Liczba graczy w grze z botami">
+                  {Array.from({ length: quickCap(selectedGame) - 1 }, (_, i) => i + 2).map(n => (
+                    <button key={n} type="button" aria-pressed={tableSizeOf(selectedGame) === n} aria-label={`${n} graczy`} onClick={() => setTableSize(selectedGame, n)}>{n}</button>
+                  ))}
+                </div>
                 <button className="play-main" onClick={() => dealThen(() => startQuickBotGame(selectedGame))}>
-                  <span>Graj z botem</span>
+                  <span>{tableSizeOf(selectedGame) > 2 ? 'Graj z botami' : 'Graj z botem'}</span>
                   <span className="play-arrow" aria-hidden="true">→</span>
                 </button>
                 <div className="play-alt">
@@ -9771,7 +9933,7 @@
                         SoundFX.draw();
                         commitRoomState(prev => ({
                           ...prev,
-                          players: [...prev.players, buildBotPlayer(prev.players.length)]
+                          players: [...prev.players, buildBotPlayer(prev.players.length, prev.players)]
                         }));
                       }}
                       className="text-xs font-extrabold text-[#0F3D36] bg-[#F0EDE6] px-3 py-1.5 rounded-full hover:bg-[#E5E2DC]"
@@ -9918,7 +10080,7 @@
                     {gamesCatalog.find(g => g.id === room.gameType)?.title}
                   </div>
                   <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#586560] truncate">
-                    {room.gameType === 'poker' && room.poker ? `Rozdanie ${room.poker.handNo || 1}` : `Runda ${room.round || 1}`} • {room.isOnline ? `Stół ${room.code}` : room.isPassAndPlay ? 'Jeden telefon' : 'Gra z botem'}
+                    {room.gameType === 'poker' && room.poker ? `Rozdanie ${room.poker.handNo || 1}` : `Runda ${room.round || 1}`} • {room.isOnline ? `Stół ${room.code}` : room.isPassAndPlay ? 'Jeden telefon' : room.players.length > 2 ? `Ty i ${room.players.length - 1} ${plBots(room.players.length - 1)}` : 'Gra z botem'}
                   </div>
                 </div>
 
@@ -9940,7 +10102,7 @@
               </div>
 
               {/* Miejsca przy stole: rywale w siatce (bez przewijania), z kółkiem, nickiem i liczbą kart */}
-              <div className={`seats seats-${Math.min(room.players.length, 10)} ${room.gameType === 'poker' ? 'seats-poker' : ''}`}>
+              {!(room.gameType === 'poker' && room.poker) && <div className={`seats seats-${Math.min(room.players.length, 10)}`}>
                 {room.players.map((p, idx) => {
                   const gState = gameStateOf(room);
                   const isTurn = gState?.currentTurnIdx === idx && room.status === 'playing';
@@ -9965,7 +10127,7 @@
                           setPokeTarget(p);
                         }
                       }}
-                      className={`seat ${isTurn ? 'seat-turn' : ''} ${isMe ? 'seat-me' : ''} ${targeting ? 'seat-target' : ''} ${room.gameType === 'poker' && room.poker?.street === 'handEnd' && room.poker.result?.winnings?.[p.id] ? 'seat-won' : ''} ${room.gameType === 'poker' && (room.poker?.folded?.[p.id] || room.poker?.out?.[p.id]) ? 'seat-idle' : ''}`}
+                      className={`seat ${isTurn ? 'seat-turn' : ''} ${isMe ? 'seat-me' : ''} ${targeting ? 'seat-target' : ''}`}
                     >
                       {bubble && (
                         <div
@@ -9981,20 +10143,13 @@
                           <span className="seat-badge">{isBrokenClaw ? '🩹' : '🤖'}</span>
                         )}
                         {isTurn && <span className="seat-pulse" aria-hidden="true" />}
-                        {room.gameType === 'poker' && room.poker && room.poker.dealerIdx === idx && room.status === 'playing' && (
-                          <span className="dealer-btn" title="Dealer">D</span>
-                        )}
                       </div>
                       <div className="seat-name">
                         {room.gameType === 'makao' && room.makaoRules?.teams && room.players.length === 4 && (
                           <span className={`team-dot t${idx % 2}`} title={`Drużyna ${idx % 2 === 0 ? 'A' : 'B'}`}>{idx % 2 === 0 ? 'A' : 'B'}</span>
                         )}
-                        {isMe ? 'Ty' : p.name}
+                        {isMe ? 'Ty' : room.players.length > 4 ? p.name.replace(/^Bot /, '') : p.name}
                       </div>
-                      {room.gameType === 'poker' && room.poker ? (
-                        <PokerSeatInfo ps={room.poker} id={p.id} isMe={isMe} isTurn={isTurn} odds={pokerOdds} />
-                      ) : (
-                      <>
                       <div className={`seat-cards tone-${tone}`} aria-label={`${cardsCount} ${plCards(cardsCount)} w ręce`}>
                         <span className="seat-stack" aria-hidden="true">
                           {Array.from({ length: Math.min(cardsCount, 3) }).map((_, i) => (
@@ -10006,18 +10161,16 @@
                       {(() => {
                         const place = room.gameType === 'makao' ? (room.makao?.finished || []).indexOf(p.id) : -1;
                         if (place >= 0) return <div className="seat-status">🏅 {place + 1}<span className="st-word">. miejsce</span></div>;
-                        if (isOneCardAlert || isTurn) return <div className="seat-status">{isOneCardAlert ? <><span className="st-word">{saidIt ? 'MAKAO!' : 'ostatnia!'}</span><span className="st-short" aria-hidden="true">{saidIt ? '📣' : '❗'}</span></> : 'ruch'}</div>;
+                        if (isOneCardAlert || isTurn) return <div className="seat-status">{isOneCardAlert ? <><span className="st-word">{saidIt ? 'MAKAO!' : 'ostatnia!'}</span><span className="st-short" aria-hidden="true">{saidIt ? '📣' : '❗'}</span></> : <span className="st-turn">ruch</span>}</div>;
                         if (room.gameType === 'makao' && room.makaoRules?.pointsMode) return <div className="seat-status">{p.penalty || 0}<span className="st-word"> karnych</span></div>;
                         if (room.gameType === 'rummy' && room.rummySettings?.mode === 'points') return <div className="seat-status">{p.penalty || 0}<span className="st-word"> pkt</span></div>;
                         if (room.gameType === 'rummy' && room.rummy?.opened?.[p.id]) return <div className="seat-status" title="Otwarte: może dokładać do układów">✓<span className="st-word"> otwarte</span></div>;
                         return null;
                       })()}
-                      </>
-                      )}
                     </div>
                   );
                 })}
-              </div>
+              </div>}
 
               {/* ===============================================================
                   GAME VIEW P: POKER (TEXAS HOLD'EM)
@@ -10034,6 +10187,8 @@
                   onEndCash={pokerEndCash}
                   odds={pokerOdds}
                   timeLeft={turnTimeLeft}
+                  bubbles={floatingBubbles}
+                  onSeat={p => { SoundFX.inspect(); setPokeTarget(p); }}
                 />
               )}
 
@@ -10388,7 +10543,7 @@
                         </div>
                       </div>
 
-                      <div className="hand-fan" style={{ '--card-overlap': '6px' }}>
+                      <div className={`hand-fan fan-${myHand.length}`} style={{ '--card-overlap': `min(6px, max(-9px, calc((100% - ${myHand.length * 78}px) / ${Math.max(1, myHand.length - 1)})))` }}>
                         {myHand.map(card => (
                           <SaboteurCardView
                             key={card.id}
@@ -11506,10 +11661,6 @@
                               ? 'Stałe ciemne, a kto straci żetony, dostaje nowe. Grasz, ile chcesz — po rozdaniu możesz zakończyć i zobaczyć bilans.'
                               : 'Ciemne rosną co kilka rozdań, kto straci żetony — odpada. Wygrywa ten, kto zbierze wszystko (wynik trafia do statystyk).'}
                           </p>
-                          <span className="text-[11px] font-extrabold text-[#66736E] block">Ile botów siada przy szybkiej grze</span>
-                          <div className="grid grid-cols-5 gap-1.5">
-                            {[1, 2, 3, 4, 5].map(v => opt(Number(ps.bots) === v, String(v), () => setPk('bots', v), `b${v}`))}
-                          </div>
                           <span className="text-[11px] font-extrabold text-[#66736E] block">Czas na ruch online</span>
                           <div className="grid grid-cols-4 gap-1.5">
                             {[[20, '20 s'], [30, '30 s'], [60, '60 s'], [0, 'Bez limitu']].map(([v, label]) => opt(Number(ps.turnTime) === v, label, () => setPk('turnTime', v), `t${v}`))}

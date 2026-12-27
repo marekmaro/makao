@@ -44,7 +44,7 @@ wszystkie pliki z tego repozytorium.
 
 ### Aktualizacja gry
 
-Po każdej zmianie plików podbij numer w `sw.js` (`const VERSION = 'paw-deck-v6.7.1'`). Telefony pobiorą
+Po każdej zmianie plików podbij numer w `sw.js` (`const VERSION = 'paw-deck-v6.8.0'`). Telefony pobiorą
 nową wersję przy następnym otwarciu aplikacji z internetem.
 
 ## Gra online i czat (Firebase)
@@ -116,6 +116,12 @@ Domyślny tryb dla 2 graczy, wzorowany na zasadach pojedynkowych wariantów gier
   rundy zaczynają na zmianę.
 
 Uproszczenia względem planszowego pierwowzoru: nie ma drzwi i kluczy, trolli, mostów ani złota na kartach tuneli.
+
+## Liczba graczy
+
+W menu, nad przyciskiem „Graj z botem”, wybierasz, ile osób siada do stołu (Ty i boty), osobno dla każdej gry:
+Makao i Poker 2–8, Kocia Ekipa i Remik 2–6. Online Makao mieści do 10 osób. Przy większych stołach boty grają szybciej,
+żeby nie czekać długo na swoją kolej.
 
 ## Statystyki, poziomy botów, tytuły
 
@@ -227,6 +233,9 @@ Aktywny wariant lub odmianę wyłącza się drugim dotknięciem — jej ustawien
 
 ## Poker Texas Hold'em
 
+- **Stół:** od 2 do 8 osób. Widać go z góry: Ty siedzisz na dole pośrodku, rywale dookoła, w kolejności licytacji
+  (zgodnie z ruchem wskazówek zegara od Twojej lewej ręki). Przy każdym miejscu są żetony, zakład, ostatni ruch
+  i znacznik rozdającego (D); kto spasował, jest przygaszony. Po rozdaniu odkryte karty i układy pokazują się przy graczach.
 - **Rozgrywka:** każdy dostaje 2 karty, na stół trafia 5 wspólnych (flop 3, turn 1, river 1); liczy się najlepszy
   układ z 5 kart. Licytacja: pas, czekam, sprawdzam, postaw / podbij (gotowe kwoty: min, ½ puli, pula, va banque albo suwak).
   Podbicie musi być co najmniej tak duże jak poprzednie; za małe va banque trzeba dopłacić, ale nie otwiera ono licytacji
@@ -236,7 +245,7 @@ Aktywny wariant lub odmianę wyłącza się drugim dotknięciem — jej ustawien
 - **Tryby** (w „Zasady” przy Pokerze): **Turniej do ostatniego** — 500–5000 żetonów na start, ciemne rosną co 10, 6
   albo 3 rozdania, kto straci żetony, odpada i widzi swoje miejsce; wynik trafia do statystyk (tytuł „Rekin Pokera” za 3 wygrane).
   **Gra ciągła** — stałe ciemne 10/20, bankrut dostaje nowe żetony, a po rozdaniu można zakończyć i zobaczyć bilans.
-  Tam też wybierasz liczbę botów (1–5) i czas na ruch online.
+  Tam też wybierasz czas na ruch online.
 - **Pomocnik** (widzi go tylko gracz, można go wyłączyć): obok kart szansa wygranej i cena sprawdzenia, przy przyciskach
   sugerowany ruch z uzasadnieniem (💡), a po rozwinięciu outy i szanse na każdy układ. Szansa pochodzi z symulacji,
   która bierze pod uwagę jawne ruchy rywali: kto mocno podbija, ma zwykle lepsze karty, kto czeka — słabsze.

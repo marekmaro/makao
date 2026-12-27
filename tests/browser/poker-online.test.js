@@ -26,7 +26,10 @@ const PORT = process.argv[2] === 'timer' ? 8306 : 8303;
   console.log('room code:', code);
   await B.getByText('Ze znajomymi').click(); await B.waitForTimeout(800);
   await B.getByLabel('Kod stołu').fill(code); await B.getByRole('button', { name: 'Dołącz' }).click(); await B.waitForTimeout(1200);
-  await A.getByText('+ Dodaj Bota AI').click(); await A.waitForTimeout(500);
+  // Zwykły przebieg: pełny stół (2 osoby + 6 botów); test zegara: 2 osoby + 1 bot.
+  const full = process.argv[2] === 'timer' ? 3 : 8;
+  for (let i = 2; i < full; i++) { await A.getByText('+ Dodaj Bota AI').click(); await A.waitForTimeout(300); }
+  if (full === 8) console.log('full lobby:', /8\/8/.test(await A.locator('main').innerText()) && !(await A.getByText('+ Dodaj Bota AI').count()) ? 'OK' : 'FAILED');
   console.log('lobby pills (B):', (await B.locator('main').innerText()).match(/Turniej do ostatniego|1000 żetonów na start/g));
   await A.getByText('Rozpocznij grę teraz').click(); await A.waitForTimeout(1500);
   if (process.argv[2] === 'timer') {
@@ -42,6 +45,11 @@ const PORT = process.argv[2] === 'timer' ? 8306 : 8303;
     console.log(A.errs.join('\n') || 'no errors'); console.log(ok && !A.errs.length ? 'ALL OK' : 'PROBLEMS FOUND');
     await b.close(); srv.close(); process.exit(ok ? 0 : 1);
   }
+  // Ten sam stół z dwóch stron: każdy widzi siebie na dole, a reszta siedzi w tej samej kolejności.
+  const ring = P => P.evaluate(() => { const at = s => { const e = document.querySelector(`.pk-seat.spot-${s} b`); return e && e.innerText.replace('🤖', '').trim(); }; return ['me', 'd1', 'b1', 'a1', 'a2', 'a3', 'b3', 'd3'].map(at); });
+  const rA = await ring(A), rB = await ring(B), iB = rA.indexOf('Bartek'), iA = rB.indexOf('Ania');
+  const turned = rA.map((_, i) => rA[(i + iB) % 8]).map(n => (n === 'Ty' ? 'Ania' : n === 'Bartek' ? 'Ty' : n));
+  console.log('seats:', rA.join(' → '), '|', rB.join(' → '), new Set(rA).size === 8 && iB > 0 && iA > 0 && turned.join() === rB.join() ? 'OK' : 'SEATS FAILED');
   const hands = new Set(); let leak = false, helperB = 0, actions = { A: 0, B: 0 }, nexts = 0;
   const t0 = Date.now();
   while (Date.now() - t0 < 150000) {
@@ -49,7 +57,7 @@ const PORT = process.argv[2] === 'timer' ? 8306 : 8303;
     if (st && st.poker) {
       hands.add(st.poker.handNo);
       const sum = Object.values(st.poker.chips).reduce((s, v) => s + v, 0) + Object.values(st.poker.total || {}).reduce((s, v) => s + v, 0) * (['handEnd', 'over'].includes(st.poker.street) ? 0 : 1);
-      if (sum !== 3000) { console.log('CHIP SUM MISMATCH', sum, st.poker.street); }
+      if (sum !== 8000) { console.log('CHIP SUM MISMATCH', sum, st.poker.street); }
       if (st.status === 'finished' || hands.size >= 7) break;
     }
     for (const [P, who] of [[A, 'A'], [B, 'B']]) {
@@ -72,7 +80,7 @@ const PORT = process.argv[2] === 'timer' ? 8306 : 8303;
   const viewB = await B.locator('header, main').first().innerText().catch(() => '');
   const finalState = await A.evaluate(() => JSON.parse(localStorage.getItem('paw_deck_active_session_v1') || 'null')?.room);
   const chipsNow = finalState && finalState.poker ? Object.values(finalState.poker.chips).reduce((s, v) => s + v, 0) : null;
-  console.log('chips at the end:', chipsNow, '| status:', finalState && finalState.status);
+  console.log('chips at the end:', chipsNow, '| status:', finalState && finalState.status, '| stacks:', finalState && finalState.poker ? Object.values(finalState.poker.chips).join('/') : '', '| places:', finalState && finalState.poker ? JSON.stringify(Object.values(finalState.poker.places || {})) : '');
   console.log({ hands: [...hands].sort((x, y) => x - y).join(','), actions, nexts, helperShownToB: helperB > 0, leakToB: leak, handNoA: ra });
   console.log('B sees hand no. in header:', /Rozdanie \d+/i.test(await B.locator('main').first().innerText()));
   await A.screenshot({ path: S + '/pk-online-A.png' }); await B.screenshot({ path: S + '/pk-online-B.png' });

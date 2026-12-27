@@ -120,10 +120,10 @@ t('three players: raise reopens action, all-in run-out deals the whole board', (
   assert.strictEqual(Object.values(st.chips).reduce((s, v) => s + v, 0), 1500, 'chips conserved');
 });
 
-t('simulation: 250 bot tournaments (2–6 players) conserve chips and always end', () => {
+t('simulation: 280 bot tournaments (2–8 players) conserve chips and always end', () => {
   let hands = 0, maxHands = 0, allins = 0;
-  for (let g = 0; g < 250; g++) {
-    const n = 2 + (g % 5);
+  for (let g = 0; g < 280; g++) {
+    const n = 2 + (g % 7);
     const pl = P(n, true).map(p => ({ ...p, isBot: true }));
     let st = E.initPokerState(pl, { mode: 'tournament', startChips: 300 + (g % 3) * 200, blindSpeed: ['fast', 'normal', 'slow'][g % 3] });
     const totalChips = n * st.startChips;
@@ -154,7 +154,7 @@ t('simulation: 250 bot tournaments (2–6 players) conserve chips and always end
     assert.deepStrictEqual(places, Array.from({ length: n - 1 }, (_, i) => i + 2), 'everyone else gets a distinct place 2..n');
     hands += h; maxHands = Math.max(maxHands, h);
   }
-  console.log(`     avg hands/tournament ${(hands / 250).toFixed(1)}, longest ${maxHands}, random all-ins ${allins}`);
+  console.log(`     avg hands/tournament ${(hands / 280).toFixed(1)}, longest ${maxHands}, random all-ins ${allins}`);
 });
 
 t('cash game: a busted player buys back in and the game never ends on its own', () => {
@@ -280,6 +280,41 @@ t('following the helper wins clearly more often than chance against easy bots', 
   }
   console.log(`     helper vs 3 easy bots: ${Math.round((100 * wins) / games)}% of ${games} tournaments (chance = 25%)`);
   assert(wins / games > 0.4, `helper won only ${wins}/${games}`);
+});
+
+t('a full table of 8: blinds left of the dealer, betting goes round in seat order, quick enough for a phone', () => {
+  const pl = P(8, true).map(p => ({ ...p, isBot: true }));
+  let st = E.initPokerState(pl, { mode: 'tournament', startChips: 1000, blindSpeed: 'normal' });
+  const d = st.dealerIdx;
+  assert.strictEqual(st.bets[pl[(d + 1) % 8].id], st.sb, 'small blind sits next to the dealer');
+  assert.strictEqual(st.bets[pl[(d + 2) % 8].id], st.bb, 'big blind sits next to the small blind');
+  const order = [];
+  const an0 = Date.now(); E.pokerAnalysis(pl, st, pl[st.currentTurnIdx].id, 2500); const anMs = Date.now() - an0;
+  const b0 = Date.now();
+  for (let i = 0; i < 6; i++) { const id = pl[st.currentTurnIdx].id; order.push(st.currentTurnIdx); E.choosePokerBotAction(pl, st, id, 'hard'); st = E.applyPokerAction(pl, st, id, { type: 'call' }); }
+  const botMs = (Date.now() - b0) / 6;
+  assert.deepStrictEqual(order, Array.from({ length: 6 }, (_, i) => (d + 3 + i) % 8), 'everyone acts once, clockwise');
+  const seen = new Set(pl.flatMap(p => st.hands[p.id].map(c => c.id)));
+  assert.strictEqual(seen.size, 16, 'sixteen different hole cards');
+  console.log(`     8 players: helper ${anMs} ms, hard bot ${botMs.toFixed(0)} ms per move`);
+  assert(anMs < 1500 && botMs < 400, 'too slow for a phone');
+});
+
+t('following the helper beats chance at a full table of 8', () => {
+  const pl = P(8, true).map(p => ({ ...p, isBot: true }));
+  const adv = { ...E.POKER_ADVICE_STYLE, iters: 90 }, easy = { ...E.POKER_BOT_STYLE.easy, iters: 60 };
+  let top = 0; const games = 60;
+  for (let g = 0; g < games; g++) {
+    let st = E.initPokerState(pl, { mode: 'tournament', startChips: 1000, blindSpeed: 'normal' });
+    for (let k = 0; k < 40000 && st.street !== 'over'; k++) {
+      if (st.street === 'handEnd') st = E.pokerNextHand(pl, st);
+      else if (st.runout) st = E.pokerAdvance(pl, st);
+      else { const id = pl[st.currentTurnIdx].id; st = E.applyPokerAction(pl, st, id, E.choosePokerBotAction(pl, st, id, id === 'p0' ? adv : easy)) || E.applyPokerAction(pl, st, id, { type: 'fold' }); }
+    }
+    if (st.over === 'p0') top++;
+  }
+  console.log(`     helper vs 7 easy bots: ${Math.round((100 * top) / games)}% of ${games} tournaments (chance = 12.5%)`);
+  assert(top / games > 0.2, `helper won only ${top}/${games}`);
 });
 
 console.log(`\n${groups} test groups passed`);

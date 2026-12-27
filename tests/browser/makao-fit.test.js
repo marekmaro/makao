@@ -7,7 +7,7 @@ const { serve, setup, chromium, S, APP } = require('./harness');
     const ctx = await b.newContext({ viewport: { width: 360, height: 698 }, serviceWorkers: 'block' }); await setup(ctx, APP + '/index.html');
     const page = await ctx.newPage(); page.on('pageerror', e => { ok = false; console.log('PAGEERROR', e.message); });
     await page.goto('http://localhost:8341/'); await page.waitForSelector('#root header', { timeout: 60000 });
-    await page.getByRole('button', { name: 'Makao', exact: true }).click(); await page.waitForTimeout(150); await page.getByText('Graj z botem').click(); await page.waitForTimeout(1500);
+    await page.getByRole('button', { name: 'Makao', exact: true }).click(); await page.waitForTimeout(150); await page.getByText(/^Graj z bot/).click(); await page.waitForTimeout(1500);
     await page.evaluate(([k, n, st]) => { const s = JSON.parse(localStorage.getItem(k)), r = s.room, m = r.makao; const me = r.players[0].id; let i = 0; const c = (rank, suit) => ({ id: 'q' + i++, rank, suit });
       while (r.players.length < n) { const id = 'bx' + r.players.length; r.players.push({ ...r.players[1], id, name: 'Bot Nazwany ' + r.players.length }); }
       r.players.forEach((p, j) => { if (j) m.hands[p.id] = st.sleep >= j ? [c('5', 'hearts')] : [c('5', 'hearts'), c('6', 'hearts'), c('K', 'clubs')]; });
@@ -28,7 +28,7 @@ const good = m.bottom <= 698 && m.inside && m.clash === 0; if (!good) ok = false
     console.log(`  ${good ? '✓' : '✗'} ${players} os., ${st.n}: ręka do ${m.bottom}/698${m.inside ? '' : ', przyciski poza stołem'}${m.clash ? ', napis na liczbie kart' : ''} — ${m.btns}`); await ctx.close();
   };
   const ST = [{ n: 'makao', declare: 1 }, { n: 'stop', sleep: 1 }, { n: 'stop+makao+kolor', sleep: 1, declare: 1, suit: 1 }, { n: 'stop2', sleep: 2, declare: 1, suit: 1 }, { n: 'stop+zasady', sleep: 1, declare: 1, suit: 1, rules: { chaos: true, blitz: true, pointsMode: true } }, { n: 'postoj', skip: 1 }, { n: 'zasady', declare: 1, rules: { chaos: true, blitz: true, pointsMode: true }, penalty: 1 }];
-  const list = [2, 4, 6].flatMap(n => ST.filter(s => !(n === 2 && s.sleep === 2)).map(s => [n, s]));
+  const list = [2, 4, 6, 8, 10].flatMap(n => ST.filter(s => !(n === 2 && s.sleep === 2)).map(s => [n, s]));
   await Promise.all([0, 1, 2].map(async w => { for (let i = w; i < list.length; i += 3) await one(...list[i]).catch(e => { ok = false; console.log('  ✗', list[i][0], list[i][1].n, e.message.slice(0, 160)); }); }));
   console.log(ok ? 'ALL OK' : 'PROBLEMS FOUND'); await b.close(); srv.close(); process.exit(ok ? 0 : 1);
 })();

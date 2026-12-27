@@ -20,7 +20,7 @@ const { serve, setup, chromium, S, APP } = require('./harness');
   page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|Failed to load resource|vibrate|BABEL\] Note/.test(m.text())) errs.push('CONSOLE ' + m.text().slice(0, 300)); });
   await page.goto(`http://localhost:${mode === 'cash' ? 8305 : 8302}/`); await page.waitForSelector('#root header', { timeout: 60000 });
   await page.getByRole('button', { name: "Poker Texas Hold'em" }).click(); await page.waitForTimeout(300);
-  await page.getByText('Graj z botem').click(); await page.waitForTimeout(1500);
+  await page.getByText(/^Graj z bot/).click(); await page.waitForTimeout(1500);
   const seen = { fold: 0, check: 0, call: 0, raise: 0, allin: 0, next: 0, showdown: 0, sidepot: 0 };
   let shots = 0, finished = false;
   const t0 = Date.now();
@@ -28,7 +28,7 @@ const { serve, setup, chromium, S, APP } = require('./harness');
     if (await page.getByText(/Koniec rundy!|Koniec meczu!|Koniec turnieju!|Koniec gry!/).count()) { finished = true; break; }
     if (await page.locator('.poker-live').count()) sawLive = true;
     if (await page.locator('.poker-result').count()) {
-      if (await page.locator('.poker-result', { hasText: 'Pula boczna' }).count()) seen.sidepot++;
+      if (await page.locator('.poker-result', { hasText: 'boczna' }).count()) seen.sidepot++;
       if (await page.locator('.poker-reveal').count()) seen.showdown++;
       if (shots < 1 && await page.locator('.poker-reveal').count()) { shots++; await page.screenshot({ path: S + '/pk-showdown.png' }); }
       if (mode === 'cash' && seen.next >= 8) { await page.getByRole('button', { name: 'Zakończ i podsumuj' }).click(); await page.waitForTimeout(400); continue; }

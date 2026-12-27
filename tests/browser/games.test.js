@@ -36,7 +36,7 @@ const { serve, setup, wipeSession, chromium, S, APP } = require('./harness');
     console.log(titles[game]);
     await home();
     if (game !== 'makao') await page.getByRole('button', { name: titles[game] }).click();
-    await page.getByText('Graj z botem').click(); await page.waitForTimeout(600);
+    await page.getByText(/^Graj z bot/).click(); await page.waitForTimeout(600);
     if (game === 'saboteur') {
       await page.locator('.hand-fan > *').first().click(); await page.waitForTimeout(150);
       await page.getByText('Wymień kartę').click();
@@ -70,7 +70,7 @@ const { serve, setup, wipeSession, chromium, S, APP } = require('./harness');
     // cztery osoby przez poczekalnię
     await home();
     if (game !== 'makao') await page.getByRole('button', { name: titles[game] }).click();
-    await page.getByText('Graj z botem').click(); await page.waitForTimeout(500);
+    await page.getByText(/^Graj z bot/).click(); await page.waitForTimeout(500);
     await edit("s.room.status = 'lobby'; s.room.makao = null; s.room.saboteur = null; s.room.rummy = null; s.room.poker = null; s.room.players = s.room.players.slice(0, 1); s.screen = 'lobby';");
     for (let k = 0; k < 3; k++) await page.getByText('+ Dodaj Bota AI').click();
     await page.getByText('Rozpocznij grę teraz').click(); await page.waitForTimeout(500);
